@@ -39,6 +39,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pol>div{min-width:0;flex:1}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ select option{background:var(--pan-solid);color:var(--ink)}
   #legend{top:6px}#news{min-height:30px;padding:3px 10px;gap:8px}#news>b{display:none}#power{font-size:13px}
   .card{padding:16px 18px;max-height:94vh}.card h2{font-size:24px}.card p,.card li{font-size:15px}
 }
-#mis{position:absolute;z-index:5;right:10px;top:10px;width:316px;max-height:max(220px,calc(100% - 250px));overflow:auto;background:var(--pan);backdrop-filter:blur(12px);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,0.55)}
+#mis{position:absolute;z-index:5;right:10px;top:10px;width:316px;max-height:calc(100% - 20px);overflow:auto;z-index:7;background:var(--pan);backdrop-filter:blur(12px);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 12px 36px rgba(0,0,0,0.55)}
 #mis h3{margin:0 30px 6px 0;font-size:20px;font-weight:900}
 .lv{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700;margin-bottom:4px}.lv span{color:var(--mut)}
 .pb{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}.pb u{display:block;height:100%;background:var(--res);border-radius:4px}
@@ -170,6 +171,7 @@ select option{background:var(--pan-solid);color:var(--ink)}
     <button class="vb" id="rotB" title="Gebäude drehen (T)" aria-label="Gebäude vor dem Bauen drehen" style="display:none"><svg viewBox="0 0 24 24"><rect x="5" y="9" width="10" height="10" rx="1"/><path d="M13 4h4a3 3 0 0 1 3 3v4"/><path d="M17 8l3 3 3-3"/></svg></button>
     <button class="vb on" id="detB" title="Feine Details an/aus (bei Ruckeln ausschalten)" aria-label="Feine Details an oder aus"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z"/></svg></button>
     <button class="vb on" id="dayB" title="Tag-Nacht-Wechsel an/aus" aria-label="Tag-Nacht-Wechsel an oder aus"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+    <button class="vb" id="sndB" title="Ton & Epochen-Sound an/aus" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg></button>
   </div>
   <canvas id="mini" title="Minikarte: klicken zum Springen"></canvas>
   <div id="tip"></div>
@@ -321,7 +323,7 @@ function mk(v){return {t:E,l:0,v,w:0,b:'',ox:0,oy:0,pw:0,f:0,r:0,rot:0,ds:0};}
 function clearT(T){T.t=E;T.l=0;T.w=0;T.b='';T.f=0;T.pw=0;T.r=0;T.rot=0;}
 function newState(name,ep){if(ep===undefined||!EPOCHS[ep])ep=0;
   const tiles=[];for(let i=0;i<N*N;i++)tiles.push(mk(Math.random()*256|0));
-  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0};
+  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0,techs:{},stormT:0};
   genTerrain();
 }
 function noise(sc){const gs=Math.ceil(N/sc)+2,g=Array.from({length:gs*gs},()=>Math.random());
@@ -340,25 +342,26 @@ function calcWN(){for(let y=0;y<N;y++)for(let x=0;x<N;x++){let w=0;for(let dy=-3
 const isCond=T=>T.t>=ROAD&&T.t<=BLD;
 function cons(T){if(T.t>=RES&&T.t<=IND)return 1+T.l*3;if(T.t===BLD){const d=DEFS[T.b];return d.cap?0:d.need?2:0;}return 0;}
 function calcPower(){
-  const tl=S.tiles,seen=new Uint8Array(N*N),wf=isW()?1.15:1;let cap=0,use=0,need=0,hub=-1,hc=0,hubDone=false;
+  const tl=S.tiles,seen=new Uint8Array(N*N),wf=(isW()?1.15:1)*(hasTech('grid_eff')?.82:1)*(hasTech('quantum_grid')?.75:1),sf=S.stormT>0&&!hasTech('quantum_grid')?.45:1,FOODB={hunter:1,field:1,fishery:1,farm:1,mill:1};let cap=0,use=0,need=0,hub=-1,hc=0,hubDone=false;
   for(let i=0;i<N*N;i++){const T=tl[i];T.pw=0;need+=cons(T)*wf;if(T.t===BLD&&DEFS[T.b].cap&&T.ox===i%N&&T.oy===((i/N)|0)&&DEFS[T.b].cap>hc){hc=DEFS[T.b].cap;hub=i;}}
   for(let i=0;i<N*N;i++){
     const T=tl[i];if(seen[i]||T.t!==BLD||!DEFS[T.b].cap)continue;
     const q=[i];seen[i]=1;let c=0;
     const add=k=>{if(!seen[k]&&isCond(tl[k])){seen[k]=1;q.push(k);}};
     for(let h=0;h<q.length;h++){const j=q[h],U=tl[j],x=j%N,y=(j/N)|0;
-      if(U.t===BLD&&DEFS[U.b].cap&&U.ox===x&&U.oy===y)c+=DEFS[U.b].cap;
+      if(U.t===BLD&&DEFS[U.b].cap&&U.ox===x&&U.oy===y)c+=DEFS[U.b].cap*(FOODB[U.b]&&hasTech('plow')?1.2:1);
       if(x>0)add(j-1);if(x<N-1)add(j+1);if(y>0)add(j-N);if(y<N-1)add(j+N);}
     if(!hubDone&&hub>=0&&seen[hub]){hubDone=true;c=Math.max(0,c+(S.nb.buy||0)-(S.nb.sell||0));}
-    let u=0;for(const j of q){const U=tl[j],k=cons(U)*wf;if(u+k<=c){u+=k;U.pw=1;}}
+    c=Math.round(c*sf);let u=0;for(const j of q){const U=tl[j],k=cons(U)*wf;if(u+k<=c){u+=k;U.pw=1;}}
     cap+=c;use+=u;
   }
+  need=Math.round(need);
   S.pcap=cap;S.puse=use;S.pneed=need;
 }
 function blur(a,it){for(let n=0;n<it;n++){for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=N)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=N)continue;s+=a[yy*N+xx];c++;}}const i=y*N+x;tmp[i]=Math.min(255,a[i]*.45+s/c*.75);}a.set(tmp);}}
 function calcMaps(){
   const tl=S.tiles,{lv,pol,cr,traf}=M;for(const k in M)M[k].fill(0);
-  roadList=[];let ts=0;
+  roadList=[];let ts=0;const HER=[];for(const id in GW)if(GW[id].ep<S.ep){const gT=gwTile(id);if(gT&&gT.l>=3&&gT.pw)HER.push([gT.ox+1.5,gT.oy+1.5]);}
   for(let i=0;i<N*N;i++){const T=tl[i];if(T.t!==BLD||(T.b!=='bus'&&T.b!=='metro')||T.ox!==i%N||T.oy!==((i/N)|0))continue;const d=DEFS[T.b];if(d.need&&!T.pw)continue;const r=d.r,cx=T.ox+d.w/2,cy=T.oy+d.h/2,f=(T.b==='bus'?.6:1)*(S.pol.free?1.4:1);
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(N,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(N,Math.ceil(cx+r));x++){const dd=Math.hypot(x+.5-cx,y+.5-cy);if(dd<r){const v=Math.min(255,255*f*(1-dd/r)),k=y*N+x;M.trC[k]=Math.min(255,Math.max(M.trC[k],v)+Math.min(M.trC[k],v)*.3);}}}
   const wint=isW()?1.08:1;
@@ -367,7 +370,7 @@ function calcMaps(){
     if(T.t===RES)cr[i]=T.l*24*(hasPol(i,'watch')?.7:1);else if(T.t===COM)cr[i]=T.l*18*(hasPol(i,'watch')?.7:1);else if(T.t===BLD&&T.b==='casino')cr[i]=150;
     if(T.t===ROAD){roadList.push(i);const x=i%N,y=(i/N)|0;let s=0;
       for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const U=tl[yy*N+xx];if(U.t>=RES&&U.t<=IND)s+=U.l;else if(U.t===BLD&&(DEFS[U.b].jc||DEFS[U.b].ji))s+=1.5;}
-      traf[i]=Math.min(255,s*9*(1-M.trC[i]/255*.5)*(hasPol(i,'t30')?1.1:1)*wint);ts+=traf[i];pol[i]+=traf[i]*.2*(hasPol(i,'t30')?.6:1);}
+      traf[i]=Math.min(255,s*9*(1-M.trC[i]/255*.5)*(hasPol(i,'t30')?1.1:1)*wint*(hasTech('ai_plan')?.88:1));ts+=traf[i];pol[i]+=traf[i]*.2*(hasPol(i,'t30')?.6:1);}
   }
   blur(pol,3);blur(cr,2);M.trafN.set(traf);blur(M.trafN,2);for(let i=0;i<N*N;i++)if(hasPol(i,'green'))pol[i]*=.75;
   const maps={police:M.polC,fire:M.fireC,school:M.schC,hospital:M.hosC,stadium:M.stadC,park:M.parkC};
@@ -377,7 +380,8 @@ function calcMaps(){
   for(let i=0;i<N*N;i++){
     if(S.ter[i]===FOREST&&tl[i].t===E)pol[i]*=.6;
     cr[i]=Math.max(0,cr[i]-M.polC[i]*.9);
-    lv[i]=clamp(85+wn[i]*35+(S.ter[i]===FOREST?10:0)+M.parkC[i]*.35+M.schC[i]*.25+M.hosC[i]*.15+M.stadC[i]*.15-pol[i]*.7-cr[i]*.35-traf[i]*.1-M.trafN[i]*.06+M.trC[i]*.05+(tl[i].t===RES&&hasPol(i,'smoke')?18:0)+(hasPol(i,'low')?22:0)+(hasPol(i,'t30')?10:0),0,255);
+    let whB=0;for(const h of HER)if(Math.hypot((i%N)-h[0],((i/N)|0)-h[1])<12)whB+=26;
+    lv[i]=clamp(85+wn[i]*35+(S.ter[i]===FOREST?10:0)+M.parkC[i]*.35+M.schC[i]*.25+M.hosC[i]*.15+M.stadC[i]*.15+whB-pol[i]*.7-cr[i]*.35-traf[i]*.1-M.trafN[i]*.06+M.trC[i]*.05+(tl[i].t===RES&&hasPol(i,'smoke')?18:0)+(hasPol(i,'low')?22:0)+(hasPol(i,'t30')?10:0),0,255);
   }
   S.carT=Math.min(220,ts/80|0);
   {let x0=N,z0=N,x1=0,z1=0;for(let i=0;i<N*N;i++){const T=tl[i];if((T.t>=RES&&T.t<=IND&&T.l)||T.t===BLD){const x=i%N,z=(i/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}}S.bbox=x1>=x0?[x0,z0,x1+1,z1+1]:null;}
@@ -416,8 +420,8 @@ function grow(){
     else if(T.t===RES)s=S.dR+(M.lv[i]-90)/220-M.pol[i]/200-M.cr[i]/350+M.hosC[i]/1500-M.trafN[i]/700;
     else if(T.t===COM)s=S.dC+(M.lv[i]-90)/260-M.cr[i]/300+M.trC[i]/2000-(hasPol(i,'smoke')?.05:0);
     else s=S.dI-M.cr[i]/500-(hasPol(i,'green')?.12:0);
-    const mx=maxL(T,i);
-    if(s>0&&T.l<mx&&Math.random()<(T.l?.11:.3)*(s+.25))T.l++;
+    const mx=maxL(T,i),tBoost=(hasTech('printing')?1.25:1)*(hasTech('ai_plan')?1.3:1);
+    if(s>0&&T.l<mx&&Math.random()<(T.l?.11:.3)*(s+.25)*tBoost)T.l++;
     else if((s<-.25||T.l>mx)&&T.l>0&&Math.random()<.07)T.l--;
   }
 }
@@ -435,7 +439,7 @@ function fires(){
 function burn(i){const T=S.tiles[i];
   if(T.t>=RES&&T.t<=IND){T.l=0;return;}
   if(T.t===BLD){const d=DEFS[T.b],ox=T.ox,oy=T.oy;for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){const U=S.tiles[y*N+x];clearT(U);U.t=RUB;}msg(`${d.n} ist abgebrannt.`,i);recalc();}}
-function income(t){const c=S.cls||[S.pop,0,0],pe=c[0]*CLSF[0]+c[1]*CLSF[1]+c[2]*CLSF[2]+Math.max(0,S.pop-c[0]-c[1]-c[2]);return Math.round((pe+S.jc+S.ji)*t/100*1.5);}
+function income(t){const c=S.cls||[S.pop,0,0],pe=c[0]*CLSF[0]+c[1]*CLSF[1]+c[2]*CLSF[2]+Math.max(0,S.pop-c[0]-c[1]-c[2]),tb=hasTech('guilds')?1.15:1;return Math.round((pe+S.jc+S.ji)*t/100*1.5*tb);}
 function expenses(){const c=S.cnt,u=k=>(c[k]||0)*DEFS[k].up;
   const o={'Straßen & Leitungen':Math.round(S.roads*.1+S.wires*.02),'Polizei':u('police'),'Feuerwehr':u('fire'),'Bildung':u('school'),'Gesundheit':u('hospital'),'Energie':u('coal')+u('wind')+u('solar')+u('fusion'),'Parks & Freizeit':u('park')+u('stadium')};
   const x={'Nahverkehr':u('bus')+u('metro'),'Wirtschaft & Tourismus':u('hotel')+u('ferris')+u('casino')+u('tech')+u('mine'),'Großprojekte':Object.keys(GW).reduce((a,k)=>a+(gwDone(k)?GW[k].up:0),0),'Verordnungen':polCost(),'Winterdienst':isW()?Math.round(S.roads*.08):0,'Nachbarstädte':Math.round(S.nb.buy*.6)+(S.nb.coop?250:0)};
@@ -457,7 +461,7 @@ function monthly(){
   else if(S.pop>1000&&!S.cnt.school)advise('sch','Familien wünschen sich eine Schule – sie steigert auch den Bodenwert.',-1,180);
   else if(S.pop>1500&&!S.cnt.hospital)advise('hos','Ein Krankenhaus macht die Wohngebiete attraktiver.',-1,180);
 }
-function yearly(){if(!SKIP)msg(`Jahresbilanz ${S.year-1}: ${fmt(S.pop)} Einwohner, Kasse ${fmt(S.money)} €.`);featYearly();autosave();}
+function yearly(){if(!SKIP)msg(`Jahresbilanz ${S.year-1}: ${fmt(S.pop)} Einwohner, Kasse ${fmt(S.money)} ${CUR()}.`);featYearly();autosave();}
 function simDay(){
   S.t++;S.day++;census();demand();grow();fires();featDaily();
   if(S.day%10===0){calcPower();calcMaps();}
@@ -523,7 +527,7 @@ function applyTool(a,b){
     if(c===-4){msg(`${d.n} muss direkt am Wasser stehen.`);return;}
     if(c<0){msg('Hier ist kein Platz – nur auf freiem Land, nicht auf Wasser.');return;}
     if(S.money<c){msg('Nicht genug Geld!');return;}
-    placeB(tool,o.x,o.y,bRot,ghostV);ghostV=Math.random()*256|0;S.money-=c;if(d.gw){S.gw[tool]={m:4};msg(`Baustelle eröffnet: ${d.n}. Etappe 1 von 3 dauert 4 Monate.`);}recalc();addXP(d.cost>=3000?15:d.cost>=600?8:2);
+    placeB(tool,o.x,o.y,bRot,ghostV);ghostV=Math.random()*256|0;S.money-=c;sfx('build');if(d.gw){S.gw[tool]={m:4};msg(`Baustelle eröffnet: ${d.n}. Etappe 1 von 3 dauert 4 Monate.`);}recalc();addXP(d.cost>=3000?15:d.cost>=600?8:2);
     if(DEFS[tool].cap&&Object.keys(S.cnt).reduce((a,k)=>a+(DEFS[k]&&DEFS[k].cap?S.cnt[k]:0),0)===1)msg(EPD().food?'Die erste Nahrungsquelle steht! Wege und Häuser verteilen die Nahrung weiter.':'Kraftwerk gebaut! Straßen und Zonen leiten den Strom weiter – entfernte Gebiete verbindest du mit Stromleitungen.');
     return;
   }
@@ -535,7 +539,7 @@ function applyTool(a,b){
     if(zs.some(T=>!T.r))msg('Diese Zone braucht eine Straße in höchstens 2 Feldern Abstand – sonst wird hier nichts gebaut.');
     else if(zs.length&&!zs.some(T=>T.pw))msg(EPD().food?'Die neue Zone bekommt noch keine Nahrung. Verbinde sie über Wege mit einer Nahrungsquelle.':S.pcap?'Die neue Zone hat noch keinen Strom. Verbinde sie über Straßen, Zonen oder Stromleitungen mit einem Kraftwerk.':'Die neue Zone braucht Strom: Baue ein Windrad (7) oder Kohlekraftwerk (8) direkt an eine Straße.');
     else if(zs.length)msg('Zone ausgewiesen – bald ziehen hier die ersten Leute ein.');}
-  if(spent){recalc();cars=cars.filter(c=>S.tiles[c.i].t===ROAD&&S.tiles[c.j].t===ROAD);}
+  if(spent){sfx(tool==='bull'?'bull':'zone');recalc();cars=cars.filter(c=>S.tiles[c.i].t===ROAD&&S.tiles[c.j].t===ROAD);}
 }
 const isRoad=(x,y)=>inb(x,y)&&S.tiles[y*N+x].t===ROAD;
 
@@ -2094,11 +2098,30 @@ waterMat.normalMap=waterNorm;waterMat.normalScale.set(.55,.55);waterMat.roughnes
 const cloudTex=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');for(let k=0;k<16;k++){const x=40+Math.random()*176,y=48+Math.random()*44,r=18+Math.random()*32,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.3);g.fill();}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
 const cloudMat=new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false});
 const clouds=[];for(let k=0;k<28;k++){const sp=new THREE.Sprite(cloudMat),sc=30+Math.random()*45;sp.scale.set(sc,sc/2,1);sp.position.set(-150+Math.random()*360,60+Math.random()*30,-150+Math.random()*360);sp.renderOrder=6;scene.add(sp);clouds.push(sp);}
-/* --- boats --- */
-const boatGeo=(()=>{const b=new GB();b.wbox(-.32,-.03,-.1,.3,.07,.1,'#f4f4f2');b.poly([[.3,-.03,-.1],[.3,-.03,.1],[.46,.07,0]],'#f4f4f2',0,[0,0,0]);b.poly([[.3,.07,-.1],[.3,.07,.1],[.46,.07,0]],'#e9e6df',0,[.35,-1,0]);
-  b.wbox(-.33,.0,-.105,.31,.02,.105,'#2a5cb0');b.wbox(-.25,.07,-.07,.05,.15,.07,'#e9e6df');b.wbox(-.24,.1,-.072,.04,.13,.072,'#36414c',1);
-  b.cyl(.08,0,.012,.07,.85,'#cfd3d7',6);b.poly([[.1,.12,0],[.1,.9,0],[.42,.13,0]],'#ffffff',0,[.2,.4,-1]);b.poly([[.1,.12,0],[.1,.9,0],[.42,.13,0]],'#f4f4f2',0,[.2,.4,1]);return b.geo();})();
-const boats=[];for(let k=0;k<7;k++){const m=new THREE.Mesh(boatGeo,MATS);m.castShadow=true;scene.add(m);boats.push({m,side:k%4,off:4+Math.random()*5,t:Math.random()*N,dir:Math.random()<.5?-1:1,sp:.4+Math.random()*.5});}
+/* --- epoch-specific boats --- */
+const boatGeos=(()=>{
+  // 0: Frühzeit - Einbaum / Floß mit Fellsegel
+  const b0=new GB();b0.wbox(-.28,-.02,-.065,.28,.045,.065,'#5b4030');b0.poly([[.28,-.02,-.065],[.28,-.02,.065],[.38,.05,0]],'#4a3324',0,[0,0,0]);
+  b0.cyl(.02,0,.01,.04,.46,'#6b4a2f',5);b0.wbox(.01,.14,-.14,.025,.42,.14,'#c9a87a');
+  // 1: Mittelalter - Hansekogge mit Rahsegel & Kastell
+  const b1=new GB();b1.wbox(-.34,-.04,-.13,.32,.11,.13,'#6b4a2f');b1.poly([[.32,-.04,-.13],[.32,-.04,.13],[.48,.14,0]],'#5b4030',0,[0,0,0]);
+  b1.wbox(-.34,.11,-.12,-.16,.21,.12,'#7a5236');b1.wbox(.18,.11,-.11,.32,.19,.11,'#7a5236');
+  b1.cyl(.02,0,.016,.11,.92,'#5b4030',6);b1.wbox(.01,.32,-.24,.03,.82,.24,'#efe6d2');b1.wbox(.01,.52,-.24,.035,.62,.24,'#b5392d');
+  // 2: Industriezeit - Raddampfer mit Schornstein
+  const b2=new GB();b2.wbox(-.4,-.04,-.12,.36,.08,.12,'#2b2e33');b2.poly([[.36,-.04,-.12],[.36,-.04,.12],[.54,.09,0]],'#2b2e33',0,[0,0,0]);
+  b2.wbox(-.28,.08,-.09,.22,.19,.09,'#f2efe8');b2.cyl(-.02,0,.035,.19,.36,'#1f2328',8);b2.cyl(-.02,0,.037,.44,.06,'#c0392b',8);
+  for(const s of [-1,1])b2.cyl(-.06,s*.13,.09,.04,.03,'#8a5a3a',10);
+  // 3: Moderne - Segelyacht
+  const b3=new GB();b3.wbox(-.32,-.03,-.1,.3,.07,.1,'#f4f4f2');b3.poly([[.3,-.03,-.1],[.3,-.03,.1],[.46,.07,0]],'#f4f4f2',0,[0,0,0]);b3.poly([[.3,.07,-.1],[.3,.07,.1],[.46,.07,0]],'#e9e6df',0,[.35,-1,0]);
+  b3.wbox(-.33,.0,-.105,.31,.02,.105,'#2a5cb0');b3.wbox(-.25,.07,-.07,.05,.15,.07,'#e9e6df');b3.wbox(-.24,.1,-.072,.04,.13,.072,'#36414c',1);
+  b3.cyl(.08,0,.012,.07,.85,'#cfd3d7',6);b3.poly([[.1,.12,0],[.1,.9,0],[.42,.13,0]],'#ffffff',0,[.2,.4,-1]);b3.poly([[.1,.12,0],[.1,.9,0],[.42,.13,0]],'#f4f4f2',0,[.2,.4,1]);
+  // 4: Zukunft - Sci-Fi Hover-Katamaran mit Neon-Antrieb
+  const b4=new GB();for(const s of [-1,1])b4.wbox(-.36,.01,s*.11-.03,.38,.06,s*.11+.03,'#eef1f4');
+  b4.wbox(-.26,.06,-.11,.24,.13,.11,'#dfe3e7');b4.wbox(-.08,.13,-.08,.22,.19,.08,'#7fc8ff',1);
+  b4.wbox(-.38,.03,-.12,-.35,.05,.12,'#38e1ff',3);b4.wbox(-.26,.055,-.115,.24,.065,.115,'#38e1ff',3);
+  return [b0.geo(),b1.geo(),b2.geo(),b3.geo(),b4.geo()];
+})();
+const boats=[];for(let k=0;k<7;k++){const m=new THREE.Mesh(boatGeos[0],MATS);m.castShadow=true;scene.add(m);boats.push({m,side:k%4,off:4+Math.random()*5,t:Math.random()*N,dir:Math.random()<.5?-1:1,sp:.4+Math.random()*.5});}
 function updBoats(dt,now){for(let k=0;k<boats.length;k++){const B=boats[k];B.t+=B.dir*B.sp*dt/1000;if(B.t>N+12||B.t<-12){B.dir*=-1;B.t=clamp(B.t,-12,N+12);}
   let x,z,dx=0,dz=0;switch(B.side){case 0:x=B.t;z=-B.off;dx=B.dir;break;case 1:x=N+B.off;z=B.t;dz=B.dir;break;case 2:x=B.t;z=N+B.off;dx=B.dir;break;default:x=-B.off;z=B.t;dz=B.dir;}
   B.m.position.set(x,-.07+Math.sin(now*.002+k)*.02,z);B.m.rotation.set(Math.sin(now*.0013+k)*.04,Math.atan2(-dz,dx),0);}}
@@ -2409,8 +2432,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomAt(p.x,p.y
 function tip(p){
   const el=$('#tip');if(tool==='query'||!hover||pan||rot){el.style.display='none';return;}
   let t;
-  if(DEFS[tool]){const d=DEFS[tool],o=bOrigin(tool,hover),c=bldCheck(tool,o.x,o.y);t=c===-2?`${d.n}: ab Stufe ${toolLvl(tool)}`:c<0?(inLand(hover.x,hover.y)?`${d.n}: kein Platz`:'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)'):`${d.n}: ${fmt(c)} € · drehen mit T oder Rechtsklick`;}
-  else{let s=0,n=0;for(const [x,y] of drag?dragTiles(drag.a,drag.b):[[hover.x,hover.y]]){const c=costAt(tool,x,y);if(c>=0){s+=c;n++;}}const nm=tool==='dist'?(S.curD&&S.dist[S.curD-1]?'Stadtteil „'+S.dist[S.curD-1].n+'“':'Stadtteil entfernen'):TOOLS.find(x=>x.id===tool).n;t=!inLand(hover.x,hover.y)?'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)':n?`${nm}: ${fmt(s)} €${n>1?` (${n} Felder)`:''}`:`${nm}: hier nicht möglich`;}
+  if(DEFS[tool]){const d=DEFS[tool],o=bOrigin(tool,hover),c=bldCheck(tool,o.x,o.y);t=c===-2?`${d.n}: ab Stufe ${toolLvl(tool)}`:c<0?(inLand(hover.x,hover.y)?`${d.n}: kein Platz`:'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)'):`${d.n}: ${fmt(c)} ${CUR()} · drehen mit T oder Rechtsklick`;}
+  else{let s=0,n=0;for(const [x,y] of drag?dragTiles(drag.a,drag.b):[[hover.x,hover.y]]){const c=costAt(tool,x,y);if(c>=0){s+=c;n++;}}const nm=tool==='dist'?(S.curD&&S.dist[S.curD-1]?'Stadtteil „'+S.dist[S.curD-1].n+'“':'Stadtteil entfernen'):TOOLS.find(x=>x.id===tool).n;t=!inLand(hover.x,hover.y)?'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)':n?`${nm}: ${fmt(s)} ${CUR()}${n>1?` (${n} Felder)`:''}`:`${nm}: hier nicht möglich`;}
   el.textContent=t;el.style.display='block';el.style.left=Math.min(p.x+16,W-el.offsetWidth-6)+'px';el.style.top=Math.min(p.y+16,H-30)+'px';
 }
 function turn(d){cam.goal=(cam.goal??cam.yaw)+d*Math.PI/4;}
@@ -2452,7 +2475,7 @@ function levelUp(L){
   if(quietLvl)return;
   if(SKIP){S.money+=L*400;skipLog.push(`Stufe ${L} erreicht: ${LVL_NAMES[L]}`+(neu.length?` – neu: ${neu.join(', ')}`:''));return;}
   msg(`Stufe ${L} erreicht: ${LVL_NAMES[L]}!`);
-  openModal(`<h2>Stufe ${L}: ${LVL_NAMES[L]}</h2><p>Glückwunsch! Deine Stadt wächst – dafür gibt es Neues:</p>${neu.length?`<ul>${neu.map(n=>`<li><b>${esc(n)}</b></li>`).join('')}</ul>`:'<p>Mehr Erfahrung, mehr Ansehen.</p>'}<p class="note">Als Prämie gibt es ${fmt(L*400)} € in die Stadtkasse.</p><div class="row"><button class="btn pri" data-close>Weiter</button></div>`);
+  openModal(`<h2>Stufe ${L}: ${LVL_NAMES[L]}</h2><p>Glückwunsch! Deine Stadt wächst – dafür gibt es Neues:</p>${neu.length?`<ul>${neu.map(n=>`<li><b>${esc(n)}</b></li>`).join('')}</ul>`:'<p>Mehr Erfahrung, mehr Ansehen.</p>'}<p class="note">Als Prämie gibt es ${fmt(L*400)} ${CUR()} in die Stadtkasse.</p><div class="row"><button class="btn pri" data-close>Weiter</button></div>`);
   S.money+=L*400;
 }
 const cntL=(t,l)=>{let n=0;for(const T of S.tiles)if(T.t===t&&T.l===l)n++;return n;};
@@ -2473,7 +2496,7 @@ const MISSIONS=[
   {id:'bus1',t:'Bitte einsteigen',d:'Baue 3 Bushaltestellen an deinen Straßen.',g:3,v:()=>S.cnt.bus||0,m:600,x:40,l:3},
   {id:'nb1',t:'Gute Nachbarschaft',d:'Schließe einen Vertrag mit einer Nachbarstadt (Rathaus → Handel).',g:1,v:()=>nbDeals(),m:800,x:40,l:3},
   {id:'mine1',t:'Glück auf!',d:'Baue ein Bergwerk – es liefert Güter für den Handel.',g:1,v:()=>S.cnt.mine||0,m:800,x:40,l:3},
-  {id:'cash1',t:'Gut gewirtschaftet',d:'Erreiche einen monatlichen Überschuss von 500 €.',g:500,v:()=>Math.max(0,S.inc-S.exp),m:1000,x:50},
+  {id:'cash1',t:'Gut gewirtschaftet',get d(){return `Erreiche einen monatlichen Überschuss von 500 ${CUR()}.`;},g:500,v:()=>Math.max(0,S.inc-S.exp),m:1000,x:50},
   {id:'land1',t:'Mehr Platz',d:'Kaufe neues Bauland.',g:1,v:()=>S.land||0,m:1500,x:60,l:3},
   {id:'dist1',t:'Viertel mit Charakter',d:'Gründe einen Stadtteil und aktiviere dort eine Verordnung (Rathaus → Regeln).',g:1,v:()=>S.dist.some(d=>d&&Object.values(d.pol).some(Boolean))?1:0,m:1200,x:50,l:4},
   {id:'school1',t:'Bildung für alle',d:'Baue eine Schule.',g:1,v:()=>S.cnt.school||0,m:1200,x:50,l:4},
@@ -2511,7 +2534,7 @@ const MISSIONS=[
 ];
 function activeMissions(){const out=[];for(const m of curMis()){if(S.mis[m.id])continue;if((m.l||1)>S.lvl)continue;out.push(m);if(out.length>=3)break;}return out;}
 const misDone=m=>m.v()>=m.g;
-function claim(id){const m=curMis().find(q=>q.id===id);if(!m||S.mis[id]||!misDone(m))return;S.mis[id]=1;S.money+=m.m;msg(`Auftrag erfüllt: ${m.t} (+${fmt(m.m)} €, +${m.x} XP)`);addXP(m.x);}
+function claim(id){const m=curMis().find(q=>q.id===id);if(!m||S.mis[id]||!misDone(m))return;S.mis[id]=1;S.money+=m.m;msg(`Auftrag erfüllt: ${m.t} (+${fmt(m.m)} ${CUR()}, +${m.x} XP)`);addXP(m.x);}
 /* --- citizen wishes --- */
 const WISH=[{b:'park',r:5,l:2,t:'einen Park in der Nähe'},{b:'police',r:9,l:2,t:'eine Polizeiwache in der Nähe'},{b:'fire',r:9,l:3,t:'eine Feuerwache in der Nähe'},{b:'school',r:9,l:4,t:'eine Schule in der Nähe'},{b:'hospital',r:11,l:5,t:'ein Krankenhaus in der Nähe'}];
 function nearB(i,b,r){const x=i%N,y=(i/N)|0;for(let yy=Math.max(0,y-r);yy<=Math.min(N-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(N-1,x+r);xx++){const T=S.tiles[yy*N+xx];if(T.t===BLD&&T.b===b&&Math.hypot(xx-x,yy-y)<=r)return true;}return false;}
@@ -2523,15 +2546,15 @@ function genWish(){
   if(S.lvl>=2){S.wish={k:'jobs',goal:S.jc+S.ji+Math.max(60,Math.round((S.jc+S.ji)*.15/10)*10),txt:'',until:S.t+180,m:700+S.lvl*200,x:35,loc:-1};S.wish.txt=`Die Bürger brauchen Arbeit: Erreiche ${fmt(S.wish.goal)} Arbeitsplätze.`;}
 }
 function wishDone(){const w=S.wish;if(!w)return false;if(w.k==='near')return nearB(w.loc,w.b,w.r);if(w.k==='pw')return S.unp===0;if(w.k==='jobs')return S.jc+S.ji>=w.goal;return false;}
-function claimWish(){if(!S.wish||!wishDone())return;const w=S.wish;S.money+=w.m;S.wishes=(S.wishes||0)+1;S.wish=null;S.wishT=S.t+40+Math.random()*60|0;msg(`Bürgerwunsch erfüllt! (+${fmt(w.m)} €, +${w.x} XP)`);addXP(w.x);}
+function claimWish(){if(!S.wish||!wishDone())return;const w=S.wish;S.money+=w.m;S.wishes=(S.wishes||0)+1;S.wish=null;S.wishT=S.t+40+Math.random()*60|0;msg(`Bürgerwunsch erfüllt! (+${fmt(w.m)} ${CUR()}, +${w.x} XP)`);addXP(w.x);}
 /* --- trade --- */
 function genOrder(){const amt=clamp(Math.round((60+S.ji*.5+Math.random()*80)/10)*10,50,3000),price=6+Math.random()*3;S.order={amt,m:Math.round(amt*price/10)*10,until:S.t+150,who:rp(Math.random,EPD().ships||['Frachtschiff „Hanse“','Containerschiff „Nordstern“','Güterzug Süd','Frachter „Atlantis“','Handelshaus Meyer'])};}
-function deliver(){const o=S.order;if(!o||S.goods<o.amt)return;S.goods-=o.amt;S.money+=o.m;S.trades=(S.trades||0)+1;S.order=null;S.orderT=S.t+30+Math.random()*40|0;msg(`Lieferung abgeschlossen: ${fmt(o.amt)} Güter verkauft für ${fmt(o.m)} €.`);addXP(20);}
+function deliver(){const o=S.order;if(!o||S.goods<o.amt)return;S.goods-=o.amt;S.money+=o.m;S.trades=(S.trades||0)+1;S.order=null;S.orderT=S.t+30+Math.random()*40|0;msg(`Lieferung abgeschlossen: ${fmt(o.amt)} Güter verkauft für ${fmt(o.m)} ${CUR()}.`);addXP(20);}
 function buyLand(){const n=(S.land||0)+1;if(n>LMAX)return;if(S.lvl<LAND_LVL[n]){msg(`Neues Bauland gibt es ab Stufe ${LAND_LVL[n]}.`);return;}if(S.money<LAND_COST[n]){msg('Nicht genug Geld für das Bauland.');return;}
   S.money-=LAND_COST[n];S.land=n;groundDirty=true;updLandLine();msg(`Neues Bauland gekauft! Deine Stadt kann jetzt auf ${LAND[n]*2}×${LAND[n]*2} Feldern wachsen.`);addXP(30);}
 function progMonthly(){
   if(S.pop>S.maxPop){addXP(Math.floor(S.pop/20)-Math.floor(S.maxPop/20));S.maxPop=S.pop;}
-  S.goods=Math.min(99999,(S.goods||0)+Math.round(S.ji*.12)+(S.cnt.mine||0)*40);
+  S.goods=Math.min(99999,(S.goods||0)+Math.round((S.ji*.12+(S.cnt.mine||0)*40)*(hasTech('steam_eng')?1.35:1)*(hasTech('nano_fab')?1.4:1)));
   if(S.wish&&!wishDone()&&S.t>S.wish.until){msg('Ein Bürgerwunsch ist abgelaufen – die Bürger sind enttäuscht.');S.wishFail=8;S.wish=null;S.wishT=S.t+60;}
   if(!S.wish&&S.lvl>=2&&S.t>=(S.wishT||0)&&S.pop>50){genWish();if(S.wish)msg('Neuer Bürgerwunsch! Tippe auf das Ausrufezeichen über dem Viertel.',S.wish.loc);}
   if(S.order&&S.t>S.order.until){msg(`${S.order.who} ist ohne Ladung abgefahren.`);S.order=null;S.orderT=S.t+30;}
@@ -2550,15 +2573,15 @@ const DCOL=['#ff5a36','#3a7be0','#2a9d5c','#f0b429','#a855f7','#14b8a6','#ec4899
 const DNAMES=['Altstadt','Hafenviertel','Nordstadt','Südstadt','Westend','Oststadt','Neubaugebiet','Gewerbepark'];
 const POLS=[
   {id:'smoke',n:'Rauchverbot',d:'Gesündere Bürger: höherer Bodenwert in Wohngebieten. Gewerbe wächst etwas langsamer.',c:0},
-  {id:'green',n:'Grüne Stadt',d:'25 % weniger Verschmutzung. Industrie wächst langsamer. 1 € je Zonenfeld.',c:1},
-  {id:'watch',n:'Nachbarschaftswache',d:'30 % weniger Kriminalität. 0,50 € je Wohnfeld.',c:.5,t:RES},
-  {id:'high',n:'Hochhausförderung',d:'Hochhäuser entstehen schon bei niedrigerem Bodenwert. 2 € je Zonenfeld.',c:2},
+  {id:'green',n:'Grüne Stadt',get d(){return `25 % weniger Verschmutzung. Industrie wächst langsamer. 1 ${CUR()} je Zonenfeld.`;},c:1},
+  {id:'watch',n:'Nachbarschaftswache',get d(){return `30 % weniger Kriminalität. 0,50 ${CUR()} je Wohnfeld.`;},c:.5,t:RES},
+  {id:'high',n:'Hochhausförderung',get d(){return `Hochhäuser entstehen schon bei niedrigerem Bodenwert. 2 ${CUR()} je Zonenfeld.`;},c:2},
   {id:'low',n:'Hochhausverbot',d:'Höchstens Stufe 2, dafür ruhiger und höherer Bodenwert.',c:0},
   {id:'t30',n:'Tempo 30',d:'40 % weniger Verkehrslärm und Abgase, höherer Bodenwert. Etwas mehr Stau.',c:0},
   {id:'heavy',n:'Schwerindustrie-Verbot',d:'Industrie verschmutzt 60 % weniger, wächst aber nur bis Stufe 2.',c:0,t:IND},
   {id:'free',n:'Kostenloser Nahverkehr',d:'Bus und U-Bahn wirken 40 % stärker, aber keine Ticketeinnahmen.',c:0,city:1},
-  {id:'tour',n:'Tourismuswerbung',d:'30 % mehr Touristen. 300 € pro Monat.',flat:300,city:1},
-  {id:'eco',n:'Ökostrom-Bonus',d:'Umweltschützer sind deutlich zufriedener. 200 € pro Monat.',flat:200,city:1}
+  {id:'tour',n:'Tourismuswerbung',get d(){return `30 % mehr Touristen. 300 ${CUR()} pro Monat.`;},flat:300,city:1},
+  {id:'eco',n:'Ökostrom-Bonus',get d(){return `Umweltschützer sind deutlich zufriedener. 200 ${CUR()} pro Monat.`;},flat:200,city:1}
 ];
 const isW=()=>S.mon===11||S.mon<=1;
 function hasPol(i,k){if(S.pol[k])return true;const ds=S.tiles[i].ds;return !!(ds&&S.dist[ds-1]&&S.dist[ds-1].pol[k]);}
@@ -2583,8 +2606,9 @@ function clsNeeds(i){const T=S.tiles[i],c=CLS[i],o=[];if(T.t!==RES)return o;
   else if(c===1){if(M.lv[i]<150)o.push('Bodenwert ab 60 %');if(M.hosC[i]<60)o.push('Krankenhaus in der Nähe');if(M.parkC[i]<40)o.push('Park in der Nähe');if(M.cr[i]>=60)o.push('weniger Kriminalität');if(M.trafN[i]>=140)o.push('weniger Verkehr');}
   return o;}
 /* --- income extras --- */
-function tourism(){const c=S.cnt;let ap=(c.ferris||0)*160+(c.stadium||0)*180+(c.park||0)*6+(c.casino||0)*90+(gwDone('spaceport')?900:0)+(gwDone('cathedral')?700:0)+(gwDone('stonecircle')?400:0)+(gwDone('expo')?900:0);
-  let cap=(c.hotel||0)*180+(gwDone('spaceport')?300:0)+(gwDone('cathedral')?250:0);let t=Math.min(cap,ap)*([.85,1,1.35,1][Math.floor(((S.mon+1)%12)/3)])*(S.pol.tour?1.3:1)*(S.nb.coop?1.2:1);
+function heritageCount(){let n=0;for(const id in GW)if(GW[id].ep<S.ep&&gwDone(id))n++;return n;}
+function tourism(){const c=S.cnt,wh=heritageCount();let ap=(c.ferris||0)*160+(c.stadium||0)*180+(c.park||0)*6+(c.casino||0)*90+(gwDone('spaceport')?900:0)+(gwDone('cathedral')?700:0)+(gwDone('stonecircle')?400:0)+(gwDone('expo')?900:0)+wh*450;
+  let cap=(c.hotel||0)*180+(gwDone('spaceport')?300:0)+(gwDone('cathedral')?250:0)+wh*220;let t=Math.min(cap,ap)*([.85,1,1.35,1][Math.floor(((S.mon+1)%12)/3)])*(S.pol.tour?1.3:1)*(S.nb.coop?1.2:1)*(1+wh*0.18);
   return Math.round(t);}
 function xIncome(){const c=S.cnt,o={};const pw=id=>{let n=0;for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0)&&T.pw)n++;}return n;};
   if(S.tour)o['Tourismus']=S.tour*4;
@@ -2618,7 +2642,7 @@ const monthsToEl=()=>(S.nextEl-S.year)*12-S.mon;
 function runElection(){
   const v=clamp(Math.round(S.appr+(Math.random()*8-4)),0,100);let h;
   if(v>=50){S.won=(S.won||0)+1;S.lost=0;S.nextEl=S.year+4;const b=1000+S.lvl*500;S.money+=b;addXP(80);
-    h=`<h2>Wiedergewählt!</h2><p>Die Bürger von ${esc(S.name)} haben dich mit <b>${v} %</b> der Stimmen im Amt bestätigt.</p><p class="note">Als Dank gibt es ${fmt(b)} € und 80 XP. Nächste Wahl: ${YR(S.nextEl)}.</p><div class="row"><button class="btn pri" data-close>Weiter</button></div>`;}
+    h=`<h2>Wiedergewählt!</h2><p>Die Bürger von ${esc(S.name)} haben dich mit <b>${v} %</b> der Stimmen im Amt bestätigt.</p><p class="note">Als Dank gibt es ${fmt(b)} ${CUR()} und 80 XP. Nächste Wahl: ${YR(S.nextEl)}.</p><div class="row"><button class="btn pri" data-close>Weiter</button></div>`;}
   else if(!S.lost){S.lost=1;S.nextEl=S.year+1;
     h=`<h2>Knapp abgewählt …</h2><p>Nur <b>${v} %</b> haben für dich gestimmt. Der Stadtrat gibt dir eine letzte Chance: In einem Jahr gibt es eine Neuwahl. Schaffst du dann keine 50 %, ist das Spiel vorbei.</p><p class="note">Unter Rathaus → Stadt siehst du, was die Interessengruppen stört.</p><div class="row"><button class="btn pri" data-close>Ich packe das</button></div>`;}
   else{S.elecOn=0;S.lost=0;setSpeed(0);
@@ -2629,7 +2653,7 @@ function runElection(){
 /* --- achievements --- */
 const ACH=[
   ['pop1k','Wachstum','1.000 Einwohner',()=>S.pop>=1000],['pop10k','Großstadt','10.000 Einwohner',()=>S.pop>=10000],['pop50k','Megacity','50.000 Einwohner',()=>S.pop>=50000],
-  ['rich','Schatzmeister','100.000 € in der Kasse',()=>S.money>=100000],['debt','Solide','10 Jahre ohne Schulden',()=>S.noDebt>=120],
+  ['rich','Schatzmeister','100.000 in der Kasse',()=>S.money>=100000],['debt','Solide','10 Jahre ohne Schulden',()=>S.noDebt>=120],
   ['green','Grüner Daumen','3.000 MW ohne Kohle',()=>!S.cnt.coal&&S.pcap>=3000],['transit','Pendlerparadies','2.000 Fahrgäste im Monat',()=>S.riders>=2000],
   ['tour','Urlaubsparadies','1.000 Touristen im Monat',()=>S.tour>=1000],['disaster','Überlebt','Eine Katastrophe überstanden',()=>(S.disN||0)>=1],
   ['elect','Wiedergewählt','Eine Wahl gewonnen',()=>(S.won||0)>=1],['elect3','Dauerbürgermeister','3 Wahlen gewonnen',()=>(S.won||0)>=3],
@@ -2653,19 +2677,29 @@ function wxDaily(){if(--S.wxT>0)return;const s=Math.floor(((S.mon+1)%12)/3),r=Ma
   const P=[[.3,.3,0,.4,0],[.45,.25,.25,0,.05],[.6,.15,.1,0,.15],[.3,.3,.35,0,.05]][s];let a=0,w=0;for(let k=0;k<5;k++){a+=P[k];if(r<a){w=k;break;}}
   S.wx=w;S.wxT=3+(Math.random()*6|0);}
 /* --- daily / monthly hooks --- */
-function featDaily(){wxDaily();if(DIS&&SKIP)DIS=null;}
+function featDaily(){wxDaily();if(S.stormT>0){S.stormT--;if(!S.stormT){calcPower();msg('Der Sonnensturm ist abgeklungen – das Energienetz läuft wieder stabil.');}}if(DIS&&SKIP)DIS=null;}
 function featMonthly(){
   gwMonthly();nbMonthly();S.tour=tourism();calcApproval(false);
   if(S.money>=0)S.noDebt=(S.noDebt||0)+1;else S.noDebt=0;
   if(S.wishFail>0)S.wishFail--;if(S.disT>0)S.disT--;
   if(S.elecOn){const m=monthsToEl();if(m===6||m===1)msg(`Wahl in ${m===1?'einem Monat':'6 Monaten'}! Aktuelle Zustimmung: ${S.appr} %${S.appr<50?' – das reicht noch nicht.':'.'}`);}
-  if(S.disOn&&S.pop>=400&&!DIS&&Math.random()<.015)disaster(rp(Math.random,['quake','tornado','meteor','flood']));
+  if(S.disOn&&S.pop>=400&&!DIS&&Math.random()<.015)disaster(rp(Math.random,EP_DIS[S.ep]||EP_DIS[3]));
   checkAch();
 }
 function featYearly(){if(S.elecOn&&S.year>=S.nextEl)runElection();}
 /* --- disasters --- */
 let DIS=null,shakeT=0,shakeA=0,SKIP=false,stopSkip=false,skipLog=[],elecPending=null;
-const DISN={quake:'Erdbeben',tornado:'Tornado',meteor:'Meteoriteneinschlag',flood:'Überschwemmung'};
+const DISN={
+  quake:'Erdbeben',tornado:'Tornado',meteor:'Meteoriteneinschlag',flood:'Überschwemmung',
+  plague:'Seuchenwelle',greatfire:'Stadtbrand',strike:'Kessel-Streik',solarstorm:'Sonnensturm'
+};
+const EP_DIS={
+  0:['quake','flood','greatfire'],
+  1:['plague','greatfire','flood','quake'],
+  2:['greatfire','strike','quake','flood'],
+  3:['quake','tornado','flood','meteor'],
+  4:['solarstorm','meteor','tornado','quake']
+};
 function devTiles(){const o=[];for(let i=0;i<N*N;i++)if(dev(S.tiles[i]))o.push(i);return o;}
 function dmg(i,hard){const T=S.tiles[i];if(T.t===BLD&&DEFS[T.b]&&DEFS[T.b].gw)return 0;
   const prot=M.fireC[i]/255*.5;if(Math.random()<prot*.8)return 0;
@@ -2675,10 +2709,30 @@ function dmg(i,hard){const T=S.tiles[i];if(T.t===BLD&&DEFS[T.b]&&DEFS[T.b].gw)re
   return 0;}
 function burst(x,z,k,n,sp){for(let q=0;q<n&&PS.length<PMAX;q++){const a=Math.random()*6.2832,v=Math.random()*(sp||1);PS.push({x:x+Math.cos(a)*.3,y:.1+Math.random()*.3,z:z+Math.sin(a)*.3,vx:Math.cos(a)*v,vz:Math.sin(a)*v,age:0,k,life:PK[k].life*(.6+Math.random()*.8)});}}
 function disaster(kind){
+  sfx('alarm');
   const dv=devTiles();if(!dv.length){msg('Hier gibt es nichts, was eine Katastrophe zerstören könnte.');return;}
   let c=dv[Math.random()*dv.length|0];
   if(kind==='flood'){const w=dv.filter(i=>{const x=i%N,y=(i/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(inb(x+dx,y+dy)&&S.ter[(y+dy)*N+x+dx]===WATER)return true;return false;});if(!w.length)kind='quake';else c=w[Math.random()*w.length|0];}
   const cx=c%N+.5,cz=((c/N)|0)+.5;S.disN=(S.disN||0)+1;S.disT=6;
+  if(kind==='greatfire'){
+    let cnt=0;for(const i of dv)if(Math.hypot((i%N+.5)-cx,(((i/N)|0)+.5)-cz)<7&&Math.random()<.55){S.tiles[i].f=24;cnt++;}
+    msg(`Katastrophe! ${DISN[kind]} bricht in ${S.name} aus (${cnt} Brände)!`,c);cam.tx=cx;cam.tz=cz;recalc();return;
+  }
+  if(kind==='plague'){
+    let loss=0;for(const i of dv){const T=S.tiles[i];if(T.t===RES&&T.l>1&&M.hosC[i]<80&&Math.random()<(hasTech('herbal')?.2:.45)){T.l--;loss++;}}
+    S.fac.fam=Math.max(10,(S.fac.fam||60)-(hasTech('herbal')?8:18));calcApproval(false);
+    msg(`Katastrophe! ${DISN[kind]} in ${S.name}! ${loss} Wohnviertel ohne Spital/Klinik geschwächt.`,c);recalc();return;
+  }
+  if(kind==='strike'){
+    const loss=Math.min(Math.max(200,Math.round(S.ji*1.5)),Math.max(200,Math.round(S.money*.2)));
+    S.money-=loss;S.fac.arb=Math.max(10,(S.fac.arb||60)-20);calcApproval(false);
+    msg(`Katastrophe! ${DISN[kind]} in den Fabriken: ${fmt(loss)} ${CUR()} Produktionsausfall!`,c);return;
+  }
+  if(kind==='solarstorm'){
+    if(hasTech('quantum_grid')){flashT=320;msg('Ein Sonnensturm zieht über die Stadt – die Quanten-Supraleiter halten das Netz stabil!',c);return;}
+    S.stormT=45;flashT=320;calcPower();
+    msg(`Katastrophe! ${DISN[kind]} stört für 45 Tage das Energienetz der Stadt!`,c);return;
+  }
   const D={k:kind,x:cx,z:cz,t:0,n:0,done:false};
   if(kind==='tornado'){const a=Math.random()*6.2832;D.x0=cx-Math.cos(a)*9;D.z0=cz-Math.sin(a)*9;D.x1=cx+Math.cos(a)*9;D.z1=cz+Math.sin(a)*9;D.x=D.x0;D.z=D.z0;}
   if(SKIP){instantDis(D);return;}
@@ -2727,7 +2781,7 @@ function skipYear(){
   recalc();cars=[];PS.length=0;sigDirty=true;
   const row=(k,a,c,u='')=>`<tr><td>${k}</td><td>${fmt(a)}${u} → <b>${fmt(c)}${u}</b></td></tr>`;
   const sum=`<h2>${d>=360?'Ein Jahr später':'Vorspulen unterbrochen'}</h2><p>${d>=360?`Ein Jahr ist vergangen – willkommen im ${MON[S.mon]} ${YR(S.year)}.`:`Nach ${Math.round(d/30)} Monaten wurde angehalten.`}</p>
-<table><tbody>${row('Einwohner',b.pop,S.pop)}${row('Kasse',b.money,S.money,' €')}${row('Zustimmung',b.appr,S.appr,' %')}${row('Touristen / Monat',b.tour,S.tour)}${row('Stufe',b.lvl,S.lvl)}</tbody></table>
+<table><tbody>${row('Einwohner',b.pop,S.pop)}${row('Kasse',b.money,S.money,' '+CUR())}${row('Zustimmung',b.appr,S.appr,' %')}${row('Touristen / Monat',b.tour,S.tour)}${row('Stufe',b.lvl,S.lvl)}</tbody></table>
 ${skipLog.length?`<ul>${skipLog.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p class="note">Ein ruhiges Jahr ohne besondere Ereignisse.</p>'}`;
   if(elecPending){openModal(elecPending+`<hr>`+sum.replace(/<h2>.*?<\/h2>/,'<h3>Jahresbilanz</h3>'));const g=$('#goNew');if(g)g.onclick=showNew;}
   else openModal(sum+`<div class="row"><button class="btn pri" data-close>Weiter</button><button class="btn" id="skip2">Noch ein Jahr</button></div>`);
@@ -2764,16 +2818,38 @@ function buildNeighbors(){if(nbGroup){scene.remove(nbGroup);nbGroup.traverse(o=>
 
 /* --- Rathaus panel (tabs) --- */
 let misTab='auf',polScope=0;
-const TABS=[['auf','Aufträge'],['stadt','Stadt'],['regeln','Regeln'],['handel','Handel'],['erfolge','Erfolge']];
+const TECHS=[
+  {id:'plow',ep:0,n:'Pflug & Vorratsgruben',d:'Nahrungsquellen liefern +20 % mehr Ertrag.',xp:40,gd:0},
+  {id:'herbal',ep:0,n:'Heilkräuter-Kunde',d:'Senkt das Risiko von Seuchen und steigert Familien-Zufriedenheit.',xp:60,gd:20},
+  {id:'guilds',ep:1,n:'Zunftordnung & Münzrecht',d:'+15 % Steuereinnahmen durch geregelten Handel.',xp:80,gd:40},
+  {id:'printing',ep:1,n:'Buchdruck',d:'Wohn- und Gewerbegebiete wachsen 25 % schneller.',xp:110,gd:60},
+  {id:'steam_eng',ep:2,n:'Hochdruck-Dampfmaschine',d:'Industrie & Zechen produzieren +35 % mehr Güter.',xp:140,gd:100},
+  {id:'grid_eff',ep:2,n:'Wechselstromnetz',d:'Reduziert den Energiebedarf aller Gebäude um 18 %.',xp:170,gd:120},
+  {id:'ai_plan',ep:3,n:'Digitale Stadtplanung',d:'Gebäude wachsen 30 % schneller und Verkehr sinkt leicht.',xp:200,gd:150},
+  {id:'quantum_grid',ep:4,n:'Quanten-Supraleiter',d:'Senkt den Energiebedarf um 25 % und schützt vor Sonnenstürmen.',xp:250,gd:200},
+  {id:'nano_fab',ep:4,n:'Nanofabrikation',d:'+40 % Güterproduktion in Hightech-Industrien.',xp:300,gd:250}
+];
+const hasTech=id=>!!(S&&S.techs&&S.techs[id]);
+function buyTech(id){const t=TECHS.find(x=>x.id===id);if(!t||hasTech(id))return;if(S.xp-(S.xpSpent||0)<t.xp){msg(`Nicht genug freie Erfahrung (benötigt ${t.xp} XP).`);return;}if((S.goods||0)<t.gd){msg(`Nicht genug Güter im Lager (benötigt ${t.gd}).`);return;}
+  S.xpSpent=(S.xpSpent||0)+t.xp;S.goods-=t.gd;S.techs[id]=1;sfx('tech');recalc();msg(`Forschung abgeschlossen: ${t.n}!`);}
+const TABS=[['auf','Aufträge'],['forsch','Forschung'],['stadt','Stadt'],['regeln','Regeln'],['handel','Handel'],['erfolge','Erfolge']];
+function tabForsch(){
+  const avail=TECHS.filter(t=>t.ep<=S.ep);
+  let h=`<div class="mc"><b>Forschung & Errungenschaften</b><p class="note">Investiere gesammelte Erfahrung (frei: <b>${fmt(S.xp-(S.xpSpent||0))} XP</b> – deine Stufe bleibt erhalten) und Güter (<b>${fmt(S.goods||0)}</b>) in dauerhafte Verbesserungen.</p>`;
+  for(const t of avail){const dn=hasTech(t.id),ok=!dn&&S.xp-(S.xpSpent||0)>=t.xp&&(S.goods||0)>=t.gd;
+    h+=`<div class="pol"><div><b>${t.n} <em class="muted">(${EPOCHS[t.ep].n})</em></b><p>${t.d}</p><em class="muted">Kosten: ${t.xp} XP${t.gd?` · ${t.gd} Güter`:''}</em></div>`+
+      (dn?`<em class="ok">Erforscht</em>`:`<button class="mini${ok?' pri':''}" data-act="tech" data-id="${t.id}">Erforschen</button>`)+`</div>`;}
+  return h+`</div>`;
+}
 function setMode(m){const s=$('#mode');if(s.value===m)return;s.value=m;s.dispatchEvent(new Event('change'));}
 function tabAuf(){
   const L=S.lvl,nx=LEVELS[L+1],cur=LEVELS[L];
   let h=`<div class="lv"><b>Stufe ${L} · ${LVL_NAMES[L]}</b>${nx?`<span>${fmt(S.xp-cur)} / ${fmt(nx-cur)} XP</span>`:''}</div>${nx?bar(S.xp-cur,nx-cur):''}`;
   if(S.wish){const w=S.wish,dn=wishDone(),left=Math.max(0,Math.ceil((w.until-S.t)/30));
-    h+=`<div class="mc wish${dn?' ok':''}${performance.now()<wishFlash?' flash':''}"><b>Bürgerwunsch</b><p>${w.txt}</p><div class="mr"><span>${dn?'Erfüllt!':`noch ${left} Monat${left===1?'':'e'}`}</span><span>+${fmt(w.m)} € · +${w.x} XP</span></div>
+    h+=`<div class="mc wish${dn?' ok':''}${performance.now()<wishFlash?' flash':''}"><b>Bürgerwunsch</b><p>${w.txt}</p><div class="mr"><span>${dn?'Erfüllt!':`noch ${left} Monat${left===1?'':'e'}`}</span><span>+${fmt(w.m)} ${CUR()} · +${w.x} XP</span></div>
       <div class="row">${w.loc>=0?`<button class="btn" data-act="show">Zeigen</button>`:''}${dn?`<button class="btn pri" data-act="wish">Abholen</button>`:''}</div></div>`;}
   for(const m of activeMissions()){const v=Math.min(m.v(),m.g),dn=v>=m.g;
-    h+=`<div class="mc${dn?' ok':''}"><b>${m.t}</b><p>${m.d}</p>${bar(v,m.g)}<div class="mr"><span>${fmt(v)} / ${fmt(m.g)}</span><span>+${fmt(m.m)} € · +${m.x} XP</span></div>${dn?`<button class="btn pri" data-act="claim" data-id="${m.id}">Belohnung abholen</button>`:''}</div>`;}
+    h+=`<div class="mc${dn?' ok':''}"><b>${m.t}</b><p>${m.d}</p>${bar(v,m.g)}<div class="mr"><span>${fmt(v)} / ${fmt(m.g)}</span><span>+${fmt(m.m)} ${CUR()} · +${m.x} XP</span></div>${dn?`<button class="btn pri" data-act="claim" data-id="${m.id}">Belohnung abholen</button>`:''}</div>`;}
   if(!activeMissions().length)h+=`<div class="mc"><p>Alle verfügbaren Aufträge erledigt. Neue gibt es mit der nächsten Stufe.</p></div>`;
   return h;}
 function tabStadt(){
@@ -2787,7 +2863,7 @@ function tabStadt(){
   const xi=xIncome();
   h+=`<div class="mc"><b>Wirtschaft & Spezialisierung</b><p>Touristen: <b>${fmt(S.tour)}</b> / Monat (Hotelbetten: ${fmt((S.cnt.hotel||0)*180)}) · Fahrgäste: <b>${fmt(S.riders)}</b></p>
     <p>Casinos: ${S.cnt.casino||0} · Tech-Campus: ${S.cnt.tech||0} · Bergwerke: ${S.cnt.mine||0}</p>
-    ${Object.keys(xi).length?`<div class="mr" style="flex-wrap:wrap">${Object.entries(xi).map(([k,v])=>`<span>${k}: +${fmt(v)} €</span>`).join('')}</div>`:'<p class="note">Hotels, Attraktionen, Casinos und Tech-Campus bringen zusätzliche Einnahmen.</p>'}</div>`;
+    ${Object.keys(xi).length?`<div class="mr" style="flex-wrap:wrap">${Object.entries(xi).map(([k,v])=>`<span>${k}: +${fmt(v)} ${CUR()}</span>`).join('')}</div>`:'<p class="note">Hotels, Attraktionen, Casinos und Tech-Campus bringen zusätzliche Einnahmen.</p>'}</div>`;
   h+=`<div class="mc"><b>Großprojekte</b>`;
   for(const id in GW){if(GW[id].ep!==S.ep)continue;const T=gwTile(id),g=S.gw[id],lv=toolLvl(id);
     h+=`<div class="drow"><span>${DEFS[id].n}</span>`;
@@ -2795,8 +2871,9 @@ function tabStadt(){
     else if(!T)h+=`<em class="muted">noch nicht gebaut</em>`;
     else if(T.l>=3)h+=`<em class="ok">fertig</em>`;
     else if(g&&g.m>0)h+=`<em class="muted">Etappe ${T.l+1}/3 im Bau · ${g.m} Mon.</em>`;
-    else h+=`<button class="mini pri" data-act="gw" data-id="${id}">Etappe ${T.l+1} starten · ${fmt(GW[id].st[T.l])} €</button>`;
+    else h+=`<button class="mini pri" data-act="gw" data-id="${id}">Etappe ${T.l+1} starten · ${fmt(GW[id].st[T.l])} ${CUR()}</button>`;
     h+=`</div>`;}
+  const wh=heritageCount();if(wh)h+=`<p class="ok" style="margin-top:8px">🏛️ <b>${wh} Weltkulturerbe-Bauwerk${wh>1?'e':''}</b> aus früheren Epochen (+${wh*18} % Tourismus & höherer Bodenwert im Umkreis).</p>`;
   h+=`<p class="note">${EPD().gwNote}</p>${S.epDone&&EPD().next?`<button class="btn pri" data-act="nextep">Weiter in die ${EPOCHS[EPD().next].n}</button>`:''}</div>`;
   return h;}
 function tabRegeln(){
@@ -2805,7 +2882,7 @@ function tabRegeln(){
   h+=`</div>`;if(polScope&&!S.dist[polScope-1])polScope=0;
   const P=polScope?S.dist[polScope-1].pol:S.pol;
   for(const p of POLS){if(polScope&&p.city)continue;if(EPD().pols&&!EPD().pols.includes(p.id))continue;const on=!!P[p.id];h+=`<div class="pol"><div><b>${p.n}</b><p>${p.d}</p></div><button class="tg${on?' on':''}" data-act="pol" data-id="${p.id}">${on?'An':'Aus'}</button></div>`;}
-  h+=`<p class="note">Kosten diesen Monat: ${fmt(polCost())} €.</p></div>`;
+  h+=`<p class="note">Kosten diesen Monat: ${fmt(polCost())} ${CUR()}.</p></div>`;
   h+=`<div class="mc"><b>Stadtteile</b>`;
   if(S.lvl<4)h+=`<p class="note">Stadtteile gibt es ab Stufe 4.</p>`;
   else{S.dist.forEach((d,k)=>{if(!d)return;let n=0;for(const T of S.tiles)if(T.ds===k+1)n++;
@@ -2815,30 +2892,30 @@ function tabRegeln(){
     <div class="pol"><div><b>Katastrophen</b><p>Zufällige Erdbeben, Tornados, Meteoriten und Fluten. Feuerwachen mindern Schäden.</p></div><button class="tg${S.disOn?' on':''}" data-act="opt" data-id="disOn">${S.disOn?'An':'Aus'}</button></div>
     <div class="pol"><div><b>Wahlen</b><p>Alle 4 Jahre wird gewählt. Zweimal verloren heißt: Spiel vorbei.</p></div><button class="tg${S.elecOn?' on':''}" data-act="opt" data-id="elecOn">${S.elecOn?'An':'Aus'}</button></div>
     <div class="pol"><div><b>Tageszeit</b><p>Wechsel zwischen Tag und Nacht oder immer gleich.</p></div></div><div class="chips">${[['auto','Tag & Nacht'],['day','Nur Tag'],['night','Nur Nacht']].map(([k,n])=>`<button class="${dayMode===k?'on':''}" data-act="day" data-id="${k}">${n}</button>`).join('')}</div>
-    <p style="margin-top:10px"><b>Katastrophe auslösen</b></p><div class="chips">${Object.entries(DISN).map(([k,n])=>`<button data-act="dis" data-id="${k}">${n}</button>`).join('')}</div></div>`;
+    <p style="margin-top:10px"><b>Katastrophe auslösen</b></p><div class="chips">${(EP_DIS[S.ep]||EP_DIS[3]).map(k=>`<button data-act="dis" data-id="${k}">${DISN[k]}</button>`).join('')}</div></div>`;
   return h;}
 function tabHandel(){
   let h='';
   if(S.lvl>=3){const o=S.order;h+=`<div class="mc trade"><b>Güterhandel</b><p>Lager: <b>${fmt(S.goods||0)} Güter</b> (+${fmt(Math.round(S.ji*.12)+(S.cnt.mine||0)*40)} pro Monat aus Industrie und Bergwerken).</p>`;
-    if(o){const ok=S.goods>=o.amt,left=Math.max(0,Math.ceil((o.until-S.t)/30));h+=`<p>${esc(o.who)} kauft <b>${fmt(o.amt)} Güter</b> für <b>${fmt(o.m)} €</b> · noch ${left} Mon.</p>${bar(Math.min(S.goods,o.amt),o.amt)}${ok?`<button class="btn pri" data-act="deliver">Liefern</button>`:''}`;}
+    if(o){const ok=S.goods>=o.amt,left=Math.max(0,Math.ceil((o.until-S.t)/30));h+=`<p>${esc(o.who)} kauft <b>${fmt(o.amt)} Güter</b> für <b>${fmt(o.m)} ${CUR()}</b> · noch ${left} Mon.</p>${bar(Math.min(S.goods,o.amt),o.amt)}${ok?`<button class="btn pri" data-act="deliver">Liefern</button>`:''}`;}
     else h+=`<p class="note">Bald meldet sich der nächste Käufer.</p>`;h+=`</div>`;
     const nb=S.nb,sur=Math.max(0,S.pcap-S.pneed);
     h+=`<div class="mc"><b>Nachbarstädte</b>
-      <div class="deal"><span>${NB[1].n}: ${EPD().pw} kaufen<br><em class="muted">${fmt(nb.buy)} ${EPD().pu} · −${fmt(Math.round(nb.buy*.6))} € / Monat</em></span><button class="mini" data-act="deal" data-id="buy-">−</button><button class="mini" data-act="deal" data-id="buy+">+</button></div>
-      <div class="deal"><span>${NB[1].n}: ${EPD().pw} verkaufen<br><em class="muted">${fmt(nb.sell)} ${EPD().pu} · +${fmt(Math.round(nb.sell*.35))} € / Monat · frei: ${fmt(sur)} ${EPD().pu}</em></span><button class="mini" data-act="deal" data-id="sell-">−</button><button class="mini" data-act="deal" data-id="sell+">+</button></div>
-      <div class="deal"><span>${NB[0].n}: Güter liefern<br><em class="muted">${fmt(nb.gd)} pro Monat · 6 € je Gut</em></span><button class="mini" data-act="deal" data-id="gd-">−</button><button class="mini" data-act="deal" data-id="gd+">+</button></div>
-      <div class="deal"><span>${NB[2].n}: Tourismus-Partnerschaft<br><em class="muted">+20 % Touristen · 250 € / Monat</em></span><button class="tg${nb.coop?' on':''}" data-act="deal" data-id="coop">${nb.coop?'An':'Aus'}</button></div>
+      <div class="deal"><span>${NB[1].n}: ${EPD().pw} kaufen<br><em class="muted">${fmt(nb.buy)} ${EPD().pu} · −${fmt(Math.round(nb.buy*.6))} ${CUR()} / Monat</em></span><button class="mini" data-act="deal" data-id="buy-">−</button><button class="mini" data-act="deal" data-id="buy+">+</button></div>
+      <div class="deal"><span>${NB[1].n}: ${EPD().pw} verkaufen<br><em class="muted">${fmt(nb.sell)} ${EPD().pu} · +${fmt(Math.round(nb.sell*.35))} ${CUR()} / Monat · frei: ${fmt(sur)} ${EPD().pu}</em></span><button class="mini" data-act="deal" data-id="sell-">−</button><button class="mini" data-act="deal" data-id="sell+">+</button></div>
+      <div class="deal"><span>${NB[0].n}: Güter liefern<br><em class="muted">${fmt(nb.gd)} pro Monat · 6 ${CUR()} je Gut</em></span><button class="mini" data-act="deal" data-id="gd-">−</button><button class="mini" data-act="deal" data-id="gd+">+</button></div>
+      <div class="deal"><span>${NB[2].n}: Tourismus-Partnerschaft<br><em class="muted">+20 % Touristen · 250 ${CUR()} / Monat</em></span><button class="tg${nb.coop?' on':''}" data-act="deal" data-id="coop">${nb.coop?'An':'Aus'}</button></div>
       <p class="note">${EPD().food?'Zugekaufte Nahrung kommt über deine größte Nahrungsquelle in die Stadt.':'Gekaufter Strom wird über dein größtes Kraftwerk eingespeist.'}</p></div>`;}
   else h+=`<div class="mc"><p>Handel mit Gütern und Nachbarstädten gibt es ab Stufe 3.</p></div>`;
   const n=(S.land||0)+1;
-  if(n<=LMAX)h+=`<div class="mc land"><b>Bauland</b><p>Aktuell ${LAND[S.land||0]*2}×${LAND[S.land||0]*2} Felder. Nächste Erweiterung: ${LAND[n]*2}×${LAND[n]*2} Felder für <b>${fmt(LAND_COST[n])} €</b>${S.lvl<LAND_LVL[n]?` (ab Stufe ${LAND_LVL[n]})`:''}.</p>${S.lvl>=LAND_LVL[n]?`<button class="btn${S.money>=LAND_COST[n]?' pri':''}" data-act="land">Land kaufen</button>`:''}</div>`;
+  if(n<=LMAX)h+=`<div class="mc land"><b>Bauland</b><p>Aktuell ${LAND[S.land||0]*2}×${LAND[S.land||0]*2} Felder. Nächste Erweiterung: ${LAND[n]*2}×${LAND[n]*2} Felder für <b>${fmt(LAND_COST[n])} ${CUR()}</b>${S.lvl<LAND_LVL[n]?` (ab Stufe ${LAND_LVL[n]})`:''}.</p>${S.lvl>=LAND_LVL[n]?`<button class="btn${S.money>=LAND_COST[n]?' pri':''}" data-act="land">Land kaufen</button>`:''}</div>`;
   else h+=`<div class="mc land"><b>Bauland</b><p>Du besitzt das gesamte Land.</p></div>`;
   return h;}
 function tabErfolge(){const n=ACH.filter(a=>S.ach[a[0]]).length;
   return chronikHTML()+`<div class="lv"><b>${n} von ${ACH.length} Erfolgen</b></div>${bar(n,ACH.length)}<div class="achg">${ACH.map(([id,t,d])=>`<div class="ach${S.ach[id]?' on':''}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>`;}
 function renderMis(){
   const el=$('#mis');if(el.hidden)return;const sc=el.scrollTop,mc=misCount();
-  el.innerHTML=`<button class="x" aria-label="Schließen" data-act="close">✕</button><h3>Rathaus</h3><div class="tabs">${TABS.map(([k,n])=>`<button class="${k===misTab?'on':''}" data-act="tab" data-id="${k}">${n}${k==='auf'&&mc?` <em>${mc}</em>`:''}</button>`).join('')}</div>`+({auf:tabAuf,stadt:tabStadt,regeln:tabRegeln,handel:tabHandel,erfolge:tabErfolge})[misTab]();
+  el.innerHTML=`<button class="x" aria-label="Schließen" data-act="close">✕</button><h3>Rathaus</h3><div class="tabs">${TABS.map(([k,n])=>`<button class="${k===misTab?'on':''}" data-act="tab" data-id="${k}">${n}${k==='auf'&&mc?` <em>${mc}</em>`:''}</button>`).join('')}</div>`+({auf:tabAuf,forsch:tabForsch,stadt:tabStadt,regeln:tabRegeln,handel:tabHandel,erfolge:tabErfolge})[misTab]();
   el.scrollTop=sc;}
 function newDist(){let k=S.dist.findIndex(d=>!d);if(k<0){if(S.dist.length>=8)return 0;k=S.dist.length;}S.dist[k]={n:DNAMES[k],pol:{}};return k+1;}
 $('#mis').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
@@ -2847,7 +2924,7 @@ $('#mis').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
     case 'tab':misTab=id;$('#mis').scrollTop=0;break;
     case 'claim':claim(id);break;case 'wish':claimWish();break;case 'deliver':deliver();break;case 'land':buyLand();break;
     case 'show':if(S.wish)jump(S.wish.loc);break;
-    case 'gw':gwStart(id);break;
+    case 'gw':gwStart(id);break;case 'tech':buyTech(id);break;
     case 'nextep':askNextEpoch();return;
     case 'day':setDayMode(id);break;
     case 'scope':polScope=+id;break;
@@ -2871,7 +2948,7 @@ $('#mis').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
 /* =================== EPOCHS =================== */
 const ONLY_EP={hunter:0,field:0,stonecircle:0,mill:1,farm:1,fishery:1,cathedral:1,steam:2,hydro:2,expo:2};
 const EPOCHS={
-  0:{id:0,n:'Frühzeit',year:-3000,food:1,pw:'Nahrung',pu:'Körbe',next:1,final:'stonecircle',hint:'Baue eine Jägerhütte an einen Pfad.',
+  0:{id:0,n:'Frühzeit',cur:'Muscheln',curS:'🐚',year:-3000,food:1,pw:'Nahrung',pu:'Körbe',next:1,final:'stonecircle',hint:'Baue eine Jägerhütte an einen Pfad.',
     welcome:'Willkommen in der Frühzeit! Lege Pfade an, baue Hütten und eine Jägerhütte für Nahrung.',
     tools:{query:1,bull:1,road:1,res:1,com:1,ind:1,hunter:1,field:2,park:2,police:2,fire:3,fishery:3,mine:3,dist:4,school:4,hospital:5,stadium:6,stonecircle:7},
     names:{park:'Heiliger Hain',police:'Wachturm',fire:'Wasserstelle',school:'Ältestenplatz',hospital:'Heilerhütte',stadium:'Festplatz',mine:'Feuersteinmine',fishery:'Fischerplatz'},
@@ -2881,7 +2958,7 @@ const EPOCHS={
     wishT:{park:'einen heiligen Hain',police:'einen Wachturm',fire:'eine Wasserstelle',school:'einen Ältestenplatz',hospital:'eine Heilerhütte'},
     ships:['Händler vom Fluss','Bernsteinsucher','Salzträger','Händler aus den Bergen'],
     gwNote:'Errichte den Steinkreis in 3 Bauetappen – damit endet die Frühzeit und das Mittelalter beginnt.'},
-  1:{id:1,n:'Mittelalter',year:1200,food:1,pw:'Nahrung',pu:'Körbe',next:2,final:'cathedral',hint:'Baue eine Windmühle an einen Weg.',
+  1:{id:1,n:'Mittelalter',cur:'Taler',curS:'Taler',year:1200,food:1,pw:'Nahrung',pu:'Körbe',next:2,final:'cathedral',hint:'Baue eine Windmühle an einen Weg.',
     welcome:'Willkommen im Mittelalter! Lege Wege an, weise Wohnviertel aus und baue eine Windmühle für Nahrung.',
     tools:{query:1,bull:1,road:1,res:1,com:1,ind:1,mill:1,farm:2,park:2,police:2,fire:3,fishery:3,mine:3,dist:4,school:4,hotel:4,hospital:5,stadium:6,cathedral:7},
     names:{park:'Garten',police:'Stadtwache',fire:'Löschbrunnen',school:'Klosterschule',hospital:'Spital',stadium:'Turnierplatz',hotel:'Gasthaus',mine:'Steinbruch'},
@@ -2891,7 +2968,7 @@ const EPOCHS={
     wishT:{park:'einen Garten',police:'eine Stadtwache',fire:'einen Löschbrunnen',school:'eine Klosterschule',hospital:'ein Spital'},
     ships:['Hansekogge „Lübeck“','Kaufmannszug aus Brügge','Salzkarawane','Kogge „Seeadler“','Tuchhändler aus Gent'],
     gwNote:'Vollende die Kathedrale in 3 Bauetappen – damit ist das Mittelalter gemeistert und die Industriezeit beginnt.'},
-  2:{id:2,n:'Industriezeit',year:1850,pw:'Energie',pu:'kW',next:3,final:'expo',hint:'Baue eine Windmühle oder ein Dampfkraftwerk an eine Straße.',
+  2:{id:2,n:'Industriezeit',cur:'Mark',curS:'ℳ',year:1850,pw:'Energie',pu:'kW',next:3,final:'expo',hint:'Baue eine Windmühle oder ein Dampfkraftwerk an eine Straße.',
     welcome:'Willkommen in der Industriezeit! Pflastere Straßen, baue Arbeiterhäuser und sorge mit Dampfkraft für Energie.',
     tools:{query:1,bull:1,road:1,wire:1,res:1,com:1,ind:1,mill:1,steam:1,hydro:2,park:2,police:2,bus:3,fire:3,mine:3,school:3,dist:4,hotel:4,hospital:4,metro:5,ferris:5,stadium:6,expo:7},
     names:{mill:'Windmühle',park:'Stadtpark',police:'Polizeistation',fire:'Feuerwache',school:'Schulhaus',hospital:'Krankenhaus',stadium:'Sportplatz',hotel:'Grandhotel',mine:'Kohlezeche',bus:'Straßenbahn-Haltestelle',metro:'Bahnhof',wire:'Stromleitung'},
@@ -2901,10 +2978,10 @@ const EPOCHS={
     wishT:{park:'einen Stadtpark',police:'eine Polizeistation',fire:'eine Feuerwache',school:'ein Schulhaus',hospital:'ein Krankenhaus'},
     ships:['Dampfer „Kaiser“','Güterzug aus dem Revier','Handelshaus Berger & Co.','Dampfer „Germania“','Eisenbahngesellschaft Nord'],
     gwNote:'Baue den Eisenturm für die Weltausstellung in 3 Bauetappen – danach beginnt die Moderne.'},
-  3:{id:3,n:'Moderne',year:2000,pw:'Strom',pu:'MW',next:4,final:'spaceport',hint:'Baue ein Windrad oder ein Kohlekraftwerk an eine Straße.',
+  3:{id:3,n:'Moderne',cur:'Euro',curS:'€',year:2000,pw:'Strom',pu:'MW',next:4,final:'spaceport',hint:'Baue ein Windrad oder ein Kohlekraftwerk an eine Straße.',
     welcome:'Willkommen in der Moderne! Starte mit einer Straße, Zonen und einem Kraftwerk.',
     gwNote:'Baue den Raumhafen in 3 Bauetappen – damit beginnt die Zukunft.'},
-  4:{id:4,n:'Zukunft',year:2100,pw:'Energie',pu:'MW',next:null,final:'elevator',hint:'Baue ein Windrad oder einen Solarpark an eine Straße.',
+  4:{id:4,n:'Zukunft',cur:'Credits',curS:'₡',year:2100,pw:'Energie',pu:'MW',next:null,final:'elevator',hint:'Baue ein Windrad oder einen Solarpark an eine Straße.',
     welcome:'Willkommen in der Zukunft! Saubere Energie, Schwebebahnen und Wolkenkratzer warten auf dich.',
     tools:{query:1,bull:1,road:1,wire:1,res:1,com:1,ind:1,wind:1,solar:1,dist:2,park:2,police:2,bus:2,fire:3,school:3,fusion:4,hospital:4,metro:4,hotel:5,stadium:5,ferris:5,tech:6,casino:6,arco:7,elevator:9},
     names:{bus:'Schwebebus-Halt',metro:'Hyperloop-Station',wind:'Windturbine',police:'Sicherheitszentrale',hospital:'Medizentrum'},
@@ -2914,6 +2991,8 @@ const EPOCHS={
 };
 EPOCHS[3].tools=Object.fromEntries(TOOLS.filter(t=>ONLY_EP[t.id]===undefined&&!['fusion','arco','elevator'].includes(t.id)).map(t=>[t.id,t.lvl||1]));
 const EPD=()=>EPOCHS[S.ep]||EPOCHS[3];
+const CUR=()=>EPD().curS||'€';
+const CURN=()=>EPD().cur||'Euro';
 const YR=y=>y<0?`${-y} v. Chr.`:String(y);
 function inEp(id){const t=EPD().tools;return !!t&&id in t;}
 const MI=(id,t,d,g,v,m,x,l)=>({id,t,d,g,v,m,x,l});
@@ -3062,7 +3141,7 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   FAC.forEach((f,k)=>f[1]=(E.fac&&E.fac[f[0]])||BASEFAC[k]);POLS.forEach(p=>p.n=(E.polN&&E.polN[p.id])||BASEPOL[p.id]);
   const o=document.querySelector('#mode option[value="pw"]');if(o)o.textContent=E.food?'Nahrung':E.pw==='Strom'?'Stromnetz':'Energienetz';
   OVL.pw.t=E.food?'Gelb = versorgt, Rot = ohne Nahrung':`Gelb = ${E.pw}, Rot = ohne ${E.pw}`;
-  boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':'#ffc770'));
+  boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':'#ffc770'));
   if(S.ep===4)S.era=1;if(!inEp(tool))tool='road';}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;const E=EPD(),nx=EPOCHS[E.next];
@@ -3077,12 +3156,12 @@ function askNextEpoch(){const nx=EPOCHS[EPD().next];if(!nx)return;
 <div class="row"><button class="btn" data-close>Abbrechen</button></div>`);
   const go=()=>{nextEpoch($('#enm').value.trim().slice(0,24)||'Neustadt');};$('#eok').onclick=go;$('#enm').addEventListener('keydown',e=>{if(e.key==='Enter')go();});$('#ekeep').onclick=keepEpoch;}
 function chronikAdd(){try{const ch=JSON.parse(localStorage.getItem('stadtbau.chronik')||'[]');ch.push({name:S.name,ep:S.ep,pop:S.pop,year:S.year,lvl:S.lvl});localStorage.setItem('stadtbau.chronik',JSON.stringify(ch.slice(-30)));localStorage.setItem('stadtbau.arch.'+S.ep,ser());}catch(e){}}
-function welcomeEp(kept){const E=EPD();openModal(`<h2>Willkommen in der ${E.n}!</h2><p>${kept?`${esc(S.name)} geht mit dir in die neue Zeit – das Jahr ist jetzt ${YR(S.year)}.`:`${esc(S.name)} beginnt im Jahr ${YR(S.year)}. Als Erbe deiner früheren Städte startest du mit ${fmt(S.money)} €.`}</p><p class="note">${E.welcome}</p><div class="row"><button class="btn pri" data-close>Los geht's</button></div>`);}
+function welcomeEp(kept){const E=EPD();openModal(`<h2>Willkommen in der ${E.n}!</h2><p>${kept?`${esc(S.name)} geht mit dir in die neue Zeit – das Jahr ist jetzt ${YR(S.year)}.`:`${esc(S.name)} beginnt im Jahr ${YR(S.year)}. Als Erbe deiner früheren Städte startest du mit ${fmt(S.money)} ${CUR()}.`}</p><p class="note">${E.welcome}</p><div class="row"><button class="btn pri" data-close>Los geht's</button></div>`);}
 function nextEpoch(name){const nx=EPD().next;if(nx==null)return;chronikAdd();
   const ach=S.ach,done=[...((S.camp&&S.camp.done)||[]),S.ep];newState(name,nx);S.ach=ach;S.camp={done};S.money+=3000*done.length;afterLoad();autosave();welcomeEp(false);}
 function keepEpoch(){const nx=EPD().next;if(nx==null)return;chronikAdd();
   S.camp={done:[...((S.camp&&S.camp.done)||[]),S.ep]};S.ep=nx;S.epDone=0;S.year=Math.max(S.year+1,EPOCHS[nx].year);S.nextEl=S.year+4;S.lost=0;
-  S.lvl=1;S.xp=0;S.maxPop=S.pop;S.wish=null;S.order=null;S.era=nx===4?1:0;S.money+=3000;
+  S.lvl=1;S.xp=0;S.xpSpent=0;S.maxPop=S.pop;S.wish=null;S.order=null;S.era=nx===4?1:0;S.money+=3000;
   for(const P of [S.pol,...S.dist.filter(Boolean).map(d=>d.pol)])for(const k in P)if(EPD().pols&&!EPD().pols.includes(k))delete P[k];
   closeModal();afterLoad();autosave();welcomeEp(true);}
 function chronikHTML(){let ch=[];try{ch=JSON.parse(localStorage.getItem('stadtbau.chronik')||'[]');}catch(e){}
@@ -3091,7 +3170,7 @@ function chronikHTML(){let ch=[];try{ch=JSON.parse(localStorage.getItem('stadtba
 /* =================== UI =================== */
 function buildTools(){
   $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=t.c??d.cost,lock=!isUnl(t.id);
-    const ti=`${d?d.n:t.n}${c?` – ${fmt(c)} €`:''}${t.k?` (Taste ${t.k.toUpperCase()})`:''}${lock?` – ab Stufe ${toolLvl(t.id)}`:''}`;
+    const ti=`${d?d.n:t.n}${c?` – ${fmt(c)} ${CUR()}`:''}${t.k?` (Taste ${t.k.toUpperCase()})`:''}${lock?` – ab Stufe ${toolLvl(t.id)}`:''}`;
     return `<button class="tool${t.id===tool?' on':''}${lock?' lock':''}" data-t="${t.id}"${t.z?` data-z style="--zc:${t.z}"`:''} title="${ti}" aria-label="${ti}"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg><span>${t.n}</span></button>`;}).join('');
 }
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(!isUnl(b.dataset.t)){msg(`${b.title.split(' –')[0]} wird ab Stufe ${toolLvl(b.dataset.t)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}setTool(b.dataset.t);});
@@ -3102,8 +3181,8 @@ const OVL={pw:{t:'Gelb = Strom, Rot = ohne Strom',g:'linear-gradient(90deg,#e628
 $('#mode').addEventListener('change',e=>{mode=e.target.value;const L=$('#legend');if(mode){L.innerHTML=`<span>${OVL[mode].t}</span><i style="background:${OVL[mode].g}"></i>`;L.style.display='flex';}else L.style.display='none';updOverlay();e.target.blur();});
 function setBar(id,v){const el=$(id),h=Math.abs(v)*50;el.style.height=h+'%';if(v>=0){el.style.bottom='50%';el.style.top='auto';}else{el.style.top='50%';el.style.bottom='auto';}}
 function ui(){
-  const m=$('#money');m.textContent=fmt(S.money)+' €';m.classList.toggle('neg',S.money<0);
-  const net=S.inc-S.exp;$('#delta').textContent=S.inc||S.exp?`${net>=0?'+':''}${fmt(net)} € / Monat`:'';
+  const m=$('#money');m.textContent=fmt(S.money)+' '+CUR();m.classList.toggle('neg',S.money<0);
+  const net=S.inc-S.exp;$('#delta').textContent=S.inc||S.exp?`${net>=0?'+':''}${fmt(net)} ${CUR()} / Monat`:'';
   $('#pop').textContent=fmt(S.pop);$('#date').textContent=`${S.day+1}. ${MON[S.mon]} ${YR(S.year)}`;
   $('#cityName').textContent=S.name;$('#rank').textContent=`Stufe ${S.lvl} · ${EPD().n} · ${RANKS[S.ms][1]}`;{const a=LEVELS[S.lvl],b2=LEVELS[S.lvl+1];$('#xpb').style.width=b2?Math.min(100,(S.xp-a)/(b2-a)*100)+'%':'100%';}const mc=misCount();$('#misN').textContent=mc?String(mc):'';
   setBar('#dR',S.dR);setBar('#dC',S.dC);setBar('#dI',S.dI);
@@ -3116,7 +3195,7 @@ function showInfo(t){
   else if(T.t===ROAD){name=te===WATER?'Brücke':'Straße';rows.push(['Verkehr',pct(M.traf[i])]);}
   else if(T.t===WIRE)name='Stromleitung';
   else if(T.t===RUB)name='Trümmer';
-  else if(T.t===BLD){const d=DEFS[T.b];name=d.n;rows.push(['Unterhalt',fmt(d.up)+' € / Monat']);if(d.cap)rows.push(['Leistung',fmt(d.cap)+' '+EPD().pu]);if(d.need)rows.push([EPD().pw,T.pw?'ja':`nein – ohne ${EPD().pw} keine Wirkung`]);if(d.gw)rows.push(['Bauetappen',T.l>=3?'fertig':`${T.l} von 3`+(S.gw[T.b]&&S.gw[T.b].m?` (im Bau, noch ${S.gw[T.b].m} Mon.)`:' – weiter im Rathaus')]);}
+  else if(T.t===BLD){const d=DEFS[T.b];name=d.n;rows.push(['Unterhalt',fmt(d.up)+' '+CUR()+' / Monat']);if(d.cap)rows.push(['Leistung',fmt(d.cap)+' '+EPD().pu]);if(d.need)rows.push([EPD().pw,T.pw?'ja':`nein – ohne ${EPD().pw} keine Wirkung`]);if(d.gw){const isWH=GW[T.b]&&GW[T.b].ep<S.ep&&T.l>=3;rows.push(['Status',isWH?'🏛️ Weltkulturerbe (Tourismus- & Bodenwert-Bonus)':T.l>=3?'fertig':`Etappe ${T.l} von 3`+(S.gw[T.b]&&S.gw[T.b].m?` (im Bau, noch ${S.gw[T.b].m} Mon.)`:' – weiter im Rathaus')]);}}
   else{name=ZN[T.t];rows.push(['Stufe',T.l?String(T.l):'unbebaut']);if(T.t===RES)rows.push(['Einwohner',fmt(POP[T.l])]);else rows.push(['Arbeitsplätze',fmt((T.t===COM?JC:JI)[T.l])]);rows.push([S.ep<=1?'Weg in Reichweite':'Straße in Reichweite',T.r?'ja':'nein'],[EPD().pw,T.pw?'ja':'nein'],['Max. Stufe hier',String(maxL(T,i))]);}
   if(T.t===RES&&T.l){rows.push(['Schicht',CLSN[CLS[i]]]);const nd=clsNeeds(i);if(nd.length)rows.push(['Für Aufstieg fehlt',nd.join(', ')]);}
   if(T.ds&&S.dist[T.ds-1])rows.push(['Stadtteil',esc(S.dist[T.ds-1].n)]);
@@ -3157,14 +3236,14 @@ function showBudget(){
 <input type="range" id="tax" min="0" max="20" step="1" value="${S.tax}" aria-label="Steuersatz">
 <p class="note">Höhere Steuern bringen mehr Geld, senken aber die Nachfrage. Normal sind 7–10 %.</p>
 <table><tbody>
-<tr><td>Steuereinnahmen</td><td id="incV">+${fmt(income(S.tax))} €</td></tr>
-${Object.entries(xIncome()).map(([k,v])=>`<tr><td>${k}</td><td>+${fmt(v)} €</td></tr>`).join('')}
-${Object.entries(ex).map(([k,v])=>`<tr><td>${k}</td><td>−${fmt(v)} €</td></tr>`).join('')}
+<tr><td>Steuereinnahmen</td><td id="incV">+${fmt(income(S.tax))} ${CUR()}</td></tr>
+${Object.entries(xIncome()).map(([k,v])=>`<tr><td>${k}</td><td>+${fmt(v)} ${CUR()}</td></tr>`).join('')}
+${Object.entries(ex).map(([k,v])=>`<tr><td>${k}</td><td>−${fmt(v)} ${CUR()}</td></tr>`).join('')}
 <tr class="sum"><td>Saldo pro Monat</td><td id="netV"></td></tr></tbody></table>
 <div class="kpi" style="margin-top:14px"><span>${EPD().pw}</span><b>${fmt(S.puse)} / ${fmt(S.pcap)} ${EPD().pu}</b></div>
 <p class="note">Bedarf aller Gebäude: ${fmt(S.pneed)} ${EPD().pu}. ${EPD().food?'Jägerhütte 70, Windmühle 100, Feld und Fischer 220, Bauernhof 420 Körbe. Im Winter brauchen die Leute 15 % mehr.':S.ep===2?'Windmühle 100, Wasserkraftwerk 380, Dampfkraftwerk 900 kW. Im Winter wird 15 % mehr gebraucht.':'Windrad 90 MW, Solarpark 260 MW, Kohlekraftwerk 1.600 MW, Fusionsreaktor 6.000 MW (ab Stufe 8). Im Winter brauchen Gebäude 15 % mehr Strom.'}</p>
 <div class="kpi"><span>Einwohner-Entwicklung</span><b>${fmt(S.pop)}</b></div><canvas id="chart"></canvas>`);
-  const upd=()=>{const inc=income(S.tax),n=inc+xInc()-tot;$('#taxV').textContent=S.tax+' %';$('#incV').textContent='+'+fmt(inc)+' €';const nv=$('#netV');nv.textContent=(n>=0?'+':'−')+fmt(Math.abs(n))+' €';nv.style.color=n<0?'var(--acc)':'';};
+  const upd=()=>{const inc=income(S.tax),n=inc+xInc()-tot;$('#taxV').textContent=S.tax+' %';$('#incV').textContent='+'+fmt(inc)+' '+CUR();const nv=$('#netV');nv.textContent=(n>=0?'+':'−')+fmt(Math.abs(n))+' '+CUR();nv.style.color=n<0?'var(--acc)':'';};
   upd();$('#tax').addEventListener('input',e=>{S.tax=+e.target.value;upd();});
   const c=$('#chart'),w=c.clientWidth,h=c.clientHeight,g=c.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);c.width=w*dpr;c.height=h*dpr;g.scale(dpr,dpr);
   const d=S.hist.length?S.hist:[0],mx2=Math.max(10,...d);g.strokeStyle=getComputedStyle(document.body).color;g.globalAlpha=.15;g.beginPath();g.moveTo(0,h-1);g.lineTo(w,h-1);g.stroke();g.globalAlpha=1;
@@ -3206,7 +3285,7 @@ $('#cityName').onclick=showRename;$('#cityName').addEventListener('keydown',e=>{
 $('#bHelp').onclick=showHelp;$('#bBudget').onclick=showBudget;$('#bSave').onclick=showSave;$('#bNew').onclick=showNew;
 
 /* =================== save =================== */
-function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
+function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail,techs:S.techs,stormT:S.stormT,xpSpent:S.xpSpent||0},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
 function load(s){
   const o=JSON.parse(s);
   if(o&&Array.isArray(o.tl)&&o.tl.length!==N*N){const n=Math.round(Math.sqrt(o.tl.length));if((n===64||n===96)&&n*n===o.tl.length){try{noSave=true;localStorage.setItem('stadtbau.size',String(n));localStorage.setItem(SAVE,s);}catch(e){}location.reload();throw new Error('reload');}}if(o.v!==1||!Array.isArray(o.tl)||o.tl.length!==N*N||typeof o.ter!=='string'||o.ter.length!==N*N)throw new Error('bad');
@@ -3215,7 +3294,7 @@ function load(s){
   Object.assign(S,{xp:+o.xp||0,lvl:clamp(o.lvl|0,1,LEVELS.length-1),land:legacy?LMAX:clamp(o.land|0,0,LMAX),mis:o.mis&&typeof o.mis==='object'?o.mis:{},wish:o.wish&&typeof o.wish==='object'?o.wish:null,wishT:+o.wishT||0,goods:+o.goods||0,order:o.order&&typeof o.order==='object'?o.order:null,orderT:+o.orderT||0,maxPop:+o.maxPop||0,trades:+o.trades||0,wishes:+o.wishes||0,unl:o.unl&&typeof o.unl==='object'?o.unl:{},era:o.era?1:0,money:+o.money||0,day:o.day|0,mon:o.mon|0,year:o.year|0,t:o.t|0,tax:clamp(o.tax|0,0,20),ms:clamp(o.ms|0,0,RANKS.length-1),hist:Array.isArray(o.hist)?o.hist.map(Number):[],cool:o.cool||{},inc:+o.inc||0,exp:+o.exp||0});
   S.ter=Uint8Array.from(o.ter,ch=>clamp(+ch|0,0,2));
   S.tiles=o.tl.map(a=>{const T=mk(a[2]|0);T.t=clamp(a[0]|0,0,7);T.l=clamp(a[1]|0,0,3);T.w=0;T.b=String(a[4]||'');T.ox=a[5]|0;T.oy=a[6]|0;T.f=a[7]|0;T.rot=(a[8]|0)&3;T.ds=clamp(a[9]|0,0,8);if(T.t===BLD&&!DEFS[T.b])clearT(T);return T;});
-  if(o.x2&&typeof o.x2==='object'){const x=o.x2;for(const k of ['pol','fac','ach','gw','nb'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))S[k]=x[k];
+  if(o.x2&&typeof o.x2==='object'){const x=o.x2;for(const k of ['pol','fac','ach','gw','nb','techs'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))S[k]=x[k];if(typeof x.stormT==='number')S.stormT=x.stormT;if(typeof x.xpSpent==='number')S.xpSpent=x.xpSpent;
     S.ep=EPOCHS[x.ep]?x.ep:3;if(x.camp&&typeof x.camp==='object'&&Array.isArray(x.camp.done))S.camp={done:x.camp.done.filter(v=>typeof v==='number')};S.epDone=x.epDone?1:0;
     for(const k of ['curD','appr','nextEl','lost','won','elecOn','disOn','gwDone','wx','wxT','noDebt','disN','wishFail'])if(typeof x[k]==='number')S[k]=x[k];
     S.dist=(Array.isArray(x.dist)?x.dist:[]).slice(0,8).map(d=>d&&typeof d==='object'?{n:String(d.n||'Stadtteil').slice(0,24),pol:d.pol&&typeof d.pol==='object'?d.pol:{}}:null);
@@ -3228,6 +3307,78 @@ let noSave=false;
 function autosave(){if(noSave)return false;try{localStorage.setItem(SAVE,ser());return true;}catch(e){return false;}}
 function afterLoad(){applyEpoch();cars=[];PS.length=0;$('#mis').hidden=true;DIS=null;tornadoMesh.visible=false;meteorMesh.visible=false;if(floodMesh){scene.remove(floodMesh);floodMesh=null;}polScope=0;recalc();updLandLine();demand(true);calcHeights();buildOutside();buildNeighbors();initChunks();cam.tx=N/2;cam.tz=N/2;cam.dist=44;updCam();setSpeed(S.speed||1);buildTools();setTool(tool);$('#info').hidden=true;S.tour=tourism();calcApproval(true);{const f=EPD().final,T=f&&gwTile(f);if(T&&T.l>=3)S.epDone=1;}updOverlay();ui();}
 addEventListener('visibilitychange',()=>{if(document.hidden)autosave();});addEventListener('pagehide',()=>autosave());window.__autosave=autosave;window.__msg=t=>msg(t);
+
+
+/* =================== PROCEDURAL WEB AUDIO ENGINE =================== */
+let sndOn=false,actx=null,ambNode=null,ambGain=null,ambTimer=0;
+function initAudio(){
+  if(actx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  actx=new AC();
+  // Soft filtered noise bed for wind / water / city hum
+  const buf=actx.createBuffer(1,actx.sampleRate*2,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*0.25;
+  const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+  const flt=actx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=320;
+  ambGain=actx.createGain();ambGain.gain.value=0.0;
+  src.connect(flt);flt.connect(ambGain);ambGain.connect(actx.destination);
+  src.start();ambNode=flt;
+}
+function toggleSound(){
+  sndOn=!sndOn;$('#sndB').classList.toggle('on',sndOn);
+  if(sndOn){initAudio();if(actx&&actx.state==='suspended')actx.resume();if(ambGain)ambGain.gain.setTargetAtTime(0.06,actx.currentTime,0.3);sfx('tech');msg('Ton & Epochen-Atmosphäre eingeschaltet.');}
+  else{if(ambGain&&actx)ambGain.gain.setTargetAtTime(0.0,actx.currentTime,0.2);msg('Ton ausgeschaltet.');}
+}
+$('#sndB').onclick=toggleSound;
+function sfx(type){
+  if(!sndOn)return;initAudio();if(!actx)return;if(actx.state==='suspended')actx.resume();
+  const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+  o.connect(g);g.connect(actx.destination);
+  if(type==='build'){
+    o.type=S.ep<=1?'triangle':'sine';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(90,t+0.12);
+    g.gain.setValueAtTime(0.14,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.13);o.start(t);o.stop(t+0.14);
+  }else if(type==='zone'){
+    o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(480,t+0.09);
+    g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.1);o.start(t);o.stop(t+0.11);
+  }else if(type==='bull'){
+    o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+0.18);
+    g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.19);o.start(t);o.stop(t+0.2);
+  }else if(type==='tech'){
+    o.type='triangle';o.frequency.setValueAtTime(440,t);o.frequency.setValueAtTime(554.37,t+0.08);o.frequency.setValueAtTime(659.25,t+0.16);
+    g.gain.setValueAtTime(0.11,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.36);o.start(t);o.stop(t+0.37);
+  }else if(type==='alarm'){
+    o.type='sawtooth';o.frequency.setValueAtTime(220,t);o.frequency.linearRampToValueAtTime(150,t+0.4);
+    g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.45);o.start(t);o.stop(t+0.46);
+  }
+}
+function updAmbient(dt){
+  if(!sndOn||!actx||!ambNode)return;
+  // Adjust background filter frequency by epoch (wind -> bells/chatter -> steam -> city -> synth hum)
+  const freqs=[240,340,210,380,520];
+  ambNode.frequency.setTargetAtTime(freqs[S.ep]||320,actx.currentTime,0.5);
+  ambTimer-=dt;
+  if(ambTimer<=0){
+    ambTimer=4500+Math.random()*5500;
+    const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.connect(g);g.connect(actx.destination);
+    if(S.ep===0){ // Bird / flute chirp
+      o.type='sine';const f=680+Math.random()*320;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.25,t+0.15);
+      g.gain.setValueAtTime(0.025,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.25);o.start(t);o.stop(t+0.26);
+    }else if(S.ep===1){ // Distant church bell
+      o.type='sine';const f=[293.66,329.63,392][Math.random()*3|0];o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.04,t);g.gain.exponentialRampToValueAtTime(0.0005,t+1.4);o.start(t);o.stop(t+1.45);
+    }else if(S.ep===2){ // Steam whistle
+      o.type='triangle';o.frequency.setValueAtTime(310,t);o.frequency.linearRampToValueAtTime(295,t+0.55);
+      g.gain.setValueAtTime(0.035,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.6);o.start(t);o.stop(t+0.62);
+    }else if(S.ep===3){ // Soft distant horn
+      o.type='triangle';o.frequency.setValueAtTime(233,t);
+      g.gain.setValueAtTime(0.02,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.28);o.start(t);o.stop(t+0.3);
+    }else{ // Future harmonic chime
+      o.type='sine';const f=[523.25,659.25,783.99,987.77][Math.random()*4|0];o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.03,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.9);o.start(t);o.stop(t+0.95);
+    }
+  }
+}
 
 /* =================== loop =================== */
 function resize(){W=cv.clientWidth;H=cv.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,MOBILE?1.5:2));R.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();pMat.uniforms.scale.value=H*R.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));}
@@ -3251,7 +3402,7 @@ function frame(now){
   for(const c of clouds){c.position.x+=dt*.0012;if(c.position.x>210)c.position.x=-150;}
   cloudMat.opacity=clamp((95-camera.position.y)/40,0,1)*.9;
   const bright=lighting();wxLight(dt);cloudMat.color.setScalar(.35+.65*bright);
-  updDisaster(dt);updWeather(dt,now);updParticles(dt,bright);
+  updDisaster(dt);updWeather(dt,now);updParticles(dt,bright);updAmbient(dt);
   const sp=S.speed?Math.min(SPD[S.speed],2.5):.4;for(const t of turbines)t.rotation.z-=dt*.0025*sp*(t.userData.k||1);
   const blink=Math.floor(now/450)%2===0;bolts.forEach((s,k)=>s.visible=blink&&k<boltList.length);
   grid.visible=tool!=='query'&&cam.dist<46;updWish(now);
