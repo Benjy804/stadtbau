@@ -40,6 +40,8 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pol>div{min-width:0;flex:1}
+#ttip{position:fixed;z-index:30;width:250px;background:var(--pan-solid,#161b22);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:none;font-size:13px}
+#ttip b{font-size:15px}#ttip p{margin:4px 0 6px;color:var(--mut);line-height:1.35}#ttip table{width:100%;border-collapse:collapse}#ttip td{padding:2px 0}#ttip td:last-child{text-align:right;font-weight:700}#ttip .lk{color:var(--acc);font-weight:700;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -3171,9 +3173,58 @@ function chronikHTML(){let ch=[];try{ch=JSON.parse(localStorage.getItem('stadtba
 function buildTools(){
   $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=t.c??d.cost,lock=!isUnl(t.id);
     const ti=`${d?d.n:t.n}${c?` – ${fmt(c)} ${CUR()}`:''}${t.k?` (Taste ${t.k.toUpperCase()})`:''}${lock?` – ab Stufe ${toolLvl(t.id)}`:''}`;
-    return `<button class="tool${t.id===tool?' on':''}${lock?' lock':''}" data-t="${t.id}"${t.z?` data-z style="--zc:${t.z}"`:''} title="${ti}" aria-label="${ti}"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg><span>${t.n}</span></button>`;}).join('');
+    return `<button class="tool${t.id===tool?' on':''}${lock?' lock':''}" data-t="${t.id}"${t.z?` data-z style="--zc:${t.z}"`:''} aria-label="${ti}"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg><span>${t.n}</span></button>`;}).join('');
 }
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(!isUnl(b.dataset.t)){msg(`${b.title.split(' –')[0]} wird ab Stufe ${toolLvl(b.dataset.t)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}setTool(b.dataset.t);});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(!isUnl(b.dataset.t)){msg(`${b.getAttribute('aria-label').split(' –')[0]} wird ab Stufe ${toolLvl(b.dataset.t)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}setTool(b.dataset.t);});
+/* --- tool tooltips with explanations --- */
+const TDESC={
+  query:'Zeigt Infos zu einem Feld: Bodenwert, Versorgung, Verschmutzung, Kriminalität und mehr.',
+  bull:'Reißt Gebäude, Zonen, Straßen und Trümmer ab. Wald kostet 5 beim Roden.',
+  road:'Verbindet alles miteinander. Zonen wachsen nur bis 2 Felder neben einer Straße. Über Wasser entstehen Brücken.',
+  wire:'Leitet Energie über freie Flächen oder Wasser, wenn Zonen nicht direkt angeschlossen sind.',
+  res:'Hier ziehen Menschen ein. Wächst bei Nachfrage (grüner W-Balken), gutem Bodenwert und Versorgung.',
+  com:'Läden und Büros. Schaffen Arbeitsplätze und brauchen Kundschaft aus Wohngebieten.',
+  ind:'Werkstätten und Fabriken. Viele Arbeitsplätze und Güter für den Handel, aber Verschmutzung.',
+  dist:'Male Stadtteile auf die Karte. Für jeden Stadtteil kannst du eigene Verordnungen festlegen.',
+  park:'Erhöht den Bodenwert in der Nähe und macht die Bürger zufriedener.',
+  police:'Senkt die Kriminalität im Umkreis. Braucht Versorgung.',
+  fire:'Schützt vor Bränden und mindert Katastrophenschäden im Umkreis.',
+  school:'Bildung hebt den Bodenwert. Nötig, damit Bürger zur Mittelschicht aufsteigen.',
+  hospital:'Gesundheitsversorgung hebt den Bodenwert. Nötig für Wohlhabende und gegen Seuchen.',
+  stadium:'Großer Publikumsmagnet: hebt den Bodenwert weit im Umkreis und lockt Besucher an.',
+  hotel:'Bietet Betten für Besucher. Ohne Unterkunft bringen Attraktionen kaum Einnahmen.',
+  ferris:'Attraktion, die Besucher anlockt. Zusammen mit Unterkünften bringt sie Geld.',
+  casino:'Bringt viel Geld ein, erhöht aber die Kriminalität in der Umgebung.',
+  tech:'Bringt hohe Einnahmen – umso mehr, je besser die Bildung in der Nähe ist.',
+  mine:'Fördert Rohstoffe: liefert jeden Monat Güter für den Handel. Verschmutzt die Umgebung.',
+  bus:'Haltestelle des Nahverkehrs: senkt den Verkehr im kleinen Umkreis und bringt Fahrgeld.',
+  metro:'Großer Nahverkehrsknoten: senkt den Verkehr in einem großen Umkreis.',
+  wind:'Saubere Energiequelle, klein und günstig.',coal:'Viel Energie für wenig Geld, verschmutzt aber stark die Umgebung.',
+  solar:'Saubere Energie auf 2×2 Feldern.',fusion:'Riesige Energiemenge ohne Abgase – teuer, aber die Zukunft.',
+  mill:'Günstige Grundversorgung. Ideal für den Anfang.',hunter:'Kleine Nahrungsquelle für den Anfang.',
+  field:'Ackerbau liefert deutlich mehr Nahrung als die Jagd.',farm:'Große Nahrungsquelle mit Feldern und Vieh.',
+  fishery:'Muss direkt am Wasser stehen. Liefert gute Nahrung.',steam:'Viel Energie für die wachsende Industrie, verschmutzt aber stark.',
+  hydro:'Muss am Wasser stehen. Saubere, zuverlässige Energie.',
+  stonecircle:'Wahrzeichen der Frühzeit in 3 Bauetappen. Fertig gestellt, beendet es die Epoche.',
+  cathedral:'Wahrzeichen des Mittelalters in 3 Bauetappen. Fertig gestellt, beendet es die Epoche.',
+  expo:'Wahrzeichen der Industriezeit in 3 Bauetappen. Fertig gestellt, beendet es die Epoche.',
+  spaceport:'Großprojekt in 3 Etappen: bringt Touristen und Raumfahrt-Einnahmen. Beendet die Moderne.',
+  arco:'Großprojekt in 3 Etappen: eine Stadt in der Stadt für 3.000 Menschen.',
+  elevator:'Krönung der Zeitreise in 3 Etappen: hohe Exporterlöse.'
+};
+function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=t.c??(d?d.cost:0),lock=!isUnl(id),rows=[];
+  if(c)rows.push(['Kosten',`${fmt(c)} ${CUR()}${t.z||id==='road'||id==='wire'?' je Feld':''}`]);
+  if(d){rows.push(['Unterhalt',`${fmt(d.up)} ${CUR()} / Monat`]);rows.push(['Größe',`${d.w}×${d.h} Felder`]);
+    if(d.cap)rows.push([E.food?'Liefert':'Leistung',`${fmt(d.cap)} ${E.pu}`]);if(d.r)rows.push(['Reichweite',`${d.r} Felder`]);
+    if(d.jc||d.ji)rows.push(['Arbeitsplätze',fmt((d.jc||0)+(d.ji||0))]);if(d.need)rows.push(['Braucht',E.pw]);}
+  if(t.k)rows.push(['Taste',t.k.toUpperCase()]);
+  return `<b>${esc(d?d.n:t.n)}</b><p>${TDESC[id]||''}</p>${rows.length?`<table>${rows.map(([a,b2])=>`<tr><td>${a}</td><td>${b2}</td></tr>`).join('')}</table>`:''}${lock?`<p class="lk">Freigeschaltet ab Stufe ${toolLvl(id)}</p>`:''}`;}
+{const tt=document.createElement('div');tt.id='ttip';tt.hidden=true;document.body.appendChild(tt);
+  $('#tools').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('.tool');if(!b)return;tt.innerHTML=toolTipHTML(b.dataset.t);tt.hidden=false;
+    const r=b.getBoundingClientRect(),n=$('#tools').getBoundingClientRect();tt.style.left=(n.right+8)+'px';tt.style.top=Math.max(8,Math.min(innerHeight-tt.offsetHeight-8,r.top))+'px';});
+  $('#tools').addEventListener('pointerleave',()=>{tt.hidden=true;});
+  let lp=0;$('#tools').addEventListener('touchstart',e=>{const b=e.target.closest('.tool');if(!b)return;clearTimeout(lp);lp=setTimeout(()=>{tt.innerHTML=toolTipHTML(b.dataset.t);tt.hidden=false;const r=b.getBoundingClientRect(),n=$('#tools').getBoundingClientRect();tt.style.left=(n.right+6)+'px';tt.style.top=Math.max(6,Math.min(innerHeight-tt.offsetHeight-6,r.top))+'px';},450);},{passive:true});
+  $('#tools').addEventListener('touchend',()=>{clearTimeout(lp);setTimeout(()=>{tt.hidden=true;},1800);});}
 function setTool(id){const prev=tool;tool=id;if(id==='dist'){if(!S.dist.some(Boolean))S.curD=newDist();else if(S.curD&&!S.dist[S.curD-1])S.curD=S.dist.findIndex(Boolean)+1;setMode('ds');renderMis();}else if(prev==='dist'&&mode==='ds')setMode('');$('#rotB').style.display=DEFS[id]?'grid':'none';document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t===id));cv.style.cursor=id==='query'?'grab':'crosshair';grid.visible=id!=='query';}
 function setSpeed(s){if(s)lastSpeed=s;S.speed=s;document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));}
 $('#speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='skipB'){b.blur();skipYear();return;}setSpeed(+b.dataset.s);});
