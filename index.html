@@ -256,7 +256,8 @@ const DEFS={
   stonecircle:{n:'Steinkreis',w:4,h:4,cost:2000,up:20,need:1,jc:20,gw:1},
   steam:{n:'Dampfkraftwerk',w:3,h:3,cost:2500,up:40,cap:900,ji:60},
   hydro:{n:'Wasserkraftwerk',w:2,h:2,cost:1800,up:15,cap:380,ji:15,water:1},
-  expo:{n:'Eisenturm',w:3,h:3,cost:5000,up:60,need:1,jc:80,gw:1}
+  expo:{n:'Eisenturm',w:3,h:3,cost:5000,up:60,need:1,jc:80,gw:1},
+  harbor:{n:'Containerhafen',w:3,h:3,cost:2000,up:15,need:1,jc:30,ji:30,water:1}
 };
 const BI={};Object.keys(DEFS).forEach((k,i)=>BI[k]=i);
 const TOOLS=[
@@ -270,7 +271,7 @@ const TOOLS=[
   {id:'mine',n:'Bergwerk',lvl:3},{id:'hotel',n:'Hotel',lvl:4},{id:'ferris',n:'Riesenrad',lvl:4},{id:'casino',n:'Casino',lvl:6},{id:'tech',n:'Tech',lvl:7},
   {id:'spaceport',n:'Raumhafen',lvl:9},{id:'arco',n:'Arkologie',lvl:10},{id:'elevator',n:'Raumlift',lvl:11},
   {id:'mill',n:'Mühle'},{id:'farm',n:'Bauernhof'},{id:'fishery',n:'Fischer'},{id:'cathedral',n:'Kathedrale'},
-  {id:'hunter',n:'Jäger'},{id:'field',n:'Feld'},{id:'stonecircle',n:'Steinkreis'},{id:'steam',n:'Dampf'},{id:'hydro',n:'Wasserkraft'},{id:'expo',n:'Eisenturm'}
+  {id:'hunter',n:'Jäger'},{id:'field',n:'Feld'},{id:'stonecircle',n:'Steinkreis'},{id:'steam',n:'Dampf'},{id:'hydro',n:'Wasserkraft'},{id:'expo',n:'Eisenturm'},{id:'harbor',n:'Hafen',lvl:3}
 ];
 const ICON={
   query:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
@@ -300,6 +301,7 @@ const ICON={
   spaceport:'<path d="M12 2c3 3 4 7 4 11l-4 3-4-3c0-4 1-8 4-11z"/><path d="M8 13l-3 4h4M16 13l3 4h-4"/>',
   arco:'<path d="M2 21h20M4 21v-4h16v4M6 17v-4h12v4M8 13V9h8v4M10 9V5h4v4M12 5V2"/>',
   elevator:'<path d="M12 2v14M7 21l5-5 5 5M4 21h16"/><rect x="10" y="6" width="4" height="4"/>',
+  harbor:'<path d="M12 3v14M8 7h8M4 13c0 4 3.6 7 8 7s8-3 8-7M4 13l2 1M20 13l-2 1"/><circle cx="12" cy="4" r="1.5"/>',
   dist:'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2z"/><path d="M9 3v16M15 5v16"/>',
   mill:'<path d="M9 21l1.5-10h3L15 21M12 11L5 4M12 11l7-7M12 11l-7 7M12 11l7 7"/>',
   farm:'<path d="M3 21h18M5 21V11l5-4 5 4v10M15 13h4v8M3 17h2"/><path d="M8 21v-5h4v5"/>',
@@ -325,7 +327,7 @@ function mk(v){return {t:E,l:0,v,w:0,b:'',ox:0,oy:0,pw:0,f:0,r:0,rot:0,ds:0};}
 function clearT(T){T.t=E;T.l=0;T.w=0;T.b='';T.f=0;T.pw=0;T.r=0;T.rot=0;}
 function newState(name,ep){if(ep===undefined||!EPOCHS[ep])ep=0;
   const tiles=[];for(let i=0;i<N*N;i++)tiles.push(mk(Math.random()*256|0));
-  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0,techs:{},stormT:0};
+  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},fleet:[],yardQ:[],shipInc:0,epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0,techs:{},stormT:0};
   genTerrain();
 }
 function noise(sc){const gs=Math.ceil(N/sc)+2,g=Array.from({length:gs*gs},()=>Math.random());
@@ -444,7 +446,7 @@ function burn(i){const T=S.tiles[i];
 function income(t){const c=S.cls||[S.pop,0,0],pe=c[0]*CLSF[0]+c[1]*CLSF[1]+c[2]*CLSF[2]+Math.max(0,S.pop-c[0]-c[1]-c[2]),tb=hasTech('guilds')?1.15:1;return Math.round((pe+S.jc+S.ji)*t/100*1.5*tb);}
 function expenses(){const c=S.cnt,u=k=>(c[k]||0)*DEFS[k].up;
   const o={'Straßen & Leitungen':Math.round(S.roads*.1+S.wires*.02),'Polizei':u('police'),'Feuerwehr':u('fire'),'Bildung':u('school'),'Gesundheit':u('hospital'),'Energie':u('coal')+u('wind')+u('solar')+u('fusion'),'Parks & Freizeit':u('park')+u('stadium')};
-  const x={'Nahverkehr':u('bus')+u('metro'),'Wirtschaft & Tourismus':u('hotel')+u('ferris')+u('casino')+u('tech')+u('mine'),'Großprojekte':Object.keys(GW).reduce((a,k)=>a+(gwDone(k)?GW[k].up:0),0),'Verordnungen':polCost(),'Winterdienst':isW()?Math.round(S.roads*.08):0,'Nachbarstädte':Math.round(S.nb.buy*.6)+(S.nb.coop?250:0)};
+  const x={'Nahverkehr':u('bus')+u('metro'),'Wirtschaft & Tourismus':u('hotel')+u('ferris')+u('casino')+u('tech')+u('mine'),'Großprojekte':Object.keys(GW).reduce((a,k)=>a+(gwDone(k)?GW[k].up:0),0),'Verordnungen':polCost(),'Winterdienst':isW()?Math.round(S.roads*.08):0,'Nachbarstädte':Math.round(S.nb.buy*.6)+(S.nb.coop?250:0),'Flotte':fleetUp()};
   for(const k in x)if(x[k])o[k]=x[k];return o;}
 function monthly(){
   const inc=income(S.tax)+xInc(),ex=Object.values(expenses()).reduce((a,b)=>a+b,0);
@@ -1748,6 +1750,7 @@ function futZone(b,T,r,ch){const l=T.l,d=b.d,ne=rp(r,NEON),W='#eef1f4',G=rp(r,['
 const EPB={0:STB,1:MEDB,2:INDB};
 function bldGeo(b,ox,oy,id,T,ch){
   const D=DEFS[id];b.at(ox,oy,T.rot||0,D.w);const r=rng32(T.v*977+ox*13+oy);
+  if(id==='harbor'){harborGeo(b,T,r,ch);return;}
   {const tb=EPB[S.ep];if(tb&&tb[id]){tb[id](b,T,r,ch);return;}const ow=ONLY_EP[id];if(ow!==undefined&&EPB[ow][id]){EPB[ow][id](b,T,r,ch);return;}}
   switch(id){
     case 'park':{
@@ -2030,7 +2033,7 @@ function calcHeights(){
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){let w=0;for(const [dx,dy] of [[-1,-1],[0,-1],[-1,0],[0,0]]){const x=i+dx,y=j+dy;if(!inb(x,y)||S.ter[y*N+x]===WATER)w++;}
     VH[j*(N+1)+i]=w===4?-.7:0;GN[j*(N+1)+i]=fbm(i*.11+s,j*.11+s);}
 }
-const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',mill:'#a89a7a',farm:'#8fa15e',fishery:'#c9b48a',cathedral:'#b5aa94',hunter:'#93a35a',field:'#93a35a',stonecircle:'#8fa15e',steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
+const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',harbor:'#9aa0a6',mill:'#a89a7a',farm:'#8fa15e',fishery:'#c9b48a',cathedral:'#b5aa94',hunter:'#93a35a',field:'#93a35a',stonecircle:'#8fa15e',steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
 function waterNb(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&S.ter[yy*N+xx]===WATER)return 1;}return 0;}
 function buildGround(){
   const P=new Float32Array(N*N*18),Nn=new Float32Array(N*N*18),C=new Float32Array(N*N*18);let o=0;
@@ -2611,7 +2614,7 @@ function clsNeeds(i){const T=S.tiles[i],c=CLS[i],o=[];if(T.t!==RES)return o;
 function heritageCount(){let n=0;for(const id in GW)if(GW[id].ep<S.ep&&gwDone(id))n++;return n;}
 function tourism(){const c=S.cnt,wh=heritageCount();let ap=(c.ferris||0)*160+(c.stadium||0)*180+(c.park||0)*6+(c.casino||0)*90+(gwDone('spaceport')?900:0)+(gwDone('cathedral')?700:0)+(gwDone('stonecircle')?400:0)+(gwDone('expo')?900:0)+wh*450;
   let cap=(c.hotel||0)*180+(gwDone('spaceport')?300:0)+(gwDone('cathedral')?250:0)+wh*220;let t=Math.min(cap,ap)*([.85,1,1.35,1][Math.floor(((S.mon+1)%12)/3)])*(S.pol.tour?1.3:1)*(S.nb.coop?1.2:1)*(1+wh*0.18);
-  return Math.round(t);}
+  return Math.round(t+fleetTour());}
 function xIncome(){const c=S.cnt,o={};const pw=id=>{let n=0;for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0)&&T.pw)n++;}return n;};
   if(S.tour)o['Tourismus']=S.tour*4;
   if(c.casino)o['Casinos']=pw('casino')*450;
@@ -2620,7 +2623,7 @@ function xIncome(){const c=S.cnt,o={};const pw=id=>{let n=0;for(let i=0;i<N*N;i+
   if(gwDone('spaceport'))o['Raumfahrt']=1500;
   if(gwDone('elevator'))o['Weltraumlift']=3000;
   if(S.nb.sell)o['Stromverkauf']=Math.round(S.nb.sell*.35);
-  if(S.nbGoodsInc)o['Güter an Nachbarn']=S.nbGoodsInc;
+  if(S.nbGoodsInc)o['Güter an Nachbarn']=S.nbGoodsInc;if(S.shipInc)o['Seehandel']=S.shipInc;
   return o;}
 const xInc=()=>Object.values(xIncome()).reduce((a,b)=>a+b,0);
 /* --- approval & elections --- */
@@ -2681,7 +2684,7 @@ function wxDaily(){if(--S.wxT>0)return;const s=Math.floor(((S.mon+1)%12)/3),r=Ma
 /* --- daily / monthly hooks --- */
 function featDaily(){wxDaily();if(S.stormT>0){S.stormT--;if(!S.stormT){calcPower();msg('Der Sonnensturm ist abgeklungen – das Energienetz läuft wieder stabil.');}}if(DIS&&SKIP)DIS=null;}
 function featMonthly(){
-  gwMonthly();nbMonthly();S.tour=tourism();calcApproval(false);
+  gwMonthly();shipMonthly();nbMonthly();S.tour=tourism();calcApproval(false);
   if(S.money>=0)S.noDebt=(S.noDebt||0)+1;else S.noDebt=0;
   if(S.wishFail>0)S.wishFail--;if(S.disT>0)S.disT--;
   if(S.elecOn){const m=monthsToEl();if(m===6||m===1)msg(`Wahl in ${m===1?'einem Monat':'6 Monaten'}! Aktuelle Zustimmung: ${S.appr} %${S.appr<50?' – das reicht noch nicht.':'.'}`);}
@@ -2909,6 +2912,7 @@ function tabHandel(){
       <div class="deal"><span>${NB[2].n}: Tourismus-Partnerschaft<br><em class="muted">+20 % Touristen · 250 ${CUR()} / Monat</em></span><button class="tg${nb.coop?' on':''}" data-act="deal" data-id="coop">${nb.coop?'An':'Aus'}</button></div>
       <p class="note">${EPD().food?'Zugekaufte Nahrung kommt über deine größte Nahrungsquelle in die Stadt.':'Gekaufter Strom wird über dein größtes Kraftwerk eingespeist.'}</p></div>`;}
   else h+=`<div class="mc"><p>Handel mit Gütern und Nachbarstädten gibt es ab Stufe 3.</p></div>`;
+  h+=fleetCard();
   const n=(S.land||0)+1;
   if(n<=LMAX)h+=`<div class="mc land"><b>Bauland</b><p>Aktuell ${LAND[S.land||0]*2}×${LAND[S.land||0]*2} Felder. Nächste Erweiterung: ${LAND[n]*2}×${LAND[n]*2} Felder für <b>${fmt(LAND_COST[n])} ${CUR()}</b>${S.lvl<LAND_LVL[n]?` (ab Stufe ${LAND_LVL[n]})`:''}.</p>${S.lvl>=LAND_LVL[n]?`<button class="btn${S.money>=LAND_COST[n]?' pri':''}" data-act="land">Land kaufen</button>`:''}</div>`;
   else h+=`<div class="mc land"><b>Bauland</b><p>Du besitzt das gesamte Land.</p></div>`;
@@ -2926,7 +2930,7 @@ $('#mis').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
     case 'tab':misTab=id;$('#mis').scrollTop=0;break;
     case 'claim':claim(id);break;case 'wish':claimWish();break;case 'deliver':deliver();break;case 'land':buyLand();break;
     case 'show':if(S.wish)jump(S.wish.loc);break;
-    case 'gw':gwStart(id);break;case 'tech':buyTech(id);break;
+    case 'gw':gwStart(id);break;case 'ship':buildShip(id);break;case 'tech':buyTech(id);break;
     case 'nextep':askNextEpoch();return;
     case 'day':setDayMode(id);break;
     case 'scope':polScope=+id;break;
@@ -3143,7 +3147,7 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   FAC.forEach((f,k)=>f[1]=(E.fac&&E.fac[f[0]])||BASEFAC[k]);POLS.forEach(p=>p.n=(E.polN&&E.polN[p.id])||BASEPOL[p.id]);
   const o=document.querySelector('#mode option[value="pw"]');if(o)o.textContent=E.food?'Nahrung':E.pw==='Strom'?'Stromnetz':'Energienetz';
   OVL.pw.t=E.food?'Gelb = versorgt, Rot = ohne Nahrung':`Gelb = ${E.pw}, Rot = ohne ${E.pw}`;
-  boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':'#ffc770'));
+  boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{if(B.fleet)return;B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':'#ffc770'));
   if(S.ep===4)S.era=1;if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;const E=EPD(),nx=EPOCHS[E.next];
@@ -3168,6 +3172,75 @@ function keepEpoch(){const nx=EPD().next;if(nx==null)return;chronikAdd();
   closeModal();afterLoad();autosave();welcomeEp(true);}
 function chronikHTML(){let ch=[];try{ch=JSON.parse(localStorage.getItem('stadtbau.chronik')||'[]');}catch(e){}
   if(!ch.length)return '';return `<div class="mc"><b>Deine Chronik</b>${ch.map(c=>`<div class="drow"><span>${esc(String(c.name))}</span><em class="muted">${(EPOCHS[c.ep]||{n:'?'}).n} · ${fmt(+c.pop||0)} Einw. · bis ${+c.year||''}</em></div>`).join('')}</div>`;}
+
+/* =================== SHIPS & SHIPBUILDING =================== */
+const SHIPS={
+  canoe:{ep:0,n:'Einbaum',c:300,m:2,cap:20,g:0,s:1},raft:{ep:0,n:'Handelsfloß',c:700,m:3,cap:45,g:0,s:1.45},
+  cog:{ep:1,n:'Kogge',c:1500,m:3,cap:90,g:1,s:1.1},carrack:{ep:1,n:'Karacke',c:3200,m:5,cap:180,g:1,s:1.5},
+  paddle:{ep:2,n:'Raddampfer',c:4000,m:3,cap:220,g:2,s:1.1},freighter:{ep:2,n:'Dampffrachter',c:8000,m:5,cap:450,g:2,s:1.6},
+  container:{ep:3,n:'Containerschiff',c:12000,m:4,cap:900,g:5,s:1.3},cruise:{ep:3,n:'Kreuzfahrtschiff',c:15000,m:5,cap:0,tour:400,g:6,s:1.4},
+  hover:{ep:4,n:'Hover-Frachter',c:14000,m:3,cap:1400,g:4,s:1.5},hcruise:{ep:4,n:'Hover-Kreuzer',c:18000,m:4,cap:0,tour:650,g:4,s:2}
+};
+{const bc=new GB();bc.wbox(-.5,-.04,-.13,.42,.08,.13,'#2a4a6b');bc.poly([[.42,-.04,-.13],[.42,-.04,.13],[.58,.09,0]],'#2a4a6b',0,[0,0,0]);bc.wbox(-.5,-.045,-.132,.42,0,.132,'#b5392d');
+  const CC=['#b5392d','#2a7dd6','#f0b429','#2a9d5c','#e8e8e8','#7a3fa0'];for(let i=0;i<6;i++)for(let j=0;j<2;j++)for(let h=0;h<2;h++)bc.wbox(-.3+i*.11,.08+h*.05,-.1+j*.1,-.2+i*.11,.13+h*.05,0+j*.1,CC[(i*3+j+h)%6]);
+  bc.wbox(-.5,.08,-.1,-.38,.28,.1,'#eef1f4');bc.wbox(-.5,.24,-.11,-.38,.27,.11,'#36414c',1);bc.cyl(-.44,0,.02,.28,.08,'#2b2e33',8);
+  const cr=new GB();cr.wbox(-.48,-.04,-.13,.42,.09,.13,'#f4f6f8');cr.poly([[.42,-.04,-.13],[.42,-.04,.13],[.6,.1,0]],'#f4f6f8',0,[0,0,0]);cr.wbox(-.48,-.045,-.132,.42,0,.132,'#1f4fa8');
+  for(let k=0;k<3;k++){cr.wbox(-.4+k*.02,.09+k*.06,-.11+k*.01,.3-k*.08,.15+k*.06,.11-k*.01,'#f4f6f8');cr.wbox(-.39+k*.02,.11+k*.06,-.112+k*.01,.29-k*.08,.13+k*.06,.112-k*.01,'#36414c',2);}
+  cr.cyl(-.15,0,.035,.27,.1,'#1f4fa8',10);cr.wbox(-.05,.27,-.06,.1,.28,.06,'#5aaee0',1);
+  boatGeos.push(bc.geo(),cr.geo());}
+const shipOk=()=>!!S.cnt.harbor;
+function fleetCap(){return (S.cnt.harbor||0)*4;}
+function buildShip(id){const sh=SHIPS[id];if(!sh||sh.ep!==S.ep)return;if(!shipOk()){msg(`Du brauchst zuerst eine ${DEFS.harbor.n}.`);return;}
+  if(S.fleet.length+S.yardQ.length>=fleetCap()){msg('Deine Werften sind voll – baue eine weitere, um die Flotte zu vergrößern.');return;}
+  if(S.yardQ.length>=(S.cnt.harbor||0)){msg('Alle Hellinge sind belegt. Warte, bis das aktuelle Schiff fertig ist.');return;}
+  if(S.money<sh.c){msg(`Nicht genug Geld für ${sh.n}.`);return;}S.money-=sh.c;S.yardQ.push({t:id,m:sh.m});msg(`Kiellegung: ${sh.n} – fertig in ${sh.m} Monaten.`);if(typeof sfx==='function')sfx('build');}
+function shipMonthly(){for(const q of S.yardQ)q.m--;const done=S.yardQ.filter(q=>q.m<=0);S.yardQ=S.yardQ.filter(q=>q.m>0);
+  for(const q of done){S.fleet.push(q.t);msg(`Stapellauf! Die ${SHIPS[q.t].n} sticht in See.`);addXP(20);}
+  if(done.length)syncFleet();
+  let inc=0;const pr=[5,6,7,8,9][S.ep]||8;for(const id of S.fleet){const sh=SHIPS[id];if(!sh)continue;inc+=Math.round(sh.c*.025);if(sh.cap){const g=Math.min(S.goods||0,sh.cap);S.goods-=g;inc+=g*pr;}}
+  S.shipInc=inc;}
+const fleetTour=()=>S.fleet.reduce((a,id)=>a+((SHIPS[id]&&SHIPS[id].tour)||0),0);
+const fleetUp=()=>S.fleet.reduce((a,id)=>a+Math.round(((SHIPS[id]||{}).c||0)*.008),0);
+function syncFleet(){for(let k=boats.length-1;k>=0;k--)if(boats[k].fleet){scene.remove(boats[k].m);boats.splice(k,1);}
+  S.fleet.slice(-12).forEach((id,k)=>{const sh=SHIPS[id];if(!sh)return;const m=new THREE.Mesh(boatGeos[sh.g]||boatGeos[3],MATS);m.scale.setScalar(sh.s);m.castShadow=true;scene.add(m);
+    boats.push({m,fleet:1,side:k%4,off:9+(k%3)*3+Math.random()*2,t:Math.random()*N,dir:Math.random()<.5?-1:1,sp:.3+Math.random()*.3});});}
+function fleetCard(){const E=EPD(),types=Object.entries(SHIPS).filter(([k,v])=>v.ep===S.ep);
+  let h=`<div class="mc"><b>Werft & Flotte</b>`;
+  if(!shipOk())h+=`<p class="note">Baue eine <b>${esc(DEFS.harbor.n)}</b> direkt am Wasser (Werkzeug „${esc(TOOLS.find(t=>t.id==='harbor').n)}“, ab Stufe ${toolLvl('harbor')}). Dort laufen Schiffe vom Stapel, die Güter exportieren und Geld bringen.</p>`;
+  else{h+=`<p>Flotte: <b>${S.fleet.length}</b> / ${fleetCap()} Schiffe · Seehandel: <b>+${fmt(S.shipInc||0)} ${CUR()}</b> / Monat</p>`;
+    for(const q of S.yardQ)h+=`<div class="drow"><span>${SHIPS[q.t].n} im Bau</span><em class="muted">noch ${q.m} Mon.</em></div>`;
+    for(const [k,v] of types)h+=`<div class="deal"><span>${v.n}<br><em class="muted">${fmt(v.c)} ${CUR()} · ${v.m} Mon. Bauzeit · ${v.cap?`${fmt(v.cap)} Güter/Monat`:`+${v.tour} Touristen/Monat`}</em></span><button class="mini${S.money>=v.c?' pri':''}" data-act="ship" data-id="${k}">Bauen</button></div>`;
+    const cnt={};for(const id of S.fleet)cnt[id]=(cnt[id]||0)+1;if(S.fleet.length)h+=`<p class="note">${Object.entries(cnt).map(([k,n])=>`${n}× ${SHIPS[k]?SHIPS[k].n:k}`).join(' · ')}</p>`;
+    h+=`<p class="note">Frachtschiffe verkaufen jeden Monat Güter aus deinem Lager. Schiffe aus früheren Epochen fahren weiter mit.</p>`;}
+  return h+`</div>`;}
+function harborGeo(b,T,r,ch){const d=b.d,e=S.ep,Q=['#9a8456','#8a6a48','#8d8376','#9aa0a6','#e6eaee'][e]||'#9aa0a6';
+  b.flat(.05,.05,2.95,2.95,.008,Q);b.lpoly([[.9,.0,.25],[2.1,.0,.25],[2.1,.1,2.85],[.9,.1,2.85]],e>=3?'#6b7076':'#6b4a2f',0,[1.5,-5,1.5]);
+  if(e<=1){b.box(1.45,.1,.4,1.55,.16,2.6,'#4a3324');for(let k=0;k<9;k++){const v=.5+k*.24,w=.32-Math.abs(k-4)*.04;b.box(1.5-w,.16,v,1.5-w+.035,.42,v+.035,'#7a5a3e');b.box(1.5+w-.035,.16,v,1.5+w,.42,v+.035,'#7a5a3e');b.box(1.5-w,.16,v,1.5+w,.19,v+.035,'#7a5a3e');}
+    if(e===1){b.box(1.47,.42,1.4,1.53,1.1,1.46,'#5b4030');for(let k=0;k<5;k++)d.box(1.5-.31+k*.02,.25,.9+k*.3,1.5-.29+k*.02,.4,1.1+k*.3,'#8a6a48');}}
+  else{const hc=e===4?'#eef1f4':'#3a4a5a';b.lpoly([[1.15,.16,.5],[1.85,.16,.5],[1.85,.62,.5],[1.15,.62,.5]],hc,0,[1.5,.4,1.5]);b.box(1.15,.16,.5,1.85,.62,2.4,hc);b.lpoly([[1.15,.16,2.4],[1.85,.16,2.4],[1.5,.62,2.75],[1.5,.16,2.75]],hc,0,[1.5,.4,1.5]);
+    b.box(1.14,.16,.5,1.86,.24,2.4,e===4?'#38e1ff':'#b5392d',e===4?3:0);for(let y=.3;y<.9;y+=.2){d.box(1.0,y,.45,1.1,y+.02,2.45,'#8a6a48');d.box(1.9,y,.45,2.0,y+.02,2.45,'#8a6a48');}b.box(1.3,.62,1.9,1.7,.85,2.3,e===4?'#eef1f4':'#e9ecef');b.box(1.3,.76,1.89,1.7,.8,2.31,'#36414c',1);
+    for(const u of [1.05,1.95])for(let k=0;k<5;k++)d.box(u-.015,0,.5+k*.45,u+.015,.9,.53+k*.45,'#8a6a48');}
+  if(e===0){for(const v of [.6,2.2]){b.lpoly([[1.0,0,v],[1.06,0,v],[1.5,1.1,v],[1.44,1.1,v]],'#5b4030',0,[1.25,.5,v-1]);b.lpoly([[2.0,0,v],[1.94,0,v],[1.5,1.1,v],[1.56,1.1,v]],'#5b4030',0,[1.75,.5,v-1]);}b.box(1.45,1.05,.6,1.55,1.1,2.2,'#5b4030');}
+  else if(e===1)medCrane(b,2.5,1.4,1.5);
+  else if(e<=3){crane(b,2.55,.8,1.7);if(e===3)crane(b,.45,2.4,1.5);}
+  else{for(const u of [.95,2.05])b.box(u-.04,0,1.4,u+.04,1.4,1.5,'#eef1f4');b.box(.9,1.4,1.38,2.1,1.5,1.52,'#eef1f4');b.box(.9,1.36,1.38,2.1,1.38,1.52,'#38e1ff',3);}
+  const wh=[[MUD,REED],[rp(r,PLAST),'#7a5236'],[BRK2[0],SLATE],['#6b8aa8','#4f5459'],['#eef1f4','#dfe3e7']][e]||['#6b8aa8','#4f5459'];
+  if(e===0)hut(b,2.5,2.4,.3,.25,wh[0],wh[1]);
+  else if(e===4){b.sph(2.5,0,2.4,.42,.4,wh[0],0,14,7);b.cyl(2.5,2.4,.43,.12,.03,'#38e1ff',14,3,.43,false);}
+  else{b.box(2.15,0,1.9,2.9,.5,2.9,wh[0]);b.gable(2.1,.5,1.85,2.95,2.95,.22,wh[1],wh[0],true);if(e===1)timber(b,2.15,0,1.9,2.9,.5,2.9,TIMB,1);b.box(2.35,0,1.9,2.7,.38,1.895,'#2b2e33');}
+  if(e===3)for(let k=0;k<6;k++)b.box(.15,(k%2)*.12,.2+((k/2)|0)*.3,.6,.12+(k%2)*.12,.45+((k/2)|0)*.3,rp(r,['#b5392d','#2a7dd6','#f0b429','#2a9d5c']));
+  else for(let k=0;k<4;k++)d.box(.2+k*.15,0,.3,.32+k*.15,.1,.42,e<=1?'#8a6a48':'#7a5a3e');
+  for(let k=0;k<4;k++)d.cyl(.2+k*.2,2.85,.03,0,.07,'#2b2e33',8);}
+function addMis(arr,after,items){const i=arr.findIndex(m=>m.id===after);arr.splice(i<0?arr.length:i+1,0,...items);}
+{const H=(p,l)=>[MI(p+'_yard','Schiffsbau','Baue eine Werft direkt am Wasser.',1,()=>S.cnt.harbor||0,1000,50,l),MI(p+'_fleet','Eine kleine Flotte','Stelle 2 Schiffe in Dienst (Rathaus → Handel).',2,()=>S.fleet.length,1500,60,l)];
+  addMis(MIS_STONE,'s_trade',H('s',3));addMis(MIS_MED,'m_trade',H('m',3));addMis(MIS_IND,'i_trade',H('i',3));addMis(MIS_MOD,'trade1',H('o',3));addMis(MIS_FUT,'f_land',H('f',2));}
+ACH.push(['fleet10','Admiral','10 Schiffe in der Flotte',()=>S.fleet.length>=10]);
+
+EPOCHS[0].tools.harbor=3;EPOCHS[1].tools.harbor=3;EPOCHS[2].tools.harbor=3;EPOCHS[4].tools.harbor=2;
+Object.assign(EPOCHS[0].names,{harbor:'Bootsbauplatz'});Object.assign(EPOCHS[0].tn,{harbor:'Boote'});
+Object.assign(EPOCHS[1].names,{harbor:'Werft'});Object.assign(EPOCHS[1].tn,{harbor:'Werft'});
+Object.assign(EPOCHS[2].names,{harbor:'Dampfschiffwerft'});Object.assign(EPOCHS[2].tn,{harbor:'Werft'});
+EPOCHS[4].names=Object.assign(EPOCHS[4].names||{},{harbor:'Hover-Werft'});EPOCHS[4].tn=Object.assign(EPOCHS[4].tn||{},{harbor:'Werft'});
 
 /* =================== UI =================== */
 function buildTools(){
@@ -3210,7 +3283,8 @@ const TDESC={
   expo:'Wahrzeichen der Industriezeit in 3 Bauetappen. Fertig gestellt, beendet es die Epoche.',
   spaceport:'Großprojekt in 3 Etappen: bringt Touristen und Raumfahrt-Einnahmen. Beendet die Moderne.',
   arco:'Großprojekt in 3 Etappen: eine Stadt in der Stadt für 3.000 Menschen.',
-  elevator:'Krönung der Zeitreise in 3 Etappen: hohe Exporterlöse.'
+  elevator:'Krönung der Zeitreise in 3 Etappen: hohe Exporterlöse.',
+  harbor:'Muss am Wasser stehen. Hier baust du Schiffe (Rathaus → Handel), die Güter exportieren oder Touristen bringen. Jede Werft fasst 4 Schiffe.'
 };
 function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=t.c??(d?d.cost:0),lock=!isUnl(id),rows=[];
   if(c)rows.push(['Kosten',`${fmt(c)} ${CUR()}${t.z||id==='road'||id==='wire'?' je Feld':''}`]);
@@ -3336,7 +3410,7 @@ $('#cityName').onclick=showRename;$('#cityName').addEventListener('keydown',e=>{
 $('#bHelp').onclick=showHelp;$('#bBudget').onclick=showBudget;$('#bSave').onclick=showSave;$('#bNew').onclick=showNew;
 
 /* =================== save =================== */
-function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail,techs:S.techs,stormT:S.stormT,xpSpent:S.xpSpent||0},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
+function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{fleet:S.fleet,yardQ:S.yardQ,ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail,techs:S.techs,stormT:S.stormT,xpSpent:S.xpSpent||0},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
 function load(s){
   const o=JSON.parse(s);
   if(o&&Array.isArray(o.tl)&&o.tl.length!==N*N){const n=Math.round(Math.sqrt(o.tl.length));if((n===64||n===96)&&n*n===o.tl.length){try{noSave=true;localStorage.setItem('stadtbau.size',String(n));localStorage.setItem(SAVE,s);}catch(e){}location.reload();throw new Error('reload');}}if(o.v!==1||!Array.isArray(o.tl)||o.tl.length!==N*N||typeof o.ter!=='string'||o.ter.length!==N*N)throw new Error('bad');
@@ -3345,7 +3419,8 @@ function load(s){
   Object.assign(S,{xp:+o.xp||0,lvl:clamp(o.lvl|0,1,LEVELS.length-1),land:legacy?LMAX:clamp(o.land|0,0,LMAX),mis:o.mis&&typeof o.mis==='object'?o.mis:{},wish:o.wish&&typeof o.wish==='object'?o.wish:null,wishT:+o.wishT||0,goods:+o.goods||0,order:o.order&&typeof o.order==='object'?o.order:null,orderT:+o.orderT||0,maxPop:+o.maxPop||0,trades:+o.trades||0,wishes:+o.wishes||0,unl:o.unl&&typeof o.unl==='object'?o.unl:{},era:o.era?1:0,money:+o.money||0,day:o.day|0,mon:o.mon|0,year:o.year|0,t:o.t|0,tax:clamp(o.tax|0,0,20),ms:clamp(o.ms|0,0,RANKS.length-1),hist:Array.isArray(o.hist)?o.hist.map(Number):[],cool:o.cool||{},inc:+o.inc||0,exp:+o.exp||0});
   S.ter=Uint8Array.from(o.ter,ch=>clamp(+ch|0,0,2));
   S.tiles=o.tl.map(a=>{const T=mk(a[2]|0);T.t=clamp(a[0]|0,0,7);T.l=clamp(a[1]|0,0,3);T.w=0;T.b=String(a[4]||'');T.ox=a[5]|0;T.oy=a[6]|0;T.f=a[7]|0;T.rot=(a[8]|0)&3;T.ds=clamp(a[9]|0,0,8);if(T.t===BLD&&!DEFS[T.b])clearT(T);return T;});
-  if(o.x2&&typeof o.x2==='object'){const x=o.x2;for(const k of ['pol','fac','ach','gw','nb','techs'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))S[k]=x[k];if(typeof x.stormT==='number')S.stormT=x.stormT;if(typeof x.xpSpent==='number')S.xpSpent=x.xpSpent;
+  if(o.x2&&typeof o.x2==='object'){const x=o.x2;if(Array.isArray(x.fleet))S.fleet=x.fleet.filter(v=>typeof v==='string').slice(0,60);if(Array.isArray(x.yardQ))S.yardQ=x.yardQ.filter(q=>q&&typeof q.t==='string'&&typeof q.m==='number').slice(0,8);
+    for(const k of ['pol','fac','ach','gw','nb','techs'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))S[k]=x[k];if(typeof x.stormT==='number')S.stormT=x.stormT;if(typeof x.xpSpent==='number')S.xpSpent=x.xpSpent;
     S.ep=EPOCHS[x.ep]?x.ep:3;if(x.camp&&typeof x.camp==='object'&&Array.isArray(x.camp.done))S.camp={done:x.camp.done.filter(v=>typeof v==='number')};S.epDone=x.epDone?1:0;
     for(const k of ['curD','appr','nextEl','lost','won','elecOn','disOn','gwDone','wx','wxT','noDebt','disN','wishFail'])if(typeof x[k]==='number')S[k]=x[k];
     S.dist=(Array.isArray(x.dist)?x.dist:[]).slice(0,8).map(d=>d&&typeof d==='object'?{n:String(d.n||'Stadtteil').slice(0,24),pol:d.pol&&typeof d.pol==='object'?d.pol:{}}:null);
@@ -3356,7 +3431,7 @@ function load(s){
 }
 let noSave=false;
 function autosave(){if(noSave)return false;try{localStorage.setItem(SAVE,ser());return true;}catch(e){return false;}}
-function afterLoad(){applyEpoch();cars=[];PS.length=0;$('#mis').hidden=true;DIS=null;tornadoMesh.visible=false;meteorMesh.visible=false;if(floodMesh){scene.remove(floodMesh);floodMesh=null;}polScope=0;recalc();updLandLine();demand(true);calcHeights();buildOutside();buildNeighbors();initChunks();cam.tx=N/2;cam.tz=N/2;cam.dist=44;updCam();setSpeed(S.speed||1);buildTools();setTool(tool);$('#info').hidden=true;S.tour=tourism();calcApproval(true);{const f=EPD().final,T=f&&gwTile(f);if(T&&T.l>=3)S.epDone=1;}updOverlay();ui();}
+function afterLoad(){applyEpoch();cars=[];PS.length=0;$('#mis').hidden=true;DIS=null;tornadoMesh.visible=false;meteorMesh.visible=false;if(floodMesh){scene.remove(floodMesh);floodMesh=null;}polScope=0;recalc();updLandLine();demand(true);calcHeights();buildOutside();buildNeighbors();initChunks();cam.tx=N/2;cam.tz=N/2;cam.dist=44;updCam();setSpeed(S.speed||1);buildTools();setTool(tool);$('#info').hidden=true;S.tour=tourism();calcApproval(true);{const f=EPD().final,T=f&&gwTile(f);if(T&&T.l>=3)S.epDone=1;}syncFleet();updOverlay();ui();}
 addEventListener('visibilitychange',()=>{if(document.hidden)autosave();});addEventListener('pagehide',()=>autosave());window.__autosave=autosave;window.__msg=t=>msg(t);
 
 
