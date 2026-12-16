@@ -444,7 +444,7 @@ function burn(i){const T=S.tiles[i];
   if(T.t>=RES&&T.t<=IND){T.l=0;return;}
   if(T.t===BLD){const d=DEFS[T.b],ox=T.ox,oy=T.oy;for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){const U=S.tiles[y*N+x];clearT(U);U.t=RUB;}msg(`${d.n} ist abgebrannt.`,i);recalc();}}
 function income(t){const c=S.cls||[S.pop,0,0],pe=c[0]*CLSF[0]+c[1]*CLSF[1]+c[2]*CLSF[2]+Math.max(0,S.pop-c[0]-c[1]-c[2]),tb=hasTech('guilds')?1.15:1;return Math.round((pe+S.jc+S.ji)*t/100*1.5*tb);}
-function expenses(){const c=S.cnt,u=k=>(c[k]||0)*DEFS[k].up;
+function expenses(){const c=S.cnt,u=k=>Math.round((c[k]||0)*DEFS[k].up*PRICE.up);
   const o={'Straßen & Leitungen':Math.round(S.roads*.1+S.wires*.02),'Polizei':u('police'),'Feuerwehr':u('fire'),'Bildung':u('school'),'Gesundheit':u('hospital'),'Energie':u('coal')+u('wind')+u('solar')+u('fusion'),'Parks & Freizeit':u('park')+u('stadium')};
   const x={'Nahverkehr':u('bus')+u('metro'),'Wirtschaft & Tourismus':u('hotel')+u('ferris')+u('casino')+u('tech')+u('mine'),'Großprojekte':Object.keys(GW).reduce((a,k)=>a+(gwDone(k)?GW[k].up:0),0),'Verordnungen':polCost(),'Winterdienst':isW()?Math.round(S.roads*.08):0,'Nachbarstädte':Math.round(S.nb.buy*.6)+(S.nb.coop?250:0),'Flotte':fleetUp()};
   for(const k in x)if(x[k])o[k]=x[k];return o;}
@@ -480,14 +480,18 @@ function msg(t,loc){log.unshift({t,loc:loc??-1,d:dateStr()});if(log.length>40)lo
 function advise(k,t,loc,cd){if(S.cool[k]!==undefined&&S.t-S.cool[k]<cd)return;S.cool[k]=S.t;msg(t,loc);}
 
 /* =================== building =================== */
+const PRICE={bld:2.5,gw:2,zone:1.6,road:1.5,step:.2,stepMax:10,up:1.3};
 const tcost=id=>{const t=TOOLS.find(t=>t.id===id);return t.c??DEFS[id].cost;};
+function bCost(id){const d=DEFS[id],n=(S&&S.cnt&&S.cnt[id])||0;return Math.round(d.cost*(d.gw?PRICE.gw:PRICE.bld*(1+PRICE.step*Math.min(PRICE.stepMax,n)))/10)*10;}
+function dispCost(id){if(DEFS[id])return bCost(id);if(id==='road')return Math.round(10*PRICE.road);if(id==='wire')return Math.round(5*PRICE.road);if(id==='res'||id==='com'||id==='ind')return Math.round(tcost(id)*PRICE.zone);return tcost(id)||0;}
+const gwStage=(id,l)=>Math.round(GW[id].st[l]*PRICE.gw/10)*10;
 const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
 function costAt(id,x,y){
   if(!inb(x,y)||!inLand(x,y))return -1;const i=y*N+x,T=S.tiles[i],te=S.ter[i],fo=te===FOREST&&T.t===E?5:0;
   switch(id){
-    case 'road':if(T.t===E)return te===WATER?50:10+fo;if(T.t===WIRE)return 10;return -1;
-    case 'wire':if(T.t===E)return te===WATER?20:5;return -1;
-    case 'res':case 'com':case 'ind':{const z=ZT[id],c=tcost(id);if(T.t===E&&te!==WATER)return c+fo;if(T.t>=RES&&T.t<=IND&&T.t!==z&&!T.l)return c;return -1;}
+    case 'road':if(T.t===E)return Math.round((te===WATER?50:10)*PRICE.road)+fo;if(T.t===WIRE)return Math.round(10*PRICE.road);return -1;
+    case 'wire':if(T.t===E)return Math.round((te===WATER?20:5)*PRICE.road);return -1;
+    case 'res':case 'com':case 'ind':{const z=ZT[id],c=Math.round(tcost(id)*PRICE.zone);if(T.t===E&&te!==WATER)return c+fo;if(T.t>=RES&&T.t<=IND&&T.t!==z&&!T.l)return c;return -1;}
     case 'dist':return 0;
     case 'bull':if(T.t===E)return te===FOREST?5:-1;if(T.t===BLD)return 10*DEFS[T.b].w*DEFS[T.b].h;if(T.t>=RES&&T.t<=IND)return 5+T.l*10;return 5;
   }
@@ -515,7 +519,7 @@ function seaMask(){if(SEAM&&SEAF===S)return SEAM;SEAF=S;SEAM=new Uint8Array(N*N)
     if(edge&&q.length>=40)for(const j of q)SEAM[j]=1;}
   return SEAM;}
 function bldCheck(id,ox,oy){
-  const d=DEFS[id];let c=d.cost;if(!isUnl(id))return -2;if(d.gw&&S.cnt[id])return -3;
+  const d=DEFS[id];let c=bCost(id);if(!isUnl(id))return -2;if(d.gw&&S.cnt[id])return -3;
   if(d.water){let w=0;const sm=d.sea?seaMask():null;for(let y=oy-1;y<=oy+d.h&&!w;y++)for(let x=ox-1;x<=ox+d.w;x++)if(inb(x,y)&&S.ter[y*N+x]===WATER){if(sm&&!sm[y*N+x]){w=w||-1;continue;}w=1;break;}if(w===-1)return -5;if(!w)return -4;}
   for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){if(!inb(x,y)||!inLand(x,y))return -1;const i=y*N+x;if(S.tiles[i].t!==E||S.ter[i]===WATER)return -1;if(S.ter[i]===FOREST)c+=5;}
   return c;
@@ -2606,7 +2610,7 @@ const GW={stonecircle:{st:[2000,3000,5000],up:20,ep:0},expo:{st:[5000,8000,12000
 const gwDone=id=>{for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T.l>=3&&T.pw;}return false;};
 function gwTile(id){for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T;}return null;}
 function gwSet(id,l){const T0=gwTile(id);if(!T0)return;const d=DEFS[id];for(let y=T0.oy;y<T0.oy+d.h;y++)for(let x=T0.ox;x<T0.ox+d.w;x++)S.tiles[y*N+x].l=l;}
-function gwStart(id){const T=gwTile(id),g=S.gw[id];if(!T||!g||g.m>0||T.l>=3)return;const c=GW[id].st[T.l];if(S.money<c){msg('Nicht genug Geld für die nächste Bauetappe.');return;}S.money-=c;g.m=4;msg(`${DEFS[id].n}: Etappe ${T.l+1} von 3 hat begonnen (4 Monate).`,S.tiles.indexOf(T));}
+function gwStart(id){const T=gwTile(id),g=S.gw[id];if(!T||!g||g.m>0||T.l>=3)return;const c=gwStage(id,T.l);if(S.money<c){msg('Nicht genug Geld für die nächste Bauetappe.');return;}S.money-=c;g.m=4;msg(`${DEFS[id].n}: Etappe ${T.l+1} von 3 hat begonnen (4 Monate).`,S.tiles.indexOf(T));}
 function gwMonthly(){for(const id in S.gw){const T=gwTile(id),g=S.gw[id];if(!T){delete S.gw[id];continue;}if(g.m>0){g.m--;if(!g.m){gwSet(id,T.l+1);sigDirty=true;
   if(T.l>=3){msg(`Großprojekt fertig: ${DEFS[id].n}! Die ganze Region staunt.`,S.tiles.indexOf(T));addXP(150);S.gwDone=(S.gwDone||0)+1;if(EPD().final===id&&!SKIP)epochDone();else if(EPD().final===id){S.epDone=1;skipLog.push('Epoche gemeistert! Weiter geht es im Rathaus.');}}
   else msg(`${DEFS[id].n}: Etappe ${T.l} fertig. Starte die nächste unter Rathaus → Stadt.`,S.tiles.indexOf(T));}}}}
@@ -2884,7 +2888,7 @@ function tabStadt(){
     else if(!T)h+=`<em class="muted">noch nicht gebaut</em>`;
     else if(T.l>=3)h+=`<em class="ok">fertig</em>`;
     else if(g&&g.m>0)h+=`<em class="muted">Etappe ${T.l+1}/3 im Bau · ${g.m} Mon.</em>`;
-    else h+=`<button class="mini pri" data-act="gw" data-id="${id}">Etappe ${T.l+1} starten · ${fmt(GW[id].st[T.l])} ${CUR()}</button>`;
+    else h+=`<button class="mini pri" data-act="gw" data-id="${id}">Etappe ${T.l+1} starten · ${fmt(gwStage(id,T.l))} ${CUR()}</button>`;
     h+=`</div>`;}
   const wh=heritageCount();if(wh)h+=`<p class="ok" style="margin-top:8px">🏛️ <b>${wh} Weltkulturerbe-Bauwerk${wh>1?'e':''}</b> aus früheren Epochen (+${wh*18} % Tourismus & höherer Bodenwert im Umkreis).</p>`;
   h+=`<p class="note">${EPD().gwNote}</p>${S.epDone&&EPD().next?`<button class="btn pri" data-act="nextep">Weiter in die ${EPOCHS[EPD().next].n}</button>`:''}</div>`;
@@ -3196,6 +3200,7 @@ const SHIPS={
   for(let k=0;k<3;k++){cr.wbox(-.4+k*.02,.09+k*.06,-.11+k*.01,.3-k*.08,.15+k*.06,.11-k*.01,'#f4f6f8');cr.wbox(-.39+k*.02,.11+k*.06,-.112+k*.01,.29-k*.08,.13+k*.06,.112-k*.01,'#36414c',2);}
   cr.cyl(-.15,0,.035,.27,.1,'#1f4fa8',10);cr.wbox(-.05,.27,-.06,.1,.28,.06,'#5aaee0',1);
   boatGeos.push(bc.geo(),cr.geo());}
+for(const k in SHIPS)SHIPS[k].c=Math.round(SHIPS[k].c*1.5/50)*50;
 const shipOk=()=>!!S.cnt.harbor;
 function fleetCap(){return (S.cnt.harbor||0)*4;}
 function buildShip(id){const sh=SHIPS[id];if(!sh||sh.ep!==S.ep)return;if(!shipOk()){msg(`Du brauchst zuerst eine ${DEFS.harbor.n}.`);return;}
@@ -3252,7 +3257,7 @@ EPOCHS[4].names=Object.assign(EPOCHS[4].names||{},{harbor:'Hover-Werft'});EPOCHS
 
 /* =================== UI =================== */
 function buildTools(){
-  $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=t.c??d.cost,lock=!isUnl(t.id);
+  $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=dispCost(t.id),lock=!isUnl(t.id);
     const ti=`${d?d.n:t.n}${c?` – ${fmt(c)} ${CUR()}`:''}${t.k?` (Taste ${t.k.toUpperCase()})`:''}${lock?` – ab Stufe ${toolLvl(t.id)}`:''}`;
     return `<button class="tool${t.id===tool?' on':''}${lock?' lock':''}" data-t="${t.id}"${t.z?` data-z style="--zc:${t.z}"`:''} aria-label="${ti}"><svg viewBox="0 0 24 24">${ICON[t.id]}</svg><span>${t.n}</span></button>`;}).join('');
 }
@@ -3294,9 +3299,9 @@ const TDESC={
   elevator:'Krönung der Zeitreise in 3 Etappen: hohe Exporterlöse.',
   harbor:'Muss am offenen Meer stehen – das Wasser muss bis zum Kartenrand reichen, ein See genügt nicht. Hier baust du Schiffe (Rathaus → Handel), die Güter exportieren oder Touristen bringen. Jede Werft fasst 4 Schiffe.'
 };
-function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=t.c??(d?d.cost:0),lock=!isUnl(id),rows=[];
+function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=dispCost(id),lock=!isUnl(id),rows=[];
   if(c)rows.push(['Kosten',`${fmt(c)} ${CUR()}${t.z||id==='road'||id==='wire'?' je Feld':''}`]);
-  if(d){rows.push(['Unterhalt',`${fmt(d.up)} ${CUR()} / Monat`]);rows.push(['Größe',`${d.w}×${d.h} Felder`]);
+  if(d){if(!d.gw)rows.push(['Jeder weitere','+20 % teurer']);rows.push(['Unterhalt',`${fmt(Math.round(d.up*PRICE.up))} ${CUR()} / Monat`]);rows.push(['Größe',`${d.w}×${d.h} Felder`]);
     if(d.cap)rows.push([E.food?'Liefert':'Leistung',`${fmt(d.cap)} ${E.pu}`]);if(d.r)rows.push(['Reichweite',`${d.r} Felder`]);
     if(d.jc||d.ji)rows.push(['Arbeitsplätze',fmt((d.jc||0)+(d.ji||0))]);if(d.need)rows.push(['Braucht',E.pw]);}
   if(t.k)rows.push(['Taste',t.k.toUpperCase()]);
@@ -3328,7 +3333,7 @@ function showInfo(t){
   else if(T.t===ROAD){name=te===WATER?'Brücke':'Straße';rows.push(['Verkehr',pct(M.traf[i])]);}
   else if(T.t===WIRE)name='Stromleitung';
   else if(T.t===RUB)name='Trümmer';
-  else if(T.t===BLD){const d=DEFS[T.b];name=d.n;rows.push(['Unterhalt',fmt(d.up)+' '+CUR()+' / Monat']);if(d.cap)rows.push(['Leistung',fmt(d.cap)+' '+EPD().pu]);if(d.need)rows.push([EPD().pw,T.pw?'ja':`nein – ohne ${EPD().pw} keine Wirkung`]);if(d.gw){const isWH=GW[T.b]&&GW[T.b].ep<S.ep&&T.l>=3;rows.push(['Status',isWH?'🏛️ Weltkulturerbe (Tourismus- & Bodenwert-Bonus)':T.l>=3?'fertig':`Etappe ${T.l} von 3`+(S.gw[T.b]&&S.gw[T.b].m?` (im Bau, noch ${S.gw[T.b].m} Mon.)`:' – weiter im Rathaus')]);}}
+  else if(T.t===BLD){const d=DEFS[T.b];name=d.n;rows.push(['Unterhalt',fmt(Math.round(d.up*PRICE.up))+' '+CUR()+' / Monat']);if(d.cap)rows.push(['Leistung',fmt(d.cap)+' '+EPD().pu]);if(d.need)rows.push([EPD().pw,T.pw?'ja':`nein – ohne ${EPD().pw} keine Wirkung`]);if(d.gw){const isWH=GW[T.b]&&GW[T.b].ep<S.ep&&T.l>=3;rows.push(['Status',isWH?'🏛️ Weltkulturerbe (Tourismus- & Bodenwert-Bonus)':T.l>=3?'fertig':`Etappe ${T.l} von 3`+(S.gw[T.b]&&S.gw[T.b].m?` (im Bau, noch ${S.gw[T.b].m} Mon.)`:' – weiter im Rathaus')]);}}
   else{name=ZN[T.t];rows.push(['Stufe',T.l?String(T.l):'unbebaut']);if(T.t===RES)rows.push(['Einwohner',fmt(POP[T.l])]);else rows.push(['Arbeitsplätze',fmt((T.t===COM?JC:JI)[T.l])]);rows.push([S.ep<=1?'Weg in Reichweite':'Straße in Reichweite',T.r?'ja':'nein'],[EPD().pw,T.pw?'ja':'nein'],['Max. Stufe hier',String(maxL(T,i))]);}
   if(T.t===RES&&T.l){rows.push(['Schicht',CLSN[CLS[i]]]);const nd=clsNeeds(i);if(nd.length)rows.push(['Für Aufstieg fehlt',nd.join(', ')]);}
   if(T.ds&&S.dist[T.ds-1])rows.push(['Stadtteil',esc(S.dist[T.ds-1].n)]);
