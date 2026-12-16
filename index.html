@@ -2157,7 +2157,7 @@ for(const m of [droneMesh,droneLight,fcarMesh,fcarGlow]){m.count=0;m.frustumCull
 const fliers=[];
 function flyTarget(f){const bb=S.bbox||[24,24,40,40];f.tx=bb[0]+Math.random()*(bb[2]-bb[0]);f.tz=bb[1]+Math.random()*(bb[3]-bb[1]);f.ty=f.k?2.8+Math.random()*1.8:1.1+Math.random()*1.3;}
 function updFliers(dt,now){
-  const nd=S.pop>2500?Math.min(40,(S.era?14:4)+(S.pop/700|0)):0,nf=S.era?Math.min(18,4+(S.pop/1500|0)):0;
+  const nd=S.pop>2500&&S.ep>=3?Math.min(40,(S.era?14:4)+(S.pop/700|0)):0,nf=S.era&&S.ep>=3?Math.min(18,4+(S.pop/1500|0)):0;
   let cd=0,cf=0;for(const f of fliers)f.k?cf++:cd++;
   while(cd<nd){const f={k:0,x:0,y:2,z:0};flyTarget(f);f.x=f.tx;f.z=f.tz;f.y=f.ty;flyTarget(f);fliers.push(f);cd++;}
   while(cf<nf){const f={k:1,x:0,y:3,z:0};flyTarget(f);f.x=f.tx;f.z=f.tz;f.y=f.ty;flyTarget(f);fliers.push(f);cf++;}
@@ -3142,7 +3142,7 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   const o=document.querySelector('#mode option[value="pw"]');if(o)o.textContent=E.food?'Nahrung':E.pw==='Strom'?'Stromnetz':'Energienetz';
   OVL.pw.t=E.food?'Gelb = versorgt, Rot = ohne Nahrung':`Gelb = ${E.pw}, Rot = ohne ${E.pw}`;
   boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':'#ffc770'));
-  if(S.ep===4)S.era=1;if(!inEp(tool))tool='road';}
+  if(S.ep===4)S.era=1;if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;const E=EPD(),nx=EPOCHS[E.next];
   if(!nx){openModal(`<h2>Zeitreise vollendet!</h2><p>Vom ersten Lagerfeuer bis zum Weltraumlift – du hast eine Stadt durch alle Epochen geführt. ${esc(S.name)} ist ein Wunder der Menschheit.</p><p class="note">Du kannst einfach weiterspielen oder unter „Neu“ eine neue Zeitreise beginnen.</p><div class="row"><button class="btn pri" data-close>Weiterspielen</button></div>`);addXP(500);return;}
