@@ -257,7 +257,7 @@ const DEFS={
   steam:{n:'Dampfkraftwerk',w:3,h:3,cost:2500,up:40,cap:900,ji:60},
   hydro:{n:'Wasserkraftwerk',w:2,h:2,cost:1800,up:15,cap:380,ji:15,water:1},
   expo:{n:'Eisenturm',w:3,h:3,cost:5000,up:60,need:1,jc:80,gw:1},
-  harbor:{n:'Containerhafen',w:3,h:3,cost:2000,up:15,need:1,jc:30,ji:30,water:1}
+  harbor:{n:'Containerhafen',w:3,h:3,cost:2000,up:15,need:1,jc:30,ji:30,water:1,sea:1}
 };
 const BI={};Object.keys(DEFS).forEach((k,i)=>BI[k]=i);
 const TOOLS=[
@@ -507,9 +507,16 @@ function doAt(id,x,y){
   }
 }
 function bOrigin(id,t){const d=DEFS[id];return {x:t.x-((d.w-1)>>1),y:t.y-((d.h-1)>>1)};}
+let SEAM=null,SEAF=null;
+function seaMask(){if(SEAM&&SEAF===S)return SEAM;SEAF=S;SEAM=new Uint8Array(N*N);const seen=new Uint8Array(N*N);
+  for(let i=0;i<N*N;i++){const x=i%N,y=(i/N)|0;if(seen[i]||S.ter[i]!==WATER)continue;const q=[i];seen[i]=1;let edge=false;
+    for(let h=0;h<q.length;h++){const j=q[h],jx=j%N,jy=(j/N)|0;if(jx===0||jy===0||jx===N-1||jy===N-1)edge=true;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=jx+dx,ny=jy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const k=ny*N+nx;if(!seen[k]&&S.ter[k]===WATER){seen[k]=1;q.push(k);}}}
+    if(edge&&q.length>=40)for(const j of q)SEAM[j]=1;}
+  return SEAM;}
 function bldCheck(id,ox,oy){
   const d=DEFS[id];let c=d.cost;if(!isUnl(id))return -2;if(d.gw&&S.cnt[id])return -3;
-  if(d.water){let w=0;for(let y=oy-1;y<=oy+d.h&&!w;y++)for(let x=ox-1;x<=ox+d.w;x++)if(inb(x,y)&&S.ter[y*N+x]===WATER){w=1;break;}if(!w)return -4;}
+  if(d.water){let w=0;const sm=d.sea?seaMask():null;for(let y=oy-1;y<=oy+d.h&&!w;y++)for(let x=ox-1;x<=ox+d.w;x++)if(inb(x,y)&&S.ter[y*N+x]===WATER){if(sm&&!sm[y*N+x]){w=w||-1;continue;}w=1;break;}if(w===-1)return -5;if(!w)return -4;}
   for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){if(!inb(x,y)||!inLand(x,y))return -1;const i=y*N+x;if(S.tiles[i].t!==E||S.ter[i]===WATER)return -1;if(S.ter[i]===FOREST)c+=5;}
   return c;
 }
@@ -529,6 +536,7 @@ function applyTool(a,b){
     if(c===-2){msg(`${d.n} wird ab Stufe ${toolLvl(tool)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}
     if(c===-3){msg(`${d.n} kann es nur einmal geben.`);return;}
     if(c===-4){msg(`${d.n} muss direkt am Wasser stehen.`);return;}
+    if(c===-5){msg(`${d.n} braucht eine Verbindung zum offenen Meer – ein See reicht nicht.`);return;}
     if(c<0){msg('Hier ist kein Platz – nur auf freiem Land, nicht auf Wasser.');return;}
     if(S.money<c){msg('Nicht genug Geld!');return;}
     placeB(tool,o.x,o.y,bRot,ghostV);ghostV=Math.random()*256|0;S.money-=c;sfx('build');if(d.gw){S.gw[tool]={m:4};msg(`Baustelle eröffnet: ${d.n}. Etappe 1 von 3 dauert 4 Monate.`);}recalc();addXP(d.cost>=3000?15:d.cost>=600?8:2);
@@ -2437,7 +2445,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoomAt(p.x,p.y
 function tip(p){
   const el=$('#tip');if(tool==='query'||!hover||pan||rot){el.style.display='none';return;}
   let t;
-  if(DEFS[tool]){const d=DEFS[tool],o=bOrigin(tool,hover),c=bldCheck(tool,o.x,o.y);t=c===-2?`${d.n}: ab Stufe ${toolLvl(tool)}`:c<0?(inLand(hover.x,hover.y)?`${d.n}: kein Platz`:'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)'):`${d.n}: ${fmt(c)} ${CUR()} · drehen mit T oder Rechtsklick`;}
+  if(DEFS[tool]){const d=DEFS[tool],o=bOrigin(tool,hover),c=bldCheck(tool,o.x,o.y);t=c===-2?`${d.n}: ab Stufe ${toolLvl(tool)}`:c===-5?`${d.n}: nur am offenen Meer`:c===-4?`${d.n}: nur direkt am Wasser`:c<0?(inLand(hover.x,hover.y)?`${d.n}: kein Platz`:'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)'):`${d.n}: ${fmt(c)} ${CUR()} · drehen mit T oder Rechtsklick`;}
   else{let s=0,n=0;for(const [x,y] of drag?dragTiles(drag.a,drag.b):[[hover.x,hover.y]]){const c=costAt(tool,x,y);if(c>=0){s+=c;n++;}}const nm=tool==='dist'?(S.curD&&S.dist[S.curD-1]?'Stadtteil „'+S.dist[S.curD-1].n+'“':'Stadtteil entfernen'):TOOLS.find(x=>x.id===tool).n;t=!inLand(hover.x,hover.y)?'Gesperrtes Gebiet – Land kaufen im Rathaus (Handel)':n?`${nm}: ${fmt(s)} ${CUR()}${n>1?` (${n} Felder)`:''}`:`${nm}: hier nicht möglich`;}
   el.textContent=t;el.style.display='block';el.style.left=Math.min(p.x+16,W-el.offsetWidth-6)+'px';el.style.top=Math.min(p.y+16,H-30)+'px';
 }
@@ -3206,7 +3214,7 @@ function syncFleet(){for(let k=boats.length-1;k>=0;k--)if(boats[k].fleet){scene.
     boats.push({m,fleet:1,side:k%4,off:9+(k%3)*3+Math.random()*2,t:Math.random()*N,dir:Math.random()<.5?-1:1,sp:.3+Math.random()*.3});});}
 function fleetCard(){const E=EPD(),types=Object.entries(SHIPS).filter(([k,v])=>v.ep===S.ep);
   let h=`<div class="mc"><b>Werft & Flotte</b>`;
-  if(!shipOk())h+=`<p class="note">Baue eine <b>${esc(DEFS.harbor.n)}</b> direkt am Wasser (Werkzeug „${esc(TOOLS.find(t=>t.id==='harbor').n)}“, ab Stufe ${toolLvl('harbor')}). Dort laufen Schiffe vom Stapel, die Güter exportieren und Geld bringen.</p>`;
+  if(!shipOk())h+=`<p class="note">Baue eine <b>${esc(DEFS.harbor.n)}</b> am offenen Meer (Werkzeug „${esc(TOOLS.find(t=>t.id==='harbor').n)}“, ab Stufe ${toolLvl('harbor')}). Dort laufen Schiffe vom Stapel, die Güter exportieren und Geld bringen.</p>`;
   else{h+=`<p>Flotte: <b>${S.fleet.length}</b> / ${fleetCap()} Schiffe · Seehandel: <b>+${fmt(S.shipInc||0)} ${CUR()}</b> / Monat</p>`;
     for(const q of S.yardQ)h+=`<div class="drow"><span>${SHIPS[q.t].n} im Bau</span><em class="muted">noch ${q.m} Mon.</em></div>`;
     for(const [k,v] of types)h+=`<div class="deal"><span>${v.n}<br><em class="muted">${fmt(v.c)} ${CUR()} · ${v.m} Mon. Bauzeit · ${v.cap?`${fmt(v.cap)} Güter/Monat`:`+${v.tour} Touristen/Monat`}</em></span><button class="mini${S.money>=v.c?' pri':''}" data-act="ship" data-id="${k}">Bauen</button></div>`;
@@ -3232,7 +3240,7 @@ function harborGeo(b,T,r,ch){const d=b.d,e=S.ep,Q=['#9a8456','#8a6a48','#8d8376'
   else for(let k=0;k<4;k++)d.box(.2+k*.15,0,.3,.32+k*.15,.1,.42,e<=1?'#8a6a48':'#7a5a3e');
   for(let k=0;k<4;k++)d.cyl(.2+k*.2,2.85,.03,0,.07,'#2b2e33',8);}
 function addMis(arr,after,items){const i=arr.findIndex(m=>m.id===after);arr.splice(i<0?arr.length:i+1,0,...items);}
-{const H=(p,l)=>[MI(p+'_yard','Schiffsbau','Baue eine Werft direkt am Wasser.',1,()=>S.cnt.harbor||0,1000,50,l),MI(p+'_fleet','Eine kleine Flotte','Stelle 2 Schiffe in Dienst (Rathaus → Handel).',2,()=>S.fleet.length,1500,60,l)];
+{const H=(p,l)=>[MI(p+'_yard','Schiffsbau','Baue eine Werft am offenen Meer.',1,()=>S.cnt.harbor||0,1000,50,l),MI(p+'_fleet','Eine kleine Flotte','Stelle 2 Schiffe in Dienst (Rathaus → Handel).',2,()=>S.fleet.length,1500,60,l)];
   addMis(MIS_STONE,'s_trade',H('s',3));addMis(MIS_MED,'m_trade',H('m',3));addMis(MIS_IND,'i_trade',H('i',3));addMis(MIS_MOD,'trade1',H('o',3));addMis(MIS_FUT,'f_land',H('f',2));}
 ACH.push(['fleet10','Admiral','10 Schiffe in der Flotte',()=>S.fleet.length>=10]);
 
@@ -3284,7 +3292,7 @@ const TDESC={
   spaceport:'Großprojekt in 3 Etappen: bringt Touristen und Raumfahrt-Einnahmen. Beendet die Moderne.',
   arco:'Großprojekt in 3 Etappen: eine Stadt in der Stadt für 3.000 Menschen.',
   elevator:'Krönung der Zeitreise in 3 Etappen: hohe Exporterlöse.',
-  harbor:'Muss am Wasser stehen. Hier baust du Schiffe (Rathaus → Handel), die Güter exportieren oder Touristen bringen. Jede Werft fasst 4 Schiffe.'
+  harbor:'Muss am offenen Meer stehen – das Wasser muss bis zum Kartenrand reichen, ein See genügt nicht. Hier baust du Schiffe (Rathaus → Handel), die Güter exportieren oder Touristen bringen. Jede Werft fasst 4 Schiffe.'
 };
 function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=t.c??(d?d.cost:0),lock=!isUnl(id),rows=[];
   if(c)rows.push(['Kosten',`${fmt(c)} ${CUR()}${t.z||id==='road'||id==='wire'?' je Feld':''}`]);
