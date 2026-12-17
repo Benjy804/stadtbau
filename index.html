@@ -91,7 +91,7 @@ select option{background:var(--pan-solid);color:var(--ink)}
   <div class="btns">
     <button class="btn pri" id="bMis">Rathaus<em id="misN"></em></button>
     <select id="mode" aria-label="Kartenansicht">
-      <option value="">Normalansicht</option><option value="pw">Stromnetz</option><option value="lv">Bodenwert</option><option value="pol">Verschmutzung</option><option value="cr">Kriminalität</option><option value="polC">Polizeischutz</option><option value="fireC">Brandschutz</option><option value="traf">Verkehr</option><option value="trC">Nahverkehr</option><option value="cls">Schichten</option><option value="ds">Stadtteile</option>
+      <option value="">Normalansicht</option><option value="pw">Stromnetz</option><option value="lv">Bodenwert</option><option value="pol">Verschmutzung</option><option value="cr">Kriminalität</option><option value="polC">Polizeischutz</option><option value="fireC">Brandschutz</option><option value="traf">Verkehr</option><option value="trC">Nahverkehr</option><option value="watC">Wasser</option><option value="garC">Müllabfuhr</option><option value="cls">Schichten</option><option value="ds">Stadtteile</option>
     </select>
     <button class="btn" id="bBudget">Budget</button>
     <button class="btn" id="bSave">Speichern</button>
@@ -258,7 +258,9 @@ const DEFS={
   steam:{n:'Dampfkraftwerk',w:3,h:3,cost:2500,up:40,cap:900,ji:60},
   hydro:{n:'Wasserkraftwerk',w:2,h:2,cost:1800,up:15,cap:380,ji:15,water:1},
   expo:{n:'Eisenturm',w:3,h:3,cost:5000,up:60,need:1,jc:80,gw:1},
-  harbor:{n:'Containerhafen',w:3,h:3,cost:2000,up:15,need:1,jc:30,ji:30,water:1,sea:1}
+  harbor:{n:'Containerhafen',w:3,h:3,cost:2000,up:15,need:1,jc:30,ji:30,water:1,sea:1},
+  well:{n:'Brunnen',w:1,h:1,cost:120,up:1,r:4.5,ji:1},waterworks:{n:'Wasserwerk',w:2,h:2,cost:1400,up:20,r:16,need:1,ji:8},desal:{n:'Entsalzungsanlage',w:3,h:3,cost:5000,up:45,r:26,need:1,ji:12,water:1,sea:1},
+  dump:{n:'Abfallgrube',w:1,h:1,cost:80,up:1,r:6},landfill:{n:'Mülldeponie',w:2,h:2,cost:900,up:12,r:18,ji:6},incin:{n:'Müllverbrennung',w:2,h:2,cost:3200,up:35,r:20,cap:300,ji:12},recycle:{n:'Recyclinghof',w:2,h:2,cost:2200,up:22,r:18,need:1,ji:14}
 };
 const BI={};Object.keys(DEFS).forEach((k,i)=>BI[k]=i);
 const TOOLS=[
@@ -272,9 +274,10 @@ const TOOLS=[
   {id:'mine',n:'Bergwerk',lvl:3},{id:'hotel',n:'Hotel',lvl:4},{id:'ferris',n:'Riesenrad',lvl:4},{id:'casino',n:'Casino',lvl:6},{id:'tech',n:'Tech',lvl:7},
   {id:'spaceport',n:'Raumhafen',lvl:9},{id:'arco',n:'Arkologie',lvl:10},{id:'elevator',n:'Raumlift',lvl:11},
   {id:'mill',n:'Mühle'},{id:'farm',n:'Bauernhof'},{id:'fishery',n:'Fischer'},{id:'cathedral',n:'Kathedrale'},
-  {id:'hunter',n:'Jäger'},{id:'field',n:'Feld'},{id:'stonecircle',n:'Steinkreis'},{id:'steam',n:'Dampf'},{id:'hydro',n:'Wasserkraft'},{id:'expo',n:'Eisenturm'},{id:'harbor',n:'Hafen',lvl:3}
+  {id:'hunter',n:'Jäger'},{id:'field',n:'Feld'},{id:'stonecircle',n:'Steinkreis'},{id:'steam',n:'Dampf'},{id:'hydro',n:'Wasserkraft'},{id:'expo',n:'Eisenturm'},{id:'harbor',n:'Hafen',lvl:3},
+  {id:'well',n:'Brunnen',lvl:1},{id:'waterworks',n:'Wasser',lvl:1},{id:'desal',n:'Entsalzung',lvl:4},{id:'dump',n:'Abfall',lvl:2},{id:'landfill',n:'Deponie',lvl:2},{id:'incin',n:'Verbrennung',lvl:4},{id:'recycle',n:'Recycling',lvl:5}
 ];
-const ICON={
+const ICON={well:'<path d="M5 10h14v9H5zM7 10V5h10v5M12 5v6"/><path d="M12 14c-1 1.5-1 2.5 0 3 1-.5 1-1.5 0-3z"/>',waterworks:'<path d="M12 3c-3 4-5 6.5-5 9a5 5 0 0010 0c0-2.5-2-5-5-9z"/><path d="M3 21h18"/>',desal:'<path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/>',dump:'<path d="M4 18h16l-2-6H6z"/><path d="M9 12l1-4 3 2 2-3"/>',landfill:'<path d="M3 19c3-8 6-11 9-11s6 3 9 11z"/><path d="M9 14h2M13 12h2"/>',incin:'<path d="M4 20V10h10v10zM16 20V4h3v16"/><path d="M9 17c-2-1-2-3 0-5 0 2 2 2 0 5z"/>',recycle:'<path d="M7 14l-3 5h7M17 14l3 5h-6M12 4l-3 5M12 4l3 5M8 9h8"/>',
   query:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
   bull:'<path d="M3 17V11h6l2-4h5v10z"/><path d="M16 12h3l2 7"/><circle cx="7" cy="19" r="2"/><circle cx="13" cy="19" r="2"/>',
   road:'<path d="M8 3L5 21M16 3l3 18M12 4v3M12 10v3M12 16v3"/>',
@@ -320,7 +323,7 @@ const SAVE='stadtbau.save.v1';
 
 let S=null,tool='road',mode='',hover=null,drag=null,pan=null,rot=null,cars=[],log=[],roadList=[],lastSpeed=1,W=0,H=0;
 const keys=new Set();
-const M={};for(const k of ['lv','pol','cr','polC','fireC','schC','hosC','parkC','stadC','traf','trC','trafN'])M[k]=new Float32Array(N*N);
+const M={};for(const k of ['lv','pol','cr','polC','fireC','schC','hosC','parkC','stadC','traf','trC','trafN','watC','garC'])M[k]=new Float32Array(N*N);
 const wn=new Uint8Array(N*N),tmp=new Float32Array(N*N);
 
 /* =================== state & terrain =================== */
@@ -328,7 +331,7 @@ function mk(v){return {t:E,l:0,v,w:0,b:'',ox:0,oy:0,pw:0,f:0,r:0,rot:0,ds:0};}
 function clearT(T){T.t=E;T.l=0;T.w=0;T.b='';T.f=0;T.pw=0;T.r=0;T.rot=0;}
 function newState(name,ep){if(ep===undefined||!EPOCHS[ep])ep=0;
   const tiles=[];for(let i=0;i<N*N;i++)tiles.push(mk(Math.random()*256|0));
-  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},fleet:[],yardQ:[],shipInc:0,epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0,techs:{},stormT:0};
+  S={unl:{},xp:0,lvl:1,land:0,mis:{},wish:null,wishT:45,goods:0,order:null,orderT:75,maxPop:0,trades:0,wishes:0,ep,camp:{done:[]},fleet:[],yardQ:[],shipInc:0,trash:0,lfUsed:0,utilGrace:0,epDone:0,era:ep===4?1:0,name:name||'Neustadt',money:8000,day:0,mon:3,year:(EPOCHS[ep]||EPOCHS[3]).year,t:0,tax:9,ter:new Uint8Array(N*N),tiles,speed:1,hist:[],ms:0,cool:{},inc:0,exp:0,dR:1,dC:.5,dI:1,cnt:{},pop:0,jc:0,ji:0,pcap:0,puse:0,pneed:0,carT:0,dist:[],pol:{},curD:1,appr:60,fac:{arb:60,wir:60,umw:60,sic:60,fam:60},facWhy:{},nextEl:(EPOCHS[ep]||EPOCHS[3]).year+4,lost:0,won:0,elecOn:1,disOn:1,ach:{},gw:{},gwDone:0,nb:{buy:0,sell:0,gd:0,coop:0},wx:0,wxT:5,tour:0,riders:0,cls:[0,0,0],noDebt:0,disN:0,disT:0,wishFail:0,nbGoodsInc:0,techs:{},stormT:0};
   genTerrain();
 }
 function noise(sc){const gs=Math.ceil(N/sc)+2,g=Array.from({length:gs*gs},()=>Math.random());
@@ -371,7 +374,7 @@ function calcMaps(){
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(N,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(N,Math.ceil(cx+r));x++){const dd=Math.hypot(x+.5-cx,y+.5-cy);if(dd<r){const v=Math.min(255,255*f*(1-dd/r)),k=y*N+x;M.trC[k]=Math.min(255,Math.max(M.trC[k],v)+Math.min(M.trC[k],v)*.3);}}}
   const wint=isW()?1.08:1;
   for(let i=0;i<N*N;i++){const T=tl[i];
-    if(T.t===IND)pol[i]=T.l*50*(hasPol(i,'heavy')?.4:1)*(hasPol(i,'green')?.75:1);else if(T.t===BLD&&(T.b==='coal'||T.b==='steam'))pol[i]=T.b==='coal'?255:220;else if(T.t===BLD&&T.b==='mine')pol[i]=190;
+    if(T.t===IND)pol[i]=T.l*50*(hasPol(i,'heavy')?.4:1)*(hasPol(i,'green')?.75:1);else if(T.t===BLD&&(T.b==='coal'||T.b==='steam'))pol[i]=T.b==='coal'?255:220;else if(T.t===BLD&&T.b==='mine')pol[i]=190;else if(T.t===BLD&&T.b==='incin'&&S.ep<4)pol[i]=150;else if(T.t===BLD&&(T.b==='landfill'||T.b==='dump'))pol[i]=T.b==='dump'?60:120;
     if(T.t===RES)cr[i]=T.l*24*(hasPol(i,'watch')?.7:1);else if(T.t===COM)cr[i]=T.l*18*(hasPol(i,'watch')?.7:1);else if(T.t===BLD&&T.b==='casino')cr[i]=150;
     if(T.t===ROAD){roadList.push(i);const x=i%N,y=(i/N)|0;let s=0;
       for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=N||yy>=N)continue;const U=tl[yy*N+xx];if(U.t>=RES&&U.t<=IND)s+=U.l;else if(U.t===BLD&&(DEFS[U.b].jc||DEFS[U.b].ji))s+=1.5;}
@@ -382,11 +385,12 @@ function calcMaps(){
   for(let i=0;i<N*N;i++){const T=tl[i];if(T.t!==BLD||T.ox!==i%N||T.oy!==((i/N)|0))continue;const d=DEFS[T.b],m=maps[T.b];
     if(!m||(d.need&&!T.pw))continue;const r=d.r,cx=T.ox+d.w/2,cy=T.oy+d.h/2;
     for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(N,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(N,Math.ceil(cx+r));x++){const dd=Math.hypot(x+.5-cx,y+.5-cy);if(dd<r){const v=255*(1-dd/r),k=y*N+x;if(v>m[k])m[k]=v;}}}
+  utilCover();
   for(let i=0;i<N*N;i++){
     if(S.ter[i]===FOREST&&tl[i].t===E)pol[i]*=.6;
     cr[i]=Math.max(0,cr[i]-M.polC[i]*.9);
     let whB=0;for(const h of HER)if(Math.hypot((i%N)-h[0],((i/N)|0)-h[1])<12)whB+=26;
-    lv[i]=clamp(85+wn[i]*35+(S.ter[i]===FOREST?10:0)+M.parkC[i]*.35+M.schC[i]*.25+M.hosC[i]*.15+M.stadC[i]*.15+whB-pol[i]*.7-cr[i]*.35-traf[i]*.1-M.trafN[i]*.06+M.trC[i]*.05+(tl[i].t===RES&&hasPol(i,'smoke')?18:0)+(hasPol(i,'low')?22:0)+(hasPol(i,'t30')?10:0),0,255);
+    lv[i]=clamp(85+wn[i]*35+(S.ter[i]===FOREST?10:0)+M.parkC[i]*.35+M.schC[i]*.25+M.hosC[i]*.15+M.stadC[i]*.15+whB-pol[i]*.7-cr[i]*.35-traf[i]*.1-M.trafN[i]*.06+M.trC[i]*.05+(tl[i].t===RES&&hasPol(i,'smoke')?18:0)+(hasPol(i,'low')?22:0)+(hasPol(i,'t30')?10:0)+utilLv(i),0,255);
   }
   S.carT=Math.min(220,ts/80|0);
   {let x0=N,z0=N,x1=0,z1=0;for(let i=0;i<N*N;i++){const T=tl[i];if((T.t>=RES&&T.t<=IND&&T.l)||T.t===BLD){const x=i%N,z=(i/N)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}}S.bbox=x1>=x0?[x0,z0,x1+1,z1+1]:null;}
@@ -405,7 +409,7 @@ function census(){
     }
     if(T.t>=RES&&T.t<=IND){T.r=nearRoad(i%N,(i/N)|0);if(!T.r)nor++;else if(!T.pw){unp++;if(unpI<0)unpI=i;}}
   }
-  Object.assign(S,{cls,riders:Math.round(rid*(S.pol.free?1.4:1)),pop:p,jc,ji,cnt,unp,unpI,nor,roads,wires,zr,zc,zi,er,ec,ei});
+  Object.assign(S,{cls,riders:Math.round(rid*(S.pol.free?1.4:1)),pop:p,jc,ji,cnt,unp,unpI,nor,roads,wires,zr,zc,zi,er,ec,ei});utilCensus();
 }
 function demand(snap){
   const p=S.pop,jobs=S.jc+S.ji,tx=(S.tax-9)*.06,st=S.cnt.stadium?.12:0;
@@ -416,7 +420,7 @@ function maxL(T,i){const lv=M.lv[i]+(hasPol(i,'high')?30:0),p=S.pop;let m;
   if(T.t===RES)m=lv>=140&&p>=800?3:lv>=90?2:1;
   else if(T.t===COM)m=lv>=125&&p>=2500?3:p>=300&&lv>=70?2:1;
   else m=p>=1500?3:p>=200?2:1;
-  if(hasPol(i,'low')||(T.t===IND&&hasPol(i,'heavy')))m=Math.min(m,2);return m;}
+  if(hasPol(i,'low')||(T.t===IND&&hasPol(i,'heavy')))m=Math.min(m,2);return utilMaxL(T,i,m);}
 function grow(){
   const tl=S.tiles;
   for(let i=0;i<N*N;i++){const T=tl[i];if(T.t<RES||T.t>IND||T.f||Math.random()>.3)continue;
@@ -425,6 +429,7 @@ function grow(){
     else if(T.t===RES)s=S.dR+(M.lv[i]-90)/220-M.pol[i]/200-M.cr[i]/350+M.hosC[i]/1500-M.trafN[i]/700;
     else if(T.t===COM)s=S.dC+(M.lv[i]-90)/260-M.cr[i]/300+M.trC[i]/2000-(hasPol(i,'smoke')?.05:0);
     else s=S.dI-M.cr[i]/500-(hasPol(i,'green')?.12:0);
+    if(s>-1)s+=utilGrow(T,i);
     const mx=maxL(T,i),tBoost=(hasTech('printing')?1.25:1)*(hasTech('ai_plan')?1.3:1);
     if(s>0&&T.l<mx&&Math.random()<(T.l?.11:.3)*(s+.25)*tBoost)T.l++;
     else if((s<-.25||T.l>mx)&&T.l>0&&Math.random()<.07)T.l--;
@@ -446,7 +451,7 @@ function burn(i){const T=S.tiles[i];
   if(T.t===BLD){const d=DEFS[T.b],ox=T.ox,oy=T.oy;for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){const U=S.tiles[y*N+x];clearT(U);U.t=RUB;}msg(`${d.n} ist abgebrannt.`,i);recalc();}}
 function income(t){const c=S.cls||[S.pop,0,0],pe=c[0]*CLSF[0]+c[1]*CLSF[1]+c[2]*CLSF[2]+Math.max(0,S.pop-c[0]-c[1]-c[2]),tb=hasTech('guilds')?1.15:1;return Math.round((pe+S.jc+S.ji)*t/100*1.5*tb);}
 function expenses(){const c=S.cnt,u=k=>Math.round((c[k]||0)*DEFS[k].up*PRICE.up);
-  const o={'Straßen & Leitungen':Math.round(S.roads*.1+S.wires*.02),'Polizei':u('police'),'Feuerwehr':u('fire'),'Bildung':u('school'),'Gesundheit':u('hospital'),'Energie':u('coal')+u('wind')+u('solar')+u('fusion'),'Parks & Freizeit':u('park')+u('stadium')};
+  const o={'Straßen & Leitungen':Math.round(S.roads*.1+S.wires*.02),'Polizei':u('police'),'Feuerwehr':u('fire'),'Bildung':u('school'),'Gesundheit':u('hospital'),'Energie':u('coal')+u('wind')+u('solar')+u('fusion'),'Parks & Freizeit':u('park')+u('stadium'),'Wasser & Müll':u('well')+u('waterworks')+u('desal')+u('dump')+u('landfill')+u('incin')+u('recycle')};
   const x={'Nahverkehr':u('bus')+u('metro'),'Wirtschaft & Tourismus':u('hotel')+u('ferris')+u('casino')+u('tech')+u('mine'),'Großprojekte':Object.keys(GW).reduce((a,k)=>a+(gwDone(k)?GW[k].up:0),0),'Verordnungen':polCost(),'Winterdienst':isW()?Math.round(S.roads*.08):0,'Nachbarstädte':Math.round(S.nb.buy*.6)+(S.nb.coop?250:0),'Flotte':fleetUp()};
   for(const k in x)if(x[k])o[k]=x[k];return o;}
 function monthly(){
@@ -2191,6 +2196,7 @@ const EPB={0:STB,1:MEDB,2:INDB};
 function bldGeo(b,ox,oy,id,T,ch){
   const D=DEFS[id];b.at(ox,oy,T.rot||0,D.w);const r=rng32(T.v*977+ox*13+oy);
   if(id==='harbor'){harborGeo(b,T,r,ch);return;}
+  if(WATB[id]||GARB[id]){utilGeo(id,b,T,r,ch);return;}
   {const tb=EPB[S.ep];if(tb&&tb[id]){tb[id](b,T,r,ch);return;}const ow=ONLY_EP[id];if(ow!==undefined&&EPB[ow][id]){EPB[ow][id](b,T,r,ch);return;}}
   switch(id){
     case 'park':{
@@ -2477,7 +2483,7 @@ function calcHeights(){
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){let w=0;for(const [dx,dy] of [[-1,-1],[0,-1],[-1,0],[0,0]]){const x=i+dx,y=j+dy;if(!inb(x,y)||S.ter[y*N+x]===WATER)w++;}
     VH[j*(N+1)+i]=w===4?-.7:0;GN[j*(N+1)+i]=fbm(i*.11+s,j*.11+s);}
 }
-const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',harbor:'#9aa0a6',mill:'#a89a7a',farm:'#8fa15e',fishery:'#c9b48a',cathedral:'#b5aa94',hunter:'#93a35a',field:'#93a35a',stonecircle:'#8fa15e',steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
+const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',harbor:'#9aa0a6',well:null,waterworks:null,desal:null,dump:null,landfill:null,incin:null,recycle:null,mill:'#a89a7a',farm:'#8fa15e',fishery:'#c9b48a',cathedral:'#b5aa94',hunter:'#93a35a',field:'#93a35a',stonecircle:'#8fa15e',steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
 function waterNb(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&S.ter[yy*N+xx]===WATER)return 1;}return 0;}
 /* Shoreline Distance Texture (O(N^2) 2-pass Chamfer transform -> smooth turquoise shallows & animated foam) */
 const shoreData=new Uint8Array(N*N*4);
@@ -2935,6 +2941,8 @@ function updOverlay(){
       case 'polC':v=M.polC[i];c=[40,90,230,v*.75];break;
       case 'fireC':v=M.fireC[i];c=[235,60,30,v*.75];break;
       case 'trC':v=M.trC[i];c=[40,170,220,v*.8];break;
+      case 'watC':v=M.watC[i];c=(T.t===RES||T.t===COM||T.t===IND)&&v<40?[230,60,40,150]:[30,120,240,v*.8];break;
+      case 'garC':v=M.garC[i];c=(T.t>=RES&&T.t<=IND)&&v<40?[230,60,40,150]:[140,110,60,v*.8];break;
       case 'cls':if(T.t===RES&&T.l)c=[[230,160,60,170],[60,150,230,170],[170,80,220,190]][CLS[i]];break;
       case 'ds':if(T.ds){const h=DCOL[(T.ds-1)%8];c=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16),150];}break;
       case 'traf':if(T.t===ROAD){v=M.traf[i];c=v<128?[60+v*1.5,210,60,220]:[255,(255-v)*1.6,40,220];}break;
@@ -3311,9 +3319,9 @@ function calcApproval(snap){
   const f={
     arb:[60+(Math.min(jr,1.2)-.85)*110-tx*4-(S.pneed>S.pcap?10:0),jr<.75?'Zu wenige Arbeitsplätze':tx>1?'Steuern zu hoch':S.pneed>S.pcap?'Stromausfälle':''],
     wir:[62-tx*5-a.traf*.25+(S.money<0?-15:0)+Math.min(12,S.tour/80)+(S.dC>.6?-6:0),tx>1?'Steuern zu hoch':a.traf>45?'Zu viel Stau':S.money<0?'Stadt verschuldet':S.dC>.6?'Zu wenig Gewerbeflächen':''],
-    umw:[74-a.pol*.55+(big?a.park*.12:6)+gs*15-(S.cnt.coal||0)*7-(S.cnt.mine||0)*4+(anyPol('green')?6:0)+(S.pol.eco?12:0),a.pol>35?'Zu viel Verschmutzung':S.cnt.coal?'Kohlekraftwerke':big&&a.park<30?'Zu wenig Parks':''],
+    umw:[74-a.pol*.55+(big?a.park*.12:6)+gs*15-(S.cnt.coal||0)*7-(S.cnt.mine||0)*4+(anyPol('green')?6:0)+(S.pol.eco?12:0)-(utilOn()&&S.pop>150?Math.min(20,(S.trash||0)/20):0),utilOn()&&S.pop>150&&S.trash>50?'Müllberge in der Stadt':a.pol>35?'Zu viel Verschmutzung':S.cnt.coal?'Kohlekraftwerke':big&&a.park<30?'Zu wenig Parks':''],
     sic:[72-a.cr*.6+(big?a.polC*.1+a.fireC*.06-6:0)-(S.cnt.casino||0)*3-(S.disT>0?12:0),a.cr>35?'Hohe Kriminalität':S.disT>0?'Angst nach der Katastrophe':big&&a.fireC<40?'Zu wenig Feuerwehr':''],
-    fam:[(big?44+a.sch*.2+a.hos*.14+a.park*.05:62)-(S.unp?8:0)-(S.wishFail>0?10:0),S.wishFail>0?'Bürgerwunsch nicht erfüllt':big&&a.sch<50?'Zu wenig Schulen':big&&a.hos<50?'Zu wenig Kliniken':S.unp?'Zonen ohne Strom':'']};
+    fam:[(big?44+a.sch*.2+a.hos*.14+a.park*.05:62)-(S.unp?8:0)-(S.wishFail>0?10:0)-(utilOn()&&S.wr<1?(1-S.wr)*30:0),utilOn()&&S.wr<.9?'Wassermangel':S.wishFail>0?'Bürgerwunsch nicht erfüllt':big&&a.sch<50?'Zu wenig Schulen':big&&a.hos<50?'Zu wenig Kliniken':S.unp?'Zonen ohne Strom':'']};
   let s=0;for(const [k] of FAC){const v=clamp(f[k][0],0,100);S.fac[k]=snap?v:S.fac[k]+(v-S.fac[k])*.35;S.facWhy[k]=f[k][1];s+=S.fac[k];}
   S.appr=Math.round(s/FAC.length);
 }
@@ -3358,7 +3366,7 @@ function wxDaily(){if(--S.wxT>0)return;const s=Math.floor(((S.mon+1)%12)/3),r=Ma
 /* --- daily / monthly hooks --- */
 function featDaily(){wxDaily();if(S.stormT>0){S.stormT--;if(!S.stormT){calcPower();msg('Der Sonnensturm ist abgeklungen – das Energienetz läuft wieder stabil.');}}if(DIS&&SKIP)DIS=null;}
 function featMonthly(){
-  gwMonthly();shipMonthly();nbMonthly();S.tour=tourism();calcApproval(false);
+  gwMonthly();shipMonthly();utilMonthly();nbMonthly();S.tour=tourism();calcApproval(false);
   if(S.money>=0)S.noDebt=(S.noDebt||0)+1;else S.noDebt=0;
   if(S.wishFail>0)S.wishFail--;if(S.disT>0)S.disT--;
   if(S.elecOn){const m=monthsToEl();if(m===6||m===1)msg(`Wahl in ${m===1?'einem Monat':'6 Monaten'}! Aktuelle Zustimmung: ${S.appr} %${S.appr<50?' – das reicht noch nicht.':'.'}`);}
@@ -3850,7 +3858,7 @@ function keepEpoch(){const nx=EPD().next;if(nx==null)return;chronikAdd();
   S.camp={done:[...((S.camp&&S.camp.done)||[]),S.ep]};S.ep=nx;S.epDone=0;S.year=Math.max(S.year+1,EPOCHS[nx].year);S.nextEl=S.year+4;S.lost=0;
   S.lvl=1;S.xp=0;S.xpSpent=0;S.maxPop=S.pop;S.wish=null;S.order=null;S.era=nx===4?1:0;S.money+=3000;
   for(const P of [S.pol,...S.dist.filter(Boolean).map(d=>d.pol)])for(const k in P)if(EPD().pols&&!EPD().pols.includes(k))delete P[k];
-  closeModal();afterLoad();autosave();welcomeEp(true);}
+  S.utilGrace=8;S.lfUsed=0;closeModal();afterLoad();autosave();welcomeEp(true);}
 function chronikHTML(){let ch=[];try{ch=JSON.parse(localStorage.getItem('stadtbau.chronik')||'[]');}catch(e){}
   if(!ch.length)return '';return `<div class="mc"><b>Deine Chronik</b>${ch.map(c=>`<div class="drow"><span>${esc(String(c.name))}</span><em class="muted">${(EPOCHS[c.ep]||{n:'?'}).n} · ${fmt(+c.pop||0)} Einw. · bis ${+c.year||''}</em></div>`).join('')}</div>`;}
 
@@ -3916,6 +3924,12 @@ function harborGeo(b,T,r,ch){const d=b.d,e=S.ep,Q=['#9a8456','#8a6a48','#8d8376'
 function addMis(arr,after,items){const i=arr.findIndex(m=>m.id===after);arr.splice(i<0?arr.length:i+1,0,...items);}
 {const H=(p,l)=>[MI(p+'_yard','Schiffsbau','Baue eine Werft am offenen Meer.',1,()=>S.cnt.harbor||0,1000,50,l),MI(p+'_fleet','Eine kleine Flotte','Stelle 2 Schiffe in Dienst (Rathaus → Handel).',2,()=>S.fleet.length,1500,60,l)];
   addMis(MIS_STONE,'s_trade',H('s',3));addMis(MIS_MED,'m_trade',H('m',3));addMis(MIS_IND,'i_trade',H('i',3));addMis(MIS_MOD,'trade1',H('o',3));addMis(MIS_FUT,'f_land',H('f',2));}
+{const W=(p,a,l1,b,n2,l2,t1,d1,t2,d2,g1=1,g2=1)=>[MI(p+'_wat',t1,d1,g1,()=>S.cnt[a]||0,500,30,l1),MI(p+'_gar',t2,d2,g2,()=>S.cnt[b]||0,500,30,l2)];
+  addMis(MIS_STONE,'s_fleet',W('s','well',2,'dump',0,2,'Wasserträger','Grabe 2 Wasserlöcher für Hütten fern vom Fluss.','Wohin mit dem Abfall?','Lege eine Abfallgrube an.',2,1));
+  addMis(MIS_MED,'m_fleet',W('m','well',2,'dump',0,2,'Sauberes Wasser','Baue 3 Ziehbrunnen – Häuser ohne Wasser wachsen nicht.','Abfallgruben','Lege 2 Abfallgruben am Stadtrand an.',3,2));
+  addMis(MIS_IND,'i_fleet',W('i','waterworks',3,'landfill',0,2,'Fließendes Wasser','Baue ein Wasserwerk mit Wasserturm.','Die Müllkippe','Lege eine Müllkippe an – weit weg von den Wohnhäusern.'));
+  addMis(MIS_MOD,'o_fleet',W('o','recycle',5,'incin',0,4,'Recycling','Baue einen Recyclinghof.','Müll zu Energie','Baue eine Müllverbrennungsanlage.'));
+  addMis(MIS_FUT,'f_fleet',W('f','desal',4,'recycle',0,1,'Wasser aus dem Meer','Baue eine Entsalzungsanlage an der Küste.','Kreislaufwirtschaft','Baue 2 Recyclingzentren.',1,2));}
 ACH.push(['fleet10','Admiral','10 Schiffe in der Flotte',()=>S.fleet.length>=10]);
 
 EPOCHS[0].tools.harbor=3;EPOCHS[1].tools.harbor=3;EPOCHS[2].tools.harbor=3;EPOCHS[4].tools.harbor=2;
@@ -3923,6 +3937,83 @@ Object.assign(EPOCHS[0].names,{harbor:'Bootsbauplatz'});Object.assign(EPOCHS[0].
 Object.assign(EPOCHS[1].names,{harbor:'Werft'});Object.assign(EPOCHS[1].tn,{harbor:'Werft'});
 Object.assign(EPOCHS[2].names,{harbor:'Dampfschiffwerft'});Object.assign(EPOCHS[2].tn,{harbor:'Werft'});
 EPOCHS[4].names=Object.assign(EPOCHS[4].names||{},{harbor:'Hover-Werft'});EPOCHS[4].tn=Object.assign(EPOCHS[4].tn||{},{harbor:'Werft'});
+
+/* =================== WATER & WASTE =================== */
+const WATB={well:1,waterworks:1,desal:1},GARB={dump:1,landfill:1,incin:1,recycle:1};
+const NATW=new Uint8Array(N*N);
+const UTN={0:{well:'Wasserloch',dump:'Abfallgrube'},1:{well:'Ziehbrunnen',dump:'Abfallgrube'},2:{well:'Schwengelpumpe',waterworks:'Wasserwerk',landfill:'Müllkippe'},
+  3:{waterworks:'Wasserwerk',landfill:'Mülldeponie',incin:'Müllverbrennung',recycle:'Recyclinghof'},4:{waterworks:'Wasseraufbereitung',desal:'Entsalzungsanlage',incin:'Plasma-Verwerter',recycle:'Recyclingzentrum'}};
+const UTL={0:{well:2,dump:2},1:{well:1,dump:2},2:{well:1,waterworks:3,landfill:2},3:{waterworks:1,landfill:2,incin:4,recycle:5},4:{waterworks:1,recycle:1,incin:3,desal:4}};
+const UTT={well:'Brunnen',waterworks:'Wasser',desal:'Entsalzung',dump:'Abfall',landfill:'Deponie',incin:'Verbrennung',recycle:'Recycling'};
+for(const e in UTL){if(e==3)for(const k of ['well','dump','desal'])delete EPOCHS[3].tools[k];const E=EPOCHS[e];Object.assign(E.tools,UTL[e]);E.names=Object.assign(E.names||{},UTN[e]);E.tn=E.tn||{};for(const k in UTL[e])E.tn[k]=E.tn[k]||(e==0&&k==='well'?'Wasserloch':UTT[k]);}
+if(EPOCHS[0].names.fire==='Wasserstelle')EPOCHS[0].names.fire='Brandwache';if(EPOCHS[0].tn.fire==='Wasser')EPOCHS[0].tn.fire='Brand';
+const wcapOf=id=>({well:[350,400,450][S.ep]||450,waterworks:S.ep>=4?9000:S.ep===3?6000:3500,desal:20000})[id]||0;
+function utilCover(){M.watC.fill(0);M.garC.fill(0);NATW.fill(0);const tl=S.tiles;
+  for(let i=0;i<N*N;i++){const T=tl[i];if(T.t!==BLD||T.ox!==i%N||T.oy!==((i/N)|0))continue;const d=DEFS[T.b];if(!WATB[T.b]&&!GARB[T.b])continue;if(d.need&&!T.pw)continue;
+    const m=WATB[T.b]?M.watC:M.garC,r=d.r,cx=T.ox+d.w/2,cy=T.oy+d.h/2;
+    for(let y=Math.max(0,Math.floor(cy-r));y<Math.min(N,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<Math.min(N,Math.ceil(cx+r));x++){const dd=Math.hypot(x+.5-cx,y+.5-cy);if(dd<r){const v=255*(1-dd*.5/r),k=y*N+x;if(v>m[k])m[k]=v;}}}
+  if(S.ep<=1)for(let i=0;i<N*N;i++){if(S.ter[i]!==WATER)continue;const x0=i%N,y0=(i/N)|0;for(let y=Math.max(0,y0-3);y<=Math.min(N-1,y0+3);y++)for(let x=Math.max(0,x0-3);x<=Math.min(N-1,x0+3);x++){const k=y*N+x;if(!NATW[k]){NATW[k]=1;if(M.watC[k]<200)M.watC[k]=200;}}}}
+const hasWat=i=>M.watC[i]>=40,hasGar=i=>M.garC[i]>=40;
+const utilOn=()=>!(S.utilGrace>0);
+function utilCensus(){let need=0,cap=0;const tl=S.tiles;
+  for(let i=0;i<N*N;i++){const T=tl[i];if(T.t===RES&&T.l&&hasWat(i)&&!NATW[i])need+=POP[T.l];else if(S.ep>=2&&(T.t===COM||T.t===IND)&&T.l&&hasWat(i))need+=(T.t===COM?JC:JI)[T.l]*.3;
+    if(T.t===BLD&&WATB[T.b]&&T.ox===i%N&&T.oy===((i/N)|0)&&(!DEFS[T.b].need||T.pw))cap+=wcapOf(T.b);}
+  S.wneed=Math.round(need*(hasTech('ai_plan')?.9:1));S.wcap=cap;S.wr=need>0?Math.min(1,cap/need):1;}
+function utilMonthly(){
+  const rec=Math.min(.5,(S.cnt.recycle||0)*(S.ep>=4?.3:.2));let prod=(S.pop*.012+(S.jc+S.ji)*.009)*(1-rec);
+  let burn=0;for(const [id,c] of [['incin',S.ep>=4?900:450],['recycle',S.ep>=4?500:250],['dump',60]])burn+=(S.cnt[id]||0)*c;
+  const vol=(S.cnt.dump||0)*900+(S.cnt.landfill||0)*(S.ep>=3?30000:15000);let room=Math.max(0,vol-(S.lfUsed||0));
+  let todo=prod+(S.trash||0);const b1=Math.min(todo,burn);todo-=b1;const lf=Math.min(todo,room,(S.cnt.landfill||0)*600+(S.cnt.dump||0)*40);todo-=lf;
+  S.lfUsed=(S.lfUsed||0)+lf;S.trash=Math.round(Math.min(99999,todo));S.gprod=Math.round(prod);S.gcap=Math.round(burn+Math.min(room,(S.cnt.landfill||0)*600+(S.cnt.dump||0)*40));S.lfRoom=Math.round(Math.max(0,vol-S.lfUsed));
+  if(S.utilGrace>0)S.utilGrace--;
+  if(S.pop>150&&utilOn()){if(S.trash>50)advise('trash',`Der Müll stapelt sich (${fmt(S.trash)} t)! Baue mehr Entsorgung – ${DEFS[S.ep<=1?'dump':S.ep===2?'landfill':S.ep===3?'landfill':'recycle'].n}.`,-1,120);
+    if(vol>0&&S.lfRoom<prod*6&&(S.cnt.landfill||S.cnt.dump))advise('lffull','Deine Deponien sind fast voll. Baue neue oder setze auf Verbrennung und Recycling.',-1,150);
+    if(S.wr<.95)advise('water',`Wasserknappheit! Es reicht nur für ${Math.round(S.wr*100)} % der Bürger.`,-1,120);}
+}
+function utilMaxL(T,i,m){if(!utilOn())return m;if(T.t===RES&&!hasWat(i)&&S.pop>60)m=Math.min(m,1);if(S.ep>=2&&T.t!==RES&&!hasWat(i)&&S.pop>200)m=Math.min(m,1);return m;}
+function utilGrow(T,i){if(!utilOn())return 0;let s=0;if(T.t===RES&&S.wr<1)s-=(1-S.wr)*.5;if(S.pop>150&&!hasGar(i))s-=.08;return s;}
+function utilLv(i){if(!utilOn()||S.pop<=150)return 0;const T=S.tiles[i];return (T.t>=RES&&T.t<=IND&&!hasGar(i)?-18:0)-Math.min(35,(S.trash||0)/25);}
+/* --- keep city: replace buildings that don't fit the new epoch --- */
+const ALLOWB={hunter:[0],field:[0,1,2],mill:[1,2],farm:[1,2],fishery:[0,1,2],steam:[2,3],coal:[3],well:[0,1,2],dump:[0,1]};
+function swapB(i0,id,newId,extraPark){const T=S.tiles[i0],d=DEFS[id],ox=T.ox,oy=T.oy,rot=T.rot||0,v=T.v;
+  for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++)clearT(S.tiles[y*N+x]);
+  if(newId)placeB(newId,ox,oy,rot,v);
+  if(extraPark)for(let y=oy;y<oy+d.h;y++)for(let x=ox;x<ox+d.w;x++){const U=S.tiles[y*N+x];if(U.t===E)placeB('park',x,y,0,v+x+y);}}
+function modernize(){const e=S.ep,out={};
+  for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t!==BLD||T.ox!==i%N||T.oy!==((i/N)|0))continue;const a=ALLOWB[T.b];if(!a||a.includes(e))continue;const id=T.b;let nw=null;
+    if(id==='hunter'||id==='mill')nw=e<=2?'mill':'wind';else if(id==='field'||id==='fishery')nw=e>=3?'solar':null;else if(id==='farm')nw=e>=3?'solar':null;else if(id==='steam')nw=e===3?'coal':'solar';else if(id==='coal')nw='solar';
+    else if(id==='well'||id==='dump')nw='park';
+    if(id==='hunter'&&e===1)nw='mill';
+    swapB(i,id,nw,DEFS[id].w*DEFS[id].h>(nw?DEFS[nw].w*DEFS[nw].h:0));out[DEFS[id].n]=(out[DEFS[id].n]||0)+1;}
+  const k=Object.keys(out);if(k.length){msg(`Neue Zeit, neue Technik – veraltete Anlagen wurden ersetzt: ${k.map(n=>`${out[n]}× ${n}`).join(', ')}.`);}}
+/* --- geometry --- */
+function utilGeo(id,b,T,r,ch){const d=b.d,e=S.ep;
+  if(id==='well'){b.flat(.1,.1,.9,.9,.008,e===0?'#93a35a':'#a39886');
+    if(e===0){for(let k=0;k<10;k++){const a=k/10*6.2832;d.blob(.5+Math.cos(a)*.2,.02,.5+Math.sin(a)*.2,.05,.04,'#8a8378');}b.disc(.5,.5,.16,.015,'#2f5c78',12);b.box(.28,0,.48,.3,.35,.52,'#5b4030');b.box(.7,0,.48,.72,.35,.52,'#5b4030');b.box(.28,.33,.49,.72,.35,.51,'#5b4030');d.cyl(.5,.5,.03,.2,.05,'#7a5236',8);}
+    else if(e===1){b.cyl(.5,.5,.2,0,.18,'#9d968a',14);b.disc(.5,.5,.16,.181,'#2f5c78',12);for(const u of [.3,.7])b.box(u-.015,.18,.48,u+.015,.5,.52,TIMB);b.gable(.25,.5,.36,.75,.64,.12,'#a8452f','#9d968a',false);b.box(.3,.38,.49,.7,.41,.51,TIMB);d.cyl(.5,.5,.035,.25,.06,'#7a5236',8);}
+    else{b.box(.3,0,.3,.7,.12,.7,'#b5ad9f');b.box(.34,.12,.34,.66,.13,.66,'#4f86a8',1);b.cyl(.5,.38,.03,.12,.35,'#2f3a33',8);b.box(.47,.43,.38,.53,.46,.62,'#2f3a33');d.box(.48,.3,.3,.52,.34,.38,'#2f3a33');}
+    return;}
+  if(id==='dump'){b.flat(.08,.08,.92,.92,.008,'#8a7a5a');b.disc(.5,.5,.32,.012,'#4a3f30',14);for(let k=0;k<9;k++)d.blob(.32+((k*37)%36)/100,.02,.32+((k*53)%36)/100,.04,.03,rp(r,['#6b5a40','#8a8378','#7a6a4a','#d9cfbd']));
+    if(e>=1)for(let k=0;k<10;k++)d.box(.06+k*.09,0,.06,.08+k*.09,.12,.08,'#6b4a2f');if(e===1){d.box(.65,0,.7,.85,.08,.85,'#8a6a48');d.cyl(.66,.7,.04,.04,.001,'#4a3324',8);}return;}
+  if(id==='waterworks'){const br=e===2?BRK2[1]:e===3?'#c9ced3':'#eef1f4';b.flat(.05,.05,1.95,1.95,.008,e===2?'#a39886':'#b8bcc0');
+    b.box(.15,0,.2,1.2,.5,1.3,br);b.win(.15,.05,.2,1.2,.46,1.3,1,4,e===2?IGL:'#8fb3d1',.5,r,.6,.45);if(e===2)b.gable(.12,.5,.17,1.23,1.33,.2,SLATE,br,false);else b.box(.13,.5,.18,1.22,.54,1.32,'#9aa0a6');
+    if(e===2){for(const [u,v] of [[1.4,.4],[1.8,.4],[1.4,.8],[1.8,.8]])b.box(u-.03,0,v-.03,u+.03,1.1,v+.03,'#5a4a3a');b.cyl(1.6,.6,.3,1.1,.35,'#7a5a3e',14);b.cyl(1.6,.6,.32,1.45,.1,SLATE,14,0,.05);}
+    else if(e===3){b.cyl(1.6,.6,.08,0,1.3,'#c9ced3',10);b.sph(1.6,1.25,.6,.35,.3,'#5aaee0',0,14,8);b.disc(1.6,.6,.05,1.62,'#2b2e33',8);}
+    else{b.cyl(1.6,.6,.3,0,1.2,'#9fd0e8',16,1);b.cyl(1.6,.6,.31,.6,.04,'#38e1ff',16,3,.31,false);b.cyl(1.6,.6,.32,1.2,.06,'#eef1f4',16);}
+    for(let k=0;k<4;k++)b.box(.25+k*.25,0,1.45,.45+k*.25,.08,1.85,'#4f86a8',1);d.box(.2,.01,1.4,1.25,.03,1.42,'#9aa0a6');return;}
+  if(id==='desal'){b.flat(.05,.05,2.95,2.95,.008,'#dfe3e7');for(let k=0;k<3;k++){b.cyl(.6+k*.9,.7,.32,0,.5,'#eef1f4',16);b.cyl(.6+k*.9,.7,.33,.32,.03,'#38e1ff',16,3,.33,false);}
+    b.box(.3,0,1.3,2.7,.45,2.0,'#eef1f4');b.win(.3,.05,1.3,2.7,.4,2.0,1,5,'#8fc3e6',.6,r,.65,.6);d.solar(.4,1.4,2.6,1.9,.46);for(let k=0;k<4;k++)b.flat(.3+k*.6,2.2,.8+k*.6,2.85,.012,'#4f86a8',1);d.box(.2,.25,1.0,2.8,.29,1.05,'#9aa0a6');return;}
+  if(id==='landfill'){b.flat(.04,.04,1.96,1.96,.008,'#7a6a4a');b.sph(1.0,0,1.0,.8,.32,'#6b5a40',0,14,6);for(let k=0;k<26;k++){const a=k*2.4,rr=(k%7)*.1;d.box(1+Math.cos(a)*rr-.04,.18+((7-k%7)*.02),1+Math.sin(a)*rr-.04,1+Math.cos(a)*rr+.04,.24+((7-k%7)*.02),1+Math.sin(a)*rr+.04,rp(r,e<=2?['#4a4540','#6b5a40','#8a8378','#3a3530','#7a6a4a']:['#2a7dd6','#b5392d','#e8e8e8','#2b2e33','#f0b429','#5a8a3a']));}
+    if(e<=2){b.box(1.42,.06,1.5,1.72,.16,1.68,'#7a5236');d.cyl(1.45,1.5,.06,0,.012,'#3a2a1e',8);d.cyl(1.69,1.5,.06,0,.012,'#3a2a1e',8);b.box(1.25,0,1.55,1.4,.14,1.63,'#5b4030');}
+    else{b.box(1.45,0,1.5,1.65,.12,1.65,'#f0b429');b.box(1.42,0,1.48,1.47,.08,1.67,'#3a3d42');b.box(.15,0,1.6,.45,.25,1.85,'#d9dde2');}for(let k=0;k<20;k++)d.box(.04+k*.096,0,.04,.06+k*.096,.15,.06,e<=2?'#6b4a2f':'#9aa0a6');return;}
+  if(id==='incin'){const W2=e>=4?'#eef1f4':'#9aa0a6';b.flat(.05,.05,1.95,1.95,.008,'#b8bcc0');b.box(.15,0,.2,1.35,.7,1.5,W2);b.win(.15,.05,.2,1.35,.66,1.5,2,3,e>=4?'#8fc3e6':IGL,.5,r,.6,.4);
+    if(e>=4){b.sph(1.6,0,1.5,.32,.4,'#eef1f4',0,14,8);b.cyl(1.6,1.5,.33,.12,.05,'#ff4fd8',14,3,.33,false);b.box(.15,.66,1.48,1.35,.7,1.52,'#38e1ff',3);}
+    else{b.cyl(1.6,.5,.12,0,1.8,'#c9ced3',12,0,.1);b.cyl(1.6,.5,.125,1.6,.08,'#b5392d',12);smokeAt(b,ch,1.6,1.85,.5,0);b.box(1.4,0,1.2,1.9,.3,1.8,'#7a7570');}
+    return;}
+  if(id==='recycle'){const W2=e>=4?'#eef1f4':'#6b8aa8';b.flat(.05,.05,1.95,1.95,.008,'#b8bcc0');b.box(.15,0,.2,1.85,.55,1.0,W2);b.gable(.12,.55,.17,1.88,1.03,.18,e>=4?'#dfe3e7':'#4f5459',W2,false);
+    if(e>=4)b.box(.15,.5,.99,1.85,.53,1.01,'#2a9d5c',3);const C=['#2a9d5c','#2a7dd6','#f0b429','#8a5a3a'];for(let k=0;k<4;k++)b.box(.25+k*.42,0,1.25,.6+k*.42,.2,1.55,C[k]);
+    b.lpoly([[1.9,.05,.4],[1.9,.05,.6],[1.4,.4,.6],[1.4,.4,.4]],'#3a3d42',0,[1.65,1,.5]);for(let k=0;k<5;k++)d.blob(.3+k*.3,.03,1.8,.07,.05,rp(r,['#2a7dd6','#e8e8e8','#5a8a3a','#b5392d']));return;}
+}
 
 /* =================== UI =================== */
 function buildTools(){
@@ -3932,7 +4023,7 @@ function buildTools(){
 }
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(!isUnl(b.dataset.t)){msg(`${b.getAttribute('aria-label').split(' –')[0]} wird ab Stufe ${toolLvl(b.dataset.t)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}setTool(b.dataset.t);});
 /* --- tool tooltips with explanations --- */
-const TDESC={
+const TDESC={well:'Versorgt Häuser im kleinen Umkreis mit Wasser. Häuser direkt an Flüssen und Seen holen ihr Wasser selbst. Ohne Wasser wachsen Häuser nicht über die erste Stufe.',waterworks:'Pumpt Wasser durch Leitungen in einen großen Umkreis – auch für Läden und Betriebe. Braucht Strom bzw. Energie.',desal:'Gewinnt riesige Mengen Trinkwasser aus dem Meer. Muss an der offenen Küste stehen und braucht Energie.',dump:'Grube am Stadtrand für Abfälle. Fasst nur wenig, riecht und sollte weit weg von Häusern liegen.',landfill:'Große Deponie mit Müllabfuhr im Umkreis. Füllt sich mit der Zeit – irgendwann brauchst du eine neue. Verschmutzt die Umgebung.',incin:'Verbrennt Müll und erzeugt dabei etwas Energie. In der Moderne mit Abgasen, in der Zukunft als sauberer Plasma-Verwerter.',recycle:'Sortiert und verwertet Abfälle – die ganze Stadt produziert weniger Müll, der auf Deponien landet. Braucht Energie.',
   query:'Zeigt Infos zu einem Feld: Bodenwert, Versorgung, Verschmutzung, Kriminalität und mehr.',
   bull:'Reißt Gebäude, Zonen, Straßen und Trümmer ab. Wald kostet 5 beim Roden.',
   road:'Verbindet alles miteinander. Zonen wachsen nur bis 2 Felder neben einer Straße. Über Wasser entstehen Brücken.',
@@ -3984,7 +4075,7 @@ function toolTipHTML(id){const t=TOOLS.find(x=>x.id===id),d=DEFS[id],E=EPD(),c=d
 function setTool(id){const prev=tool;tool=id;if(id==='dist'){if(!S.dist.some(Boolean))S.curD=newDist();else if(S.curD&&!S.dist[S.curD-1])S.curD=S.dist.findIndex(Boolean)+1;setMode('ds');renderMis();}else if(prev==='dist'&&mode==='ds')setMode('');$('#rotB').style.display=DEFS[id]?'grid':'none';document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t===id));cv.style.cursor=id==='query'?'grab':'crosshair';grid.visible=id!=='query';}
 function setSpeed(s){if(s)lastSpeed=s;S.speed=s;document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));}
 $('#speed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='skipB'){b.blur();skipYear();return;}setSpeed(+b.dataset.s);});
-const OVL={pw:{t:'Gelb = Strom, Rot = ohne Strom',g:'linear-gradient(90deg,#e62828,#ffd200)'},lv:{t:'Bodenwert: niedrig → hoch',g:'linear-gradient(90deg,#ff2828,#ffff28,#28ff28)'},pol:{t:'Verschmutzung: wenig → stark',g:'linear-gradient(90deg,transparent,rgb(130,70,20))'},cr:{t:'Kriminalität: wenig → hoch',g:'linear-gradient(90deg,transparent,rgb(150,30,170))'},polC:{t:'Polizeischutz: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(40,90,230))'},fireC:{t:'Brandschutz: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(235,60,30))'},traf:{t:'Verkehr: ruhig → Stau',g:'linear-gradient(90deg,#3cd23c,#ffd228,#ff2828)'},trC:{t:'Nahverkehr: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(40,170,220))'},cls:{t:'Arbeiter · Angestellte · Wohlhabende',g:'linear-gradient(90deg,#e6a03c,#3c96e6,#aa50dc)'},ds:{t:'Farben = Stadtteile',g:'linear-gradient(90deg,#ff5a36,#3a7be0,#2a9d5c,#f0b429)'}};
+const OVL={watC:{t:'Blau = Wasser, Rot = Gebäude ohne Wasser',g:'linear-gradient(90deg,#e63c28,#1e78f0)'},garC:{t:'Braun = Müllabfuhr, Rot = ohne Abfuhr',g:'linear-gradient(90deg,#e63c28,#8c6e3c)'},pw:{t:'Gelb = Strom, Rot = ohne Strom',g:'linear-gradient(90deg,#e62828,#ffd200)'},lv:{t:'Bodenwert: niedrig → hoch',g:'linear-gradient(90deg,#ff2828,#ffff28,#28ff28)'},pol:{t:'Verschmutzung: wenig → stark',g:'linear-gradient(90deg,transparent,rgb(130,70,20))'},cr:{t:'Kriminalität: wenig → hoch',g:'linear-gradient(90deg,transparent,rgb(150,30,170))'},polC:{t:'Polizeischutz: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(40,90,230))'},fireC:{t:'Brandschutz: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(235,60,30))'},traf:{t:'Verkehr: ruhig → Stau',g:'linear-gradient(90deg,#3cd23c,#ffd228,#ff2828)'},trC:{t:'Nahverkehr: keiner → stark',g:'linear-gradient(90deg,transparent,rgb(40,170,220))'},cls:{t:'Arbeiter · Angestellte · Wohlhabende',g:'linear-gradient(90deg,#e6a03c,#3c96e6,#aa50dc)'},ds:{t:'Farben = Stadtteile',g:'linear-gradient(90deg,#ff5a36,#3a7be0,#2a9d5c,#f0b429)'}};
 $('#mode').addEventListener('change',e=>{mode=e.target.value;const L=$('#legend');if(mode){L.innerHTML=`<span>${OVL[mode].t}</span><i style="background:${OVL[mode].g}"></i>`;L.style.display='flex';}else L.style.display='none';updOverlay();e.target.blur();});
 function setBar(id,v){const el=$(id),h=Math.abs(v)*50;el.style.height=h+'%';if(v>=0){el.style.bottom='50%';el.style.top='auto';}else{el.style.top='50%';el.style.bottom='auto';}}
 function ui(){
@@ -3993,7 +4084,7 @@ function ui(){
   $('#pop').textContent=fmt(S.pop);$('#date').textContent=`${S.day+1}. ${MON[S.mon]} ${YR(S.year)}`;
   $('#cityName').textContent=S.name;$('#rank').textContent=`Stufe ${S.lvl} · ${EPD().n} · ${RANKS[S.ms][1]}`;{const a=LEVELS[S.lvl],b2=LEVELS[S.lvl+1];$('#xpb').style.width=b2?Math.min(100,(S.xp-a)/(b2-a)*100)+'%':'100%';}const mc=misCount();$('#misN').textContent=mc?String(mc):'';
   setBar('#dR',S.dR);setBar('#dC',S.dC);setBar('#dI',S.dI);
-  $('#power').textContent=`${WXN[S.wx]} · ${EPD().pw} ${fmt(S.puse)} / ${fmt(S.pcap)} ${EPD().pu}`+(S.pneed>S.pcap?' · Engpass!':'')+(S.elecOn?` · Zustimmung ${S.appr} % · Wahl in ${monthsToEl()} Mon.`:` · Zustimmung ${S.appr} %`);
+  $('#power').textContent=`${WXN[S.wx]} · ${EPD().pw} ${fmt(S.puse)} / ${fmt(S.pcap)} ${EPD().pu}`+(S.pneed>S.pcap?' · Engpass!':'')+` · 💧 ${fmt(S.wneed||0)}/${fmt(S.wcap||0)}`+(S.trash>50?` · 🗑 ${fmt(S.trash)} t Müll!`:'')+(S.elecOn?` · Zustimmung ${S.appr} % · Wahl in ${monthsToEl()} Mon.`:` · Zustimmung ${S.appr} %`);
 }
 const pct=v=>Math.round(v/255*100)+' %';
 function showInfo(t){
@@ -4007,7 +4098,7 @@ function showInfo(t){
   if(T.t===RES&&T.l){rows.push(['Schicht',CLSN[CLS[i]]]);const nd=clsNeeds(i);if(nd.length)rows.push(['Für Aufstieg fehlt',nd.join(', ')]);}
   if(T.ds&&S.dist[T.ds-1])rows.push(['Stadtteil',esc(S.dist[T.ds-1].n)]);
   if(T.f)rows.unshift(['Achtung','brennt!']);
-  rows.push(['Bodenwert',pct(M.lv[i])],['Verschmutzung',pct(M.pol[i])],['Kriminalität',pct(M.cr[i])],['Polizeischutz',pct(M.polC[i])],['Brandschutz',pct(M.fireC[i])],['Nahverkehr',pct(M.trC[i])]);
+  rows.push(['Bodenwert',pct(M.lv[i])],['Verschmutzung',pct(M.pol[i])],['Kriminalität',pct(M.cr[i])],['Polizeischutz',pct(M.polC[i])],['Brandschutz',pct(M.fireC[i])],['Nahverkehr',pct(M.trC[i])],['Wasser',NATW[i]?'Gewässer in der Nähe':pct(M.watC[i])],['Müllabfuhr',pct(M.garC[i])]);
   $('#mis').hidden=true;const el=$('#info');el.innerHTML=`<button class="x" aria-label="Schließen">✕</button><h3>${name}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><p class="note" style="margin:8px 0 0">Feld ${t.x}, ${t.y}</p>`;el.hidden=false;
   el.querySelector('.x').onclick=()=>el.hidden=true;
 }
@@ -4092,7 +4183,7 @@ $('#cityName').onclick=showRename;$('#cityName').addEventListener('keydown',e=>{
 $('#bHelp').onclick=showHelp;$('#bBudget').onclick=showBudget;$('#bSave').onclick=showSave;$('#bNew').onclick=showNew;
 
 /* =================== save =================== */
-function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{fleet:S.fleet,yardQ:S.yardQ,ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail,techs:S.techs,stormT:S.stormT,xpSpent:S.xpSpent||0},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
+function ser(){return JSON.stringify({v:1,name:S.name,money:S.money,day:S.day,mon:S.mon,year:S.year,t:S.t,tax:S.tax,ms:S.ms,unl:S.unl,era:S.era,xp:S.xp,lvl:S.lvl,land:S.land,mis:S.mis,wish:S.wish,wishT:S.wishT,goods:S.goods,order:S.order,orderT:S.orderT,maxPop:S.maxPop,trades:S.trades,wishes:S.wishes,x2:{fleet:S.fleet,yardQ:S.yardQ,ep:S.ep,camp:S.camp,epDone:S.epDone,dist:S.dist,pol:S.pol,curD:S.curD,appr:S.appr,fac:S.fac,nextEl:S.nextEl,lost:S.lost,won:S.won,elecOn:S.elecOn,disOn:S.disOn,ach:S.ach,gw:S.gw,gwDone:S.gwDone,nb:S.nb,wx:S.wx,wxT:S.wxT,noDebt:S.noDebt,disN:S.disN,wishFail:S.wishFail,techs:S.techs,stormT:S.stormT,xpSpent:S.xpSpent||0,trash:S.trash||0,lfUsed:S.lfUsed||0,utilGrace:S.utilGrace||0},hist:S.hist,cool:S.cool,inc:S.inc,exp:S.exp,ter:Array.from(S.ter).join(''),tl:S.tiles.map(T=>[T.t,T.l,T.v,T.w,T.b,T.ox,T.oy,T.f,T.rot||0,T.ds||0])});}
 function load(s){
   const o=JSON.parse(s);
   if(o&&Array.isArray(o.tl)&&o.tl.length!==N*N){const n=Math.round(Math.sqrt(o.tl.length));if((n===64||n===96)&&n*n===o.tl.length){try{noSave=true;localStorage.setItem('stadtbau.size',String(n));localStorage.setItem(SAVE,s);}catch(e){}location.reload();throw new Error('reload');}}if(o.v!==1||!Array.isArray(o.tl)||o.tl.length!==N*N||typeof o.ter!=='string'||o.ter.length!==N*N)throw new Error('bad');
@@ -4103,6 +4194,7 @@ function load(s){
   S.tiles=o.tl.map(a=>{const T=mk(a[2]|0);T.t=clamp(a[0]|0,0,7);T.l=clamp(a[1]|0,0,3);T.w=0;T.b=String(a[4]||'');T.ox=a[5]|0;T.oy=a[6]|0;T.f=a[7]|0;T.rot=(a[8]|0)&3;T.ds=clamp(a[9]|0,0,8);if(T.t===BLD&&!DEFS[T.b])clearT(T);return T;});
   if(o.x2&&typeof o.x2==='object'){const x=o.x2;if(Array.isArray(x.fleet))S.fleet=x.fleet.filter(v=>typeof v==='string').slice(0,60);if(Array.isArray(x.yardQ))S.yardQ=x.yardQ.filter(q=>q&&typeof q.t==='string'&&typeof q.m==='number').slice(0,8);
     for(const k of ['pol','fac','ach','gw','nb','techs'])if(x[k]&&typeof x[k]==='object'&&!Array.isArray(x[k]))S[k]=x[k];if(typeof x.stormT==='number')S.stormT=x.stormT;if(typeof x.xpSpent==='number')S.xpSpent=x.xpSpent;
+  if(typeof x.lfUsed==='number'){S.lfUsed=clamp(x.lfUsed,0,1e7);S.trash=clamp(+x.trash||0,0,99999);S.utilGrace=clamp(+x.utilGrace||0,0,24);}else{S.lfUsed=0;S.trash=0;S.utilGrace=12;}
     S.ep=EPOCHS[x.ep]?x.ep:3;if(x.camp&&typeof x.camp==='object'&&Array.isArray(x.camp.done))S.camp={done:x.camp.done.filter(v=>typeof v==='number')};S.epDone=x.epDone?1:0;
     for(const k of ['curD','appr','nextEl','lost','won','elecOn','disOn','gwDone','wx','wxT','noDebt','disN','wishFail'])if(typeof x[k]==='number')S[k]=x[k];
     S.dist=(Array.isArray(x.dist)?x.dist:[]).slice(0,8).map(d=>d&&typeof d==='object'?{n:String(d.n||'Stadtteil').slice(0,24),pol:d.pol&&typeof d.pol==='object'?d.pol:{}}:null);
@@ -4113,7 +4205,7 @@ function load(s){
 }
 let noSave=false;
 function autosave(){if(noSave)return false;try{localStorage.setItem(SAVE,ser());return true;}catch(e){return false;}}
-function afterLoad(){applyEpoch();cars=[];PS.length=0;$('#mis').hidden=true;DIS=null;tornadoMesh.visible=false;meteorMesh.visible=false;if(floodMesh){scene.remove(floodMesh);floodMesh=null;}polScope=0;recalc();updLandLine();demand(true);calcHeights();buildOutside();buildNeighbors();initChunks();cam.tx=N/2;cam.tz=N/2;cam.dist=44;updCam();setSpeed(S.speed||1);buildTools();setTool(tool);$('#info').hidden=true;S.tour=tourism();calcApproval(true);{const f=EPD().final,T=f&&gwTile(f);if(T&&T.l>=3)S.epDone=1;}syncFleet();updOverlay();ui();}
+function afterLoad(){applyEpoch();modernize();cars=[];PS.length=0;$('#mis').hidden=true;DIS=null;tornadoMesh.visible=false;meteorMesh.visible=false;if(floodMesh){scene.remove(floodMesh);floodMesh=null;}polScope=0;recalc();updLandLine();demand(true);calcHeights();buildOutside();buildNeighbors();initChunks();cam.tx=N/2;cam.tz=N/2;cam.dist=44;updCam();setSpeed(S.speed||1);buildTools();setTool(tool);$('#info').hidden=true;S.tour=tourism();calcApproval(true);{const f=EPD().final,T=f&&gwTile(f);if(T&&T.l>=3)S.epDone=1;}syncFleet();updOverlay();ui();}
 addEventListener('visibilitychange',()=>{if(document.hidden)autosave();});addEventListener('pagehide',()=>autosave());window.__autosave=autosave;window.__msg=t=>msg(t);
 
 
