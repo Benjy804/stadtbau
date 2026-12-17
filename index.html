@@ -667,6 +667,44 @@ const skyMat=new THREE.ShaderMaterial({
         col+=vec3(0.55,0.68,0.92)*moonHalo*night;
         col+=vec3(1.8,1.95,2.2)*moonDisk*night;
       }
+      /* Ep 0 (Frühzeit): Mystical Emerald & Violet Aurora Borealis at Night */
+      if(uEp<0.5&&night>0.02&&h>0.04){
+        float az=atan(d.z,d.x);
+        float wave1=sin(az*3.5+uTime*0.35+sin(h*9.0-uTime*0.2)*1.5);
+        float wave2=sin(az*6.0-uTime*0.25+cos(h*14.0)*0.8);
+        float curtain=smoothstep(0.15,0.85,wave1*0.6+wave2*0.4)*smoothstep(0.05,0.22,h)*smoothstep(0.68,0.24,h);
+        vec3 aurCol=mix(vec3(0.08,0.92,0.55),vec3(0.45,0.18,0.95),smoothstep(0.14,0.48,h));
+        col+=aurCol*curtain*night*0.58;
+      }
+      /* Ep 1 (Mittelalter): Subtle Starry Milky Way Band at Night + Warm Golden Horizon */
+      if(uEp>0.5&&uEp<1.5){
+        if(night>0.02&&h>0.06){
+          float mwD=abs(dot(d,normalize(vec3(0.62,0.45,-0.64))));
+          float mw=exp(-mwD*7.5)*fbmSky(d.xz*3.5+vec2(2.1,5.3))*smoothstep(0.06,0.25,h);
+          col+=vec3(0.24,0.28,0.44)*mw*night*0.55;
+        }
+        col+=vec3(0.35,0.22,0.08)*exp(-abs(h-0.02)*10.0)*uDay*0.18;
+      }
+      /* Ep 2 (Industriezeit): Heavy Victorian Copper & Sepia Coal-Smog Horizon */
+      if(uEp>1.5&&uEp<2.5){
+        float smogH=exp(-abs(h-0.01)*7.2);
+        float smogN=fbmSky(vec2(atan(d.z,d.x)*3.0+uTime*0.02,h*6.0));
+        vec3 smogC=mix(vec3(0.28,0.14,0.08),vec3(0.55,0.34,0.20),uDay);
+        col=mix(col,smogC,smogH*(0.38+0.24*smogN));
+      }
+      /* Ep 3 (Moderne): High-Altitude Jet Contrails by Day + Warm City Light Dome at Night */
+      if(uEp>2.5&&uEp<3.5){
+        if(uDay>0.25&&h>0.12){
+          vec2 pJet=d.xz/(h+0.12);
+          float ct1=exp(-abs(pJet.x*0.75+pJet.y*0.66-0.55)*72.0)*smoothstep(0.12,0.35,h);
+          float ct2=exp(-abs(pJet.x*0.5-pJet.y*0.86+0.85)*64.0)*smoothstep(0.15,0.4,h);
+          col=mix(col,vec3(0.95,0.97,1.0),(ct1+ct2*0.7)*0.22*uDay*(1.0-uOvercast*0.8));
+        }
+        if(night>0.05){
+          float cDome=exp(-abs(h-0.01)*9.5);
+          col+=vec3(0.45,0.28,0.14)*cDome*night*0.36;
+        }
+      }
       /* Cyberpunk Ep 4: Electric Neon Smog Horizon Glow + Distant Orbital Megaring */
       if(uEp>3.5){
         float hBand=exp(-abs(h-0.02)*11.5);
@@ -1154,14 +1192,30 @@ function texPatch(sh,mode){
           diffuseColor.rgb+=neoBounce*lowB*(0.06+0.14*(1.0-uDay));
         }
       }
-      /* Early & Medieval authentic weathering: subtle tile variation + earthy/mossy ground splash on lower walls */
+      /* Early & Medieval authentic weathering: earthy/mossy ground splash + warm hearth/torch bounce at night */
       if(uEp<1.5&&_gPat>0.5&&_gPat!=9.0&&_gPat!=10.0){
         float wVar=gNoise2(vG_WP.xz*0.9+vec2(vG_WP.y*1.4))*0.55+gNoise2(vG_WP.xz*3.7)*0.45;
         diffuseColor.rgb*=mix(0.88,1.10,wVar);
-        if(_gAN.y<0.65&&vG_WP.y<0.24&&vG_WP.y>0.01){
-          float grime=(1.0-smoothstep(0.01,0.22,vG_WP.y))*(0.32+0.42*gNoise2(vG_WP.xz*4.5));
-          vec3 mudCol=uEp<0.5?vec3(0.24,0.19,0.12):vec3(0.19,0.21,0.14);
-          diffuseColor.rgb=mix(diffuseColor.rgb,mudCol,grime*0.52);
+        if(_gAN.y<0.65&&vG_WP.y<0.28&&vG_WP.y>0.01){
+          float grime=(1.0-smoothstep(0.01,0.26,vG_WP.y))*(0.34+0.44*gNoise2(vG_WP.xz*4.5));
+          vec3 mudCol=uEp<0.5?vec3(0.24,0.19,0.12):vec3(0.17,0.22,0.12);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mudCol,grime*0.55);
+        }
+        /* Subtle warm firelight/torchlight bounce on lower walls at dusk & night */
+        if(_gAN.y<0.7&&uDay<0.6){
+          float flk=0.88+0.12*sin(uTime*7.5+vG_WP.x*3.1+vG_WP.z*2.7);
+          float hLow=1.0-smoothstep(0.0,1.2,vG_WP.y);
+          diffuseColor.rgb+=vec3(0.22,0.10,0.03)*hLow*(1.0-uDay)*0.22*flk;
+        }
+      }
+      /* Ep 2 (Industriezeit): Authentic Victorian Coal Soot Patina & Gaslamp Warm Street Bounce */
+      if(uEp>1.5&&uEp<2.5&&_gPat>0.5&&_gPat!=9.0&&_gPat!=10.0){
+        float sootN=gNoise2(vec2(vG_WP.x*2.4+vG_WP.z*2.4,vG_WP.y*1.8));
+        float soot=smoothstep(0.25,0.85,sootN)*0.24;
+        diffuseColor.rgb*=1.0-soot;
+        if(_gAN.y<0.65&&uDay<0.65){
+          float gLow=1.0-smoothstep(0.0,1.6,vG_WP.y);
+          diffuseColor.rgb+=vec3(0.26,0.15,0.04)*gLow*(1.0-uDay)*0.20;
         }
       }
       /* Subtle drifting cloud shadows in world space */
@@ -3022,6 +3076,18 @@ const waterMat=new THREE.ShaderMaterial({
 
       vec3 col=mix(waterCol*(0.24+0.76*uDay),reflCol,clamp(fresnel*0.88,0.08,0.92));
       col+=specCol*(specWide+specSharp);
+      /* Ep 0 (Frühzeit): Extra Crystal-Clear Turquoise Caustics */
+      if(uEp<0.5&&depthF<0.9&&uDay>0.15){
+        float c0=pow(max(0.0,n1.x*n2.y+0.6),2.5)*(1.0-depthF)*uDay;
+        col+=vec3(0.18,0.52,0.48)*c0*0.32;
+      }
+      /* Ep 2 & 3: Warm Gaslamp / Metropolis City Reflections on Harbor Ripples at Night */
+      if(uEp>1.5&&uEp<3.5&&uDay<0.7){
+        float cityNear=1.0-smoothstep(0.04,0.75,shoreD);
+        float wRip=pow(max(0.0,sin(vWP.x*2.1+n1.x*4.5+uTime*1.1)*cos(vWP.z*1.8+n2.y*4.5-uTime*0.9)),3.0);
+        vec3 cRefl=uEp<2.5?vec3(0.95,0.48,0.14):vec3(0.92,0.74,0.42);
+        col+=cRefl*wRip*(0.12+0.34*cityNear)*(1.0-uDay);
+      }
       /* Cyberpunk Ep 4: Shimmering Neon Cyan & Magenta City Reflections on Ripples */
       if(uEp>3.5){
         float cityNear=1.0-smoothstep(0.05,0.85,shoreD);
@@ -3366,10 +3432,10 @@ let dayMode='auto',cyc=.2,DAYV=1;try{const v=localStorage.getItem('stadtbau.daym
 const cA=new THREE.Color(),cB=new THREE.Color(),cTmp=new THREE.Color(),sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3(-.45,.8,-.35).normalize();
 const lerpHex=(a,b,t)=>cA.set(a).lerp(cB.set(b),t).clone();
 const EP_ATM={
-  0:{top:'#2f78c8',hor:'#e8d6ab',bot:'#2c6460',sun:'#ffe4b2',gnd:'#6e6638',watD:'#124c4f',watS:'#359e90',fog:[150,520],exp:1.02,grade:[1.04,1.01,0.94]},
-  1:{top:'#3169ba',hor:'#dac9ae',bot:'#264f70',sun:'#ffe7c4',gnd:'#5c683d',watD:'#124364',watS:'#2f8e98',fog:[148,510],exp:1.00,grade:[1.03,1.00,0.95]},
-  2:{top:'#445a6e',hor:'#b9afa0',bot:'#344048',sun:'#ffd4a0',gnd:'#4f4d43',watD:'#163442',watS:'#366872',fog:[112,420],exp:0.97,grade:[1.02,0.99,0.94]},
-  3:{top:'#2f79d8',hor:'#c6e2f8',bot:'#225f88',sun:'#fff4e2',gnd:'#526e40',watD:'#0f466e',watS:'#2ba5ab',fog:[172,620],exp:1.00,grade:[1.00,1.00,1.00]},
+  0:{top:'#2472c8',hor:'#ebd3a0',bot:'#235e5a',sun:'#ffe0a4',gnd:'#6e6234',watD:'#0d4a50',watS:'#2eb3a2',fog:[140,490],exp:1.03,grade:[1.06,1.02,0.92]},
+  1:{top:'#2c64b8',hor:'#dfc9a4',bot:'#224a6c',sun:'#ffe4ba',gnd:'#58663a',watD:'#104062',watS:'#2c8e9a',fog:[142,500],exp:1.01,grade:[1.04,1.01,0.94]},
+  2:{top:'#3c4a58',hor:'#b89d82',bot:'#2d343a',sun:'#ffc282',gnd:'#4a4238',watD:'#142c36',watS:'#345860',fog:[92,360],exp:0.99,grade:[1.06,0.98,0.90]},
+  3:{top:'#2874dc',hor:'#c4e2fa',bot:'#1e5c88',sun:'#fff5e4',gnd:'#526e40',watD:'#0e446c',watS:'#2aa6ae',fog:[175,630],exp:1.01,grade:[1.00,1.01,1.02]},
   4:{top:'#080c24',hor:'#2c1c48',bot:'#070c1c',sun:'#ffc8a2',gnd:'#181e30',watD:'#061626',watS:'#0e485e',fog:[115,440],exp:1.08,grade:[0.99,0.98,1.08]}
 };
 function lighting(){
@@ -4235,7 +4301,7 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   const o=document.querySelector('#mode option[value="pw"]');if(o)o.textContent=E.food?'Nahrung':E.pw==='Strom'?'Stromnetz':'Energienetz';
   OVL.pw.t=E.food?'Gelb = versorgt, Rot = ohne Nahrung':`Gelb = ${E.pw}, Rot = ohne ${E.pw}`;
   boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{if(B.fleet)return;B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':E.id===4?'#8fd0ff':'#ffc770'));
-  if(S.ep===4){S.era=1;if(dayMode==='auto')cyc=.62;}if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';if(typeof CY_FX!=='undefined')CY_FX.mark();}
+  if(S.ep===4){S.era=1;if(dayMode==='auto')cyc=.62;}if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';if(typeof CY_FX!=='undefined')CY_FX.mark();if(typeof EP_FX!=='undefined')EP_FX.mark();}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;const E=EPD(),nx=EPOCHS[E.next];
   if(!nx){openModal(`<h2>Zeitreise vollendet!</h2><p>Vom ersten Lagerfeuer bis zum Weltraumlift – du hast eine Stadt durch alle Epochen geführt. ${esc(S.name)} ist ein Wunder der Menschheit.</p><p class="note">Du kannst einfach weiterspielen oder unter „Neu“ eine neue Zeitreise beginnen.</p><div class="row"><button class="btn pri" data-close>Weiterspielen</button></div>`);addXP(500);return;}
@@ -5195,6 +5261,248 @@ const CY_FX=(()=>{
     }
   };
 })();
+/* ===== EPOCH-SPECIFIC DYNAMIC WORLD EFFECTS (Ep 0–3): Fireflies, Banners, Balloons, Steam Trams, Helicopter & Beacons ===== */
+const EP_FX=(()=>{
+  const grp=new THREE.Group();scene.add(grp);
+  let fxKey='',dirtyFX=true,fxT=-1e9;
+
+  /* --- Shared Soft Glow Sprite Texture --- */
+  const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,235,160,.65)');gr.addColorStop(1,'rgba(255,180,80,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+
+  /* --- 1. Ambient Floating Particle System (Ep 0 Fireflies/Embers, Ep 1 Blossoms, Ep 2 Furnace Sparks) --- */
+  const MCNT=180,mPos=new Float32Array(MCNT*3),mCol=new Float32Array(MCNT*3);
+  const mGeo=new THREE.BufferGeometry();
+  mGeo.setAttribute('position',new THREE.BufferAttribute(mPos,3));
+  mGeo.setAttribute('color',new THREE.BufferAttribute(mCol,3));
+  const mMat=new THREE.PointsMaterial({size:.28,map:dotTex,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const mPts=new THREE.Points(mGeo,mMat);mPts.frustumCulled=false;mPts.renderOrder=6;scene.add(mPts);
+  const motes=Array.from({length:MCNT},()=>({x:N*.5+(Math.random()-.5)*28,y:.3+Math.random()*2.4,z:N*.5+(Math.random()-.5)*28,ph:Math.random()*6.28,sp:.4+Math.random()*.8,r:.4+Math.random()*1.2}));
+
+  /* --- 2. Ep 1 Animated Fluttering Medieval Banners --- */
+  const flagGeo=(()=>{const g=new THREE.PlaneGeometry(.24,.11,4,1);g.translate(.12,0,0);return g;})();
+  const flagMat=new THREE.ShaderMaterial({
+    uniforms:{uTime:G_UNI.uTime,uWind:G_UNI.uWind},side:THREE.DoubleSide,
+    vertexShader:`uniform float uTime,uWind;varying vec3 vCol;
+      void main(){
+        #ifdef USE_INSTANCING_COLOR
+          vCol=instanceColor;
+        #else
+          vCol=vec3(0.85,0.2,0.18);
+        #endif
+        vec3 p=position;
+        float w=p.x*4.0;
+        p.z+=sin(uTime*(5.5+uWind*3.0)-w*3.2+instanceMatrix[3][0]*1.7)*0.032*w;
+        p.y+=cos(uTime*3.5+w*2.0)*0.008*w;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.0);
+      }`,
+    fragmentShader:`varying vec3 vCol;void main(){gl_FragColor=vec4(vCol,1.0);}`
+  });
+  const flagMesh=new THREE.InstancedMesh(flagGeo,flagMat,90);
+  flagMesh.count=0;flagMesh.frustumCulled=false;scene.add(flagMesh);
+  const F_COLS=[0xc83228,0xd4af37,0x2a5cb0,0x2f8a4e,0x8a2be2];
+
+  /* --- 3. Ep 2 Victorian Hot-Air Balloons --- */
+  const mkBalloon=(c1,c2)=>{
+    const g=new THREE.Group(),b=new GB();
+    b.sph(0,1.0,0,.68,.84,c1,0,16,10);
+    b.cyl(0,0,.69,.92,.16,c2,16,0,.69,false);
+    b.cyl(0,0,.22,.16,.14,'#5a4a3a',10,0,.28);
+    b.wbox(-.14,-.22,-.14,.14,0,.14,'#8a5a3a');
+    for(const [u,v] of [[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]])b.wbox(u-.01,0,v-.01,u+.01,.22,v+.01,'#4a3a2a');
+    b.wbox(-.06,.12,-.06,.06,.24,.06,'#ff9a2e',3);
+    g.add(new THREE.Mesh(b.geo(),MATS));
+    g.visible=false;scene.add(g);return g;
+  };
+  const balloons=[
+    {m:mkBalloon('#b8392a','#f0d48a'),a:0.4,r:13,y:7.2,sp:.065},
+    {m:mkBalloon('#2a5cb0','#f2e6c8'),a:2.6,r:18,y:8.8,sp:-.052},
+    {m:mkBalloon('#2f7a4a','#d4af37'),a:4.5,r:15,y:6.4,sp:.058}
+  ];
+
+  /* --- 4. Ep 2 Historic Steam Tram on long paved roads --- */
+  const tramGeo=(()=>{const b=new GB();
+    b.wbox(-.34,.02,-.065,.34,.14,.065,'#7a241d');
+    b.wbox(-.32,.14,-.062,.32,.21,.062,'#efe6d2');
+    b.wbox(-.30,.15,-.064,.30,.20,.064,'#ffcf70',2);
+    b.wbox(-.35,.21,-.068,.35,.24,.068,'#2b2e33');
+    b.cyl(.22,0,.028,.24,.10,'#1f2328',8);
+    b.wbox(.34,.05,-.03,.355,.09,.03,'#ffe49a',3);
+    b.wbox(-.355,.05,-.03,-.34,.09,.03,'#d93829',3);
+    return b.geo();})();
+  const tramMesh=new THREE.InstancedMesh(tramGeo,MATS,8);
+  tramMesh.count=0;tramMesh.castShadow=true;tramMesh.frustumCulled=false;scene.add(tramMesh);
+  let trams=[],TRAM_K='';
+
+  /* --- 5. Ep 3 Modern Aviation Rooftop Beacons --- */
+  const beaconMat=new THREE.MeshBasicMaterial({color:0xff2820,toneMapped:false});
+  const beaconMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.042,8,6),beaconMat,120);
+  beaconMesh.count=0;beaconMesh.frustumCulled=false;scene.add(beaconMesh);
+  const beacons=[];
+
+  /* --- 6. Ep 3 Modern Patrol Helicopter with Spinning Rotor & Night Spotlight --- */
+  const heli=new THREE.Group();let heliRotor=null;
+  {const b=new GB();
+    b.wbox(-.18,.04,-.06,.22,.14,.06,'#1f3a60');b.wbox(.10,.06,-.055,.24,.13,.055,'#7fc8ff',1);
+    b.wbox(-.52,.08,-.018,-.18,.11,.018,'#1f3a60');b.wbox(-.55,.06,-.01,-.48,.18,.01,'#e0322b');
+    for(const s of [-1,1])b.wbox(-.14,0,s*.075-.01,.18,.015,s*.075+.01,'#2b2e33');
+    b.wbox(.22,.05,-.02,.24,.07,.02,'#ffffff',3);
+    heli.add(new THREE.Mesh(b.geo(),MATS));
+    heliRotor=new THREE.Mesh(new THREE.BoxGeometry(.85,.008,.032),new THREE.MeshBasicMaterial({color:0x22262c}));
+    heliRotor.position.set(0,.16,0);heli.add(heliRotor);
+    const spG=new THREE.CylinderGeometry(.06,1.6,7.5,12,1,true);spG.translate(0,-3.75,0);
+    const spM=new THREE.ShaderMaterial({
+      uniforms:{uDay:G_UNI.uDay},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false,
+      vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader:`uniform float uDay;varying vec2 vUv;void main(){float f=pow(vUv.y,1.8)*smoothstep(1.0,0.85,vUv.y);gl_FragColor=vec4(0.95,0.97,1.0,f*0.18*(1.0-uDay));}`
+    });
+    const sp=new THREE.Mesh(spG,spM);sp.position.set(.18,.04,0);sp.rotation.z=.32;heli.add(sp);
+    heli.visible=false;scene.add(heli);
+  }
+
+  /* --- 7. Ep 3 High-Altitude Commercial Airliner --- */
+  const plane=new THREE.Group();
+  {const b=new GB();
+    b.wbox(-.62,0,-.06,.65,.11,.06,'#f4f6f9');b.wbox(-.12,.03,-.58,.14,.05,.58,'#e2e6ec');
+    b.wbox(-.62,.04,-.22,-.46,.055,.22,'#e2e6ec');b.wbox(-.64,.10,-.012,-.48,.26,.012,'#2a5cb0');
+    b.wbox(-.04,.02,-.60,.02,.05,-.56,'#ff2820',3);b.wbox(-.04,.02,.56,.02,.05,.60,'#2ecc71',3);
+    plane.add(new THREE.Mesh(b.geo(),MATS));plane.visible=false;scene.add(plane);
+  }
+
+  /* --- 8. Monument Light Pillars (Ep 0 Stone Circle, Ep 1 Cathedral, Ep 3 Spaceport) --- */
+  const pilGeo=new THREE.CylinderGeometry(.18,1.1,18,14,1,true);pilGeo.translate(0,9,0);
+  const mkPillar=(hex,dayBoost)=>new THREE.ShaderMaterial({
+    uniforms:{uCol:{value:new THREE.Color(hex)},uDay:G_UNI.uDay,uDB:{value:dayBoost}},
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false,
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform vec3 uCol;uniform float uDay,uDB;varying vec2 vUv;
+      void main(){float f=pow(1.0-vUv.y,2.0)*smoothstep(0.0,0.08,vUv.y);float a=f*(uDB+(1.0-uDay)*0.22);gl_FragColor=vec4(uCol*1.2,a);}`
+  });
+  const pilMats={0:mkPillar('#68ffd0',.04),1:mkPillar('#ffe08a',.05),3:mkPillar('#d8eeff',.02)};
+
+  function rebuild(){
+    while(grp.children.length)grp.remove(grp.children[0]);
+    flagMesh.count=0;beacons.length=0;beaconMesh.count=0;
+    if(S.ep===4||gfxQ===0)return;
+
+    /* Ep 0: Mystical Light Pillar over completed Stone Circle */
+    if(S.ep===0){
+      const T=gwTile('stonecircle');
+      if(T&&T.l>=3){const m=new THREE.Mesh(pilGeo,pilMats[0]);m.position.set(T.ox+2,.1,T.oy+2);m.renderOrder=6;grp.add(m);}
+    }
+    /* Ep 1: Fluttering Medieval Banners + Cathedral Sunbeam */
+    if(S.ep===1){
+      let fn=0;const col=new THREE.Color();
+      for(let i=0;i<N*N&&fn<90;i++){
+        const T=S.tiles[i];if(T.t!==BLD||T.ox!==i%N||T.oy!==((i/N)|0))continue;
+        if(['police','stadium','cathedral','harbor','hotel'].includes(T.b)){
+          const d=DEFS[T.b],h=Math.max(.8,TH[i]);
+          dummy.position.set(T.ox+d.w*.5,h+.12,T.oy+d.h*.5);dummy.rotation.set(0,(i%4)*1.57,0);dummy.scale.setScalar(T.b==='cathedral'?1.6:1.0);dummy.updateMatrix();
+          flagMesh.setMatrixAt(fn,dummy.matrix);flagMesh.setColorAt(fn,col.setHex(F_COLS[fn%F_COLS.length]));fn++;
+        }
+      }
+      dummy.scale.setScalar(1);flagMesh.count=fn;flagMesh.instanceMatrix.needsUpdate=true;if(flagMesh.instanceColor)flagMesh.instanceColor.needsUpdate=true;
+      const T=gwTile('cathedral');
+      if(T&&T.l>=3){const m=new THREE.Mesh(pilGeo,pilMats[1]);m.position.set(T.ox+2,1.6,T.oy+2);m.scale.set(.8,1.1,.8);m.renderOrder=6;grp.add(m);}
+    }
+    /* Ep 3: Aviation Beacons on Skyscrapers + Spaceport Launchpad Floodlights */
+    if(S.ep===3){
+      for(let i=0;i<N*N&&beacons.length<120;i++){
+        const T=S.tiles[i];
+        if(((T.t===COM||T.t===RES)&&T.l>=3)||(T.t===BLD&&['hotel','spaceport','stadium'].includes(T.b)&&T.ox===i%N&&T.oy===((i/N)|0))){
+          const h=TH[i];if(h>1.8)beacons.push([i%N+.5,h+.08,((i/N)|0)+.5]);
+        }
+      }
+      const T=gwTile('spaceport');
+      if(T&&T.l>=3){
+        for(const [dx,dz,rx,rz] of [[1.6,1.0,.25,-.18],[3.5,1.0,-.25,-.18],[2.6,2.8,0,.28]]){
+          const m=new THREE.Mesh(pilGeo,pilMats[3]);m.position.set(T.ox+dx,.15,T.oy+dz);m.rotation.set(rz,0,rx);m.scale.set(.45,1.2,.45);m.renderOrder=6;grp.add(m);
+        }
+      }
+    }
+  }
+
+  return {
+    mark(){dirtyFX=true;},
+    update(dt,now){
+      const ep=S.ep,on=gfxQ>0&&ep<4;
+      grp.visible=on;
+      if(!on){mPts.visible=false;flagMesh.visible=false;tramMesh.count=0;beaconMesh.count=0;heli.visible=false;plane.visible=false;balloons.forEach(b=>b.m.visible=false);return;}
+      const k=ep+'|'+S.roads+'|'+Object.keys(S.cnt).length+'|'+gfxQ;
+      if((k!==fxKey||(dirtyFX&&now-fxT>3000))&&dirty.size===0){dirtyFX=false;fxKey=k;fxT=now;rebuild();}
+      const t=now*.001,bb=S.bbox||[N/2-8,N/2-8,N/2+8,N/2+8],cx=(bb[0]+bb[2])*.5,cz=(bb[1]+bb[3])*.5;
+
+      /* Ambient Motes: Ep 0 Fireflies (night/dusk), Ep 1 Blossoms (spring/summer day), Ep 2 Embers (night/dusk) */
+      const showM=(ep===0&&DAYV<.68)||(ep===1&&DAYV>.4&&S.mon>=2&&S.mon<=7)||(ep===2&&DAYV<.75&&S.pop>80);
+      mPts.visible=showM;
+      if(showM){
+        mMat.opacity=ep===0?(1-DAYV)*.95:(ep===1?.55:(1-DAYV)*.85);
+        mMat.size=ep===0?.24:(ep===1?.18:.22);
+        for(let q=0;q<MCNT;q++){
+          const m=motes[q];
+          const px=cam.tx+((m.x-cam.tx+180)%28)-14+Math.sin(t*m.sp+m.ph)*m.r;
+          const pz=cam.tz+((m.z-cam.tz+180)%28)-14+Math.cos(t*m.sp*.8+m.ph)*m.r;
+          const py=ep===2?((m.y+t*.45)%3.5+.3):(m.y+Math.sin(t*1.4+m.ph)*.35);
+          mPos[q*3]=px;mPos[q*3+1]=py;mPos[q*3+2]=pz;
+          const br=.55+.45*Math.sin(t*3.2+m.ph*3);
+          if(ep===0){mCol[q*3]=1.0*br;mCol[q*3+1]=.82*br;mCol[q*3+2]=.25*br;}
+          else if(ep===1){mCol[q*3]=1.0;mCol[q*3+1]=.82;mCol[q*3+2]=.88;}
+          else{mCol[q*3]=1.0*br;mCol[q*3+1]=.42*br;mCol[q*3+2]=.08*br;}
+        }
+        mGeo.attributes.position.needsUpdate=true;mGeo.attributes.color.needsUpdate=true;
+      }
+
+      /* Ep 1 Banners */
+      flagMesh.visible=(ep===1);
+
+      /* Ep 2 Hot-Air Balloons & Historic Steam Trams */
+      const showB=(ep===2&&(S.pop>=60||S.roads>=6));
+      balloons.forEach((B,idx)=>{
+        B.m.visible=showB;
+        if(showB){
+          const a=B.a+t*B.sp;
+          B.m.position.set(cx+Math.cos(a)*B.r,B.y+Math.sin(t*.8+idx)*.4,cz+Math.sin(a)*B.r);
+          B.m.rotation.y=a*.4;
+        }
+      });
+      if(ep===2){
+        const tk=S.roads+'|2';
+        if(tk!==TRAM_K){TRAM_K=tk;const runs=calcRuns();const want=Math.min(8,runs.length,1+(S.pop/800|0));trams=[];
+          for(let j=0;j<want;j++){const R0=runs[j];trams.push({R:R0,p:R0.a+.5+Math.random()*(R0.b-R0.a),dir:Math.random()<.5?1:-1});}}
+        const sp=S.speed?dt*.0015*Math.min(SPD[S.speed],2.5):0;let n=0;
+        for(const tr of trams){const R0=tr.R;tr.p+=tr.dir*sp;if(tr.p>R0.b+.15){tr.p=R0.b+.15;tr.dir=-1;}if(tr.p<R0.a+.85){tr.p=R0.a+.85;tr.dir=1;}
+          const x=R0.h?tr.p:R0.c+.5,z=R0.h?R0.c+.5:tr.p;
+          dummy.position.set(x,.032,z);dummy.rotation.set(0,R0.h?(tr.dir>0?0:Math.PI):(tr.dir>0?-Math.PI/2:Math.PI/2),0);dummy.scale.setScalar(1);dummy.updateMatrix();
+          tramMesh.setMatrixAt(n++,dummy.matrix);}
+        tramMesh.count=n;tramMesh.instanceMatrix.needsUpdate=true;
+      }else if(tramMesh.count){tramMesh.count=0;trams=[];}
+
+      /* Ep 3 Aviation Beacons, Patrol Helicopter & Airliner */
+      if(ep===3){
+        const blink=Math.floor(now/550)%2===0;
+        let bn=0;
+        if(blink&&DAYV<.85){
+          for(const p of beacons){dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();beaconMesh.setMatrixAt(bn++,dummy.matrix);}
+        }
+        beaconMesh.count=bn;if(bn)beaconMesh.instanceMatrix.needsUpdate=true;
+        const showH=S.pop>=300;heli.visible=showH;
+        if(showH){
+          const a=t*.22,rx=Math.max(7,(bb[2]-bb[0])*.48),rz=Math.max(7,(bb[3]-bb[1])*.48);
+          const hx=cx+Math.cos(a)*rx,hz=cz+Math.sin(a)*rz,tx=-Math.sin(a)*rx,tz=Math.cos(a)*rz;
+          heli.position.set(hx,5.6+Math.sin(t*1.1)*.25,hz);heli.rotation.set(0,Math.atan2(-tz,tx),.08);
+          if(heliRotor)heliRotor.rotation.y+=dt*.028;
+        }
+        const showP=S.pop>=150;plane.visible=showP;
+        if(showP){
+          const pT=((t*.032)%1),px=-20+pT*(N+40),pz=cz-12+pT*24;
+          plane.position.set(px,16.5,pz);plane.rotation.set(0,Math.atan2(-24,N+40),0);
+        }
+      }else{beaconMesh.count=0;heli.visible=false;plane.visible=false;}
+    }
+  };
+})();
+
 /* =================== UI =================== */
 function buildTools(){
   $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=dispCost(t.id),lock=!isUnl(t.id);
@@ -5770,12 +6078,12 @@ function frame(now){
   if(cam.goal!=null){const d=cam.goal-cam.yaw;cam.yaw+=d*Math.min(1,dt*.008);if(Math.abs(d)<.001)cam.yaw=cam.goal;}
   updCam();shakeCam(dt);
   if(S.speed){acc+=dt*SPD[S.speed];let n=0;while(acc>=DAY&&n<8){acc-=DAY;simDay();n++;}if(n>=8)acc=0;if(dayMode==='auto')cyc=(cyc+dt/1000/240)%1;}
-  if(sigDirty){checkSigs();sigDirty=false;lampDirty=true;CY_FX.mark();}
+  if(sigDirty){checkSigs();sigDirty=false;lampDirty=true;CY_FX.mark();EP_FX.mark();}
   const tb=performance.now();for(const k of dirty){buildChunk(k);dirty.delete(k);if(performance.now()-tb>8)break;}
   updLOD(tb+13);
   if(groundDirty&&now-slowT>250){buildGround();groundDirty=false;slowT=now;}
   updCars(S.speed?dt*Math.min(SPD[S.speed],2.5):0);
-  updPeds(S.speed?dt:0);updBoats(dt,now);updFliers(dt,now);updTrains(dt);updBirds(dt,now);CY_FX.update(dt,now);
+  updPeds(S.speed?dt:0);updBoats(dt,now);updFliers(dt,now);updTrains(dt);updBirds(dt,now);CY_FX.update(dt,now);EP_FX.update(dt,now);
   for(const c of clouds){c.position.x+=dt*.0014*(.7+G_UNI.uWind.value*.5);if(c.position.x>220)c.position.x=-160;}
   cloudMat.opacity=clamp((98-camera.position.y)/42,0,1)*(.72+G_UNI.uOvercast.value*.25);
   const bright=lighting();wxLight(dt);updLampPools(now);
