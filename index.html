@@ -1154,8 +1154,13 @@ function texPatch(sh,mode){
         vec3 ac=hh<0.33?vec3(0.95,0.38,0.06):hh<0.66?vec3(0.95,0.7,0.1):vec3(0.7,0.16,0.05);
         diffuseColor.rgb=mix(dc,ac*(dc.g*1.6+0.04),gr*uAut);
         float lum=dot(dc,vec3(0.3,0.59,0.11));
-        _gSnowCov=up*uSnow*(lum<0.05?0.45:0.92);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.84,0.88,0.94),_gSnowCov);
+        /* Winter readability: roads, paths & plazas are cleared/trampled; snow is a softer blue-grey so shapes stay visible */
+        float pid=vG_Pd.x;
+        float wayP=(abs(pid-5.0)<0.5||abs(pid-6.0)<0.5||abs(pid-22.0)<0.5||abs(pid-23.0)<0.5)?1.0:0.0;
+        float trk=smoothstep(0.35,0.75,gNoise2(vG_WP.xz*3.2));
+        _gSnowCov=up*uSnow*(lum<0.05?0.4:0.8)*mix(1.0,0.12+0.22*trk,wayP);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.78,wayP*uSnow*0.6);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.6,0.65,0.73),_gSnowCov);
       }
       /* Rain wetness darkening & puddles on horizontal surfaces */
       if(uWet>0.01){
@@ -1274,8 +1279,8 @@ matGround.onBeforeCompile=sh=>{
         float gr=smoothstep(0.0,0.05,dc.g-max(dc.r,dc.b));
         dc=mix(dc,vec3(dc.g*1.05,dc.g*0.82,dc.b*0.55),gr*uAut*0.5);
         float altSnow=smoothstep(8.0,13.5,vG_WP.y)*smoothstep(0.55,0.88,vG_NY);
-        _gSnowG=max(smoothstep(0.68,0.94,vG_NY)*uSnow*0.92,altSnow*0.85);
-        dc=mix(dc,vec3(0.82,0.86,0.92),_gSnowG);
+        _gSnowG=max(smoothstep(0.68,0.94,vG_NY)*uSnow*(0.8+0.12*n2),altSnow*0.85);
+        dc=mix(dc,vec3(0.68,0.72,0.8)*(0.94+0.1*n3),_gSnowG);
         /* Rain wetness & cloud shadows */
         if(uWet>0.01){
           float pud=smoothstep(0.35,0.72,tNoise(vG_WP.xz*0.65));
