@@ -32,6 +32,7 @@
 :root[data-ep="2"]{--gold:#cd7f32;--gold-hi:#e8a45c;--line:rgba(205,127,50,0.32);--pan:rgba(25,24,23,0.90);--pan-solid:#1b1a19;--acc:#c84b31;}
 :root[data-ep="3"]{--gold:#60a5fa;--gold-hi:#93c5fd;--line:rgba(96,165,250,0.26);--pan:rgba(18,24,33,0.86);--pan-solid:#131923;--acc:#ff5a36;}
 :root[data-ep="4"]{--gold:#38e1ff;--gold-hi:#8cf0ff;--line:rgba(56,225,255,0.34);--pan:rgba(10,18,30,0.86);--pan-solid:#0b1422;--acc:#ff4fd8;--font-display:'Space Grotesk',sans-serif;}
+:root[data-ep="5"]{--gold:#f0843c;--gold-hi:#ffb273;--line:rgba(240,132,60,0.34);--pan:rgba(24,14,12,0.88);--pan-solid:#1b110f;--acc:#38e1ff;--font-display:'Space Grotesk',sans-serif;}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:600 14px/1.4 var(--font-ui);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none}
@@ -724,16 +725,39 @@ const skyMat=new THREE.ShaderMaterial({
         float dash=0.6+0.4*sin(az*28.0+uTime*0.4);
         col+=vec3(0.25,0.85,1.2)*ring*dash*(0.35+0.55*(1.0-uDay));
       }
-      /* Mars: butterscotch dust sky, blue sunset glow, two small moons, Earth as a blue star */
+      /* Ep 5 (Mars-Kolonie): Authentic Martian Butterscotch Sky, Real Blue Sunset, Deep-Space Milky Way, Phobos/Deimos, Earth & Ion Aurora */
       if(uEp>4.5){
-        col=mix(col,col*vec3(1.04,0.92,0.82),0.35);
-        float hz=exp(-abs(h-0.02)*7.0);col+=vec3(0.32,0.18,0.10)*hz*0.35*uDay;
-        if(night>0.02){
-          vec3 m1=normalize(vec3(0.55,0.42,-0.35)),m2=normalize(vec3(-0.6,0.28,0.4)),ea=normalize(vec3(0.2,0.18,0.9));
-          col+=vec3(0.85,0.78,0.7)*smoothstep(0.9993,0.9997,dot(d,m1))*night;
-          col+=vec3(0.75,0.7,0.65)*smoothstep(0.99975,0.99988,dot(d,m2))*night;
-          col+=vec3(0.35,0.6,1.3)*smoothstep(0.99985,0.99995,dot(d,ea))*night*1.4;
+        /* Dusty ochre atmospheric scattering by day + authentic Martian BLUE sunset Mie halo */
+        float hz=exp(-abs(h-0.015)*6.5);
+        float dustN=fbmSky(vec2(atan(d.z,d.x)*2.5+uTime*0.015,h*5.5));
+        col=mix(col,col*vec3(1.08,0.90,0.76),0.32*uDay);
+        col+=vec3(0.42,0.20,0.09)*hz*(0.35+0.25*dustN)*uDay;
+        /* Authentic Martian blue sunset glow around the low sun */
+        col+=vec3(0.22,0.52,1.05)*pow(sDot,8.0)*sunset*0.68;
+        col+=vec3(0.35,0.72,1.25)*pow(sDot,36.0)*sunset*0.55;
+        /* Ultra-clear thin-atmosphere night sky: Milky Way, Phobos, Deimos, Earth+Moon & Polar Ion Aurora */
+        if(night>0.02&&h>0.02){
+          float mwD=abs(dot(d,normalize(vec3(-0.55,0.52,0.65))));
+          float mw=exp(-mwD*6.5)*fbmSky(d.xz*3.8+vec2(4.2,1.7))*smoothstep(0.04,0.24,h);
+          col+=mix(vec3(0.32,0.24,0.48),vec3(0.20,0.45,0.68),dustN)*mw*night*0.85;
+          /* Phobos (larger cratered potato moon) & Deimos */
+          vec3 m1=normalize(vec3(0.54,0.40,-0.36)),m2=normalize(vec3(-0.62,0.30,0.42)),ea=normalize(vec3(0.22,0.22,0.90));
+          float d1=dot(d,m1);
+          float phobos=smoothstep(0.9986,0.9992,d1)*(0.7+0.3*fbmSky(d.xz*90.0));
+          col+=vec3(0.92,0.82,0.72)*phobos*night*1.25;
+          col+=vec3(0.85,0.78,0.70)*smoothstep(0.99965,0.99985,dot(d,m2))*night*1.1;
+          /* Pale Blue Dot: Earth + tiny Moon halo */
+          float dE=dot(d,ea);
+          col+=vec3(0.25,0.65,1.45)*(smoothstep(0.99975,0.99993,dE)*2.4+pow(max(0.0,dE),180.0)*0.45)*night;
+          /* High-altitude cyan-emerald Martian ion aurora */
+          float az=atan(d.z,d.x);
+          float aw=smoothstep(0.22,0.85,sin(az*4.0+uTime*0.3+sin(h*10.0)*1.2)*0.6+sin(az*7.0-uTime*0.2)*0.4);
+          col+=vec3(0.10,0.85,0.98)*aw*smoothstep(0.06,0.24,h)*smoothstep(0.62,0.26,h)*night*0.42;
         }
+        /* Subtle orbital space-ring / transit corridor arc */
+        float mRingD=abs(dot(d,normalize(vec3(-0.32,0.90,0.28)))-0.42);
+        float mRing=smoothstep(0.006,0.001,mRingD)*smoothstep(0.08,0.25,h);
+        col+=vec3(0.35,0.85,1.15)*mRing*(0.18+0.42*night);
       }
       if(uPost<0.5){
         col=acesSky(col*uExp);
@@ -1243,8 +1267,19 @@ function texPatch(sh,mode){
         float shd=smoothstep(0.42,0.74,cs)*uCloudShad*uDay;
         diffuseColor.rgb*=1.0-shd*0.28;
       }
-      /* Seasonal autumn foliage & realistic snow accumulation */
-      {
+      /* Ep 5 (Mars-Kolonie): Rusty Martian Regolith Dust on Lower Habitat Walls + Warm/Cyan Airlock Glow */
+      if(uEp>4.5&&_gPat!=9.0&&_gPat!=10.0){
+        if(_gAN.y<0.68&&vG_WP.y<0.36&&vG_WP.y>0.005){
+          float mDust=(1.0-smoothstep(0.01,0.34,vG_WP.y))*(0.38+0.42*gNoise2(vG_WP.xz*4.2));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.46,0.20,0.10),mDust*0.58);
+        }
+        if(_gAN.y<0.7&&uDay<0.65){
+          float mLow=1.0-smoothstep(0.0,1.4,vG_WP.y);
+          diffuseColor.rgb+=vec3(0.18,0.10,0.04)*mLow*(1.0-uDay)*0.18;
+        }
+      }
+      /* Seasonal autumn foliage & realistic snow accumulation (with crystal-clear winter road-to-grass contrast in ALL epochs!) */
+      if(uEp<4.5){
         float up=smoothstep(0.55,0.9,_gWN.y);
         vec3 dc=diffuseColor.rgb;
         float gr=smoothstep(0.0,0.05,dc.g-max(dc.r,dc.b)*1.05)*smoothstep(0.1,0.3,vG_WP.y);
@@ -1252,13 +1287,15 @@ function texPatch(sh,mode){
         vec3 ac=hh<0.33?vec3(0.95,0.38,0.06):hh<0.66?vec3(0.95,0.7,0.1):vec3(0.7,0.16,0.05);
         diffuseColor.rgb=mix(dc,ac*(dc.g*1.6+0.04),gr*uAut);
         float lum=dot(dc,vec3(0.3,0.59,0.11));
-        /* Winter readability: roads, paths & plazas are cleared/trampled; snow is a softer blue-grey so shapes stay visible */
-        float pid=vG_Pd.x;
-        float wayP=(abs(pid-5.0)<0.5||abs(pid-6.0)<0.5||abs(pid-22.0)<0.5||abs(pid-23.0)<0.5)?1.0:0.0;
-        float trk=smoothstep(0.35,0.75,gNoise2(vG_WP.xz*3.2));
-        _gSnowCov=up*uSnow*(lum<0.05?0.4:0.8)*mix(1.0,0.12+0.22*trk,wayP);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.78,wayP*uSnow*0.6);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.6,0.65,0.73),_gSnowCov);
+        /* Winter readability: ALL roads, footpaths, cobbles, sidewalks & cyber-streets are cleared & wet-darkened so they pop sharply against snowy grass! */
+        float patWay=(abs(_gPat-5.0)<0.5||abs(_gPat-6.0)<0.5||abs(_gPat-22.0)<0.5||abs(_gPat-23.0)<0.5)?1.0:0.0;
+        float groundWay=(vG_WP.y<0.056&&_gAN.y>0.9&&_gPat!=11.0&&_gPat!=25.0)?1.0:0.0;
+        float wayP=max(patWay,groundWay);
+        float trk=smoothstep(0.45,0.85,gNoise2(vG_WP.xz*3.8));
+        _gSnowCov=up*uSnow*(lum<0.05?0.35:0.78)*mix(1.0,0.03+0.08*trk,wayP);
+        /* Darken wet/cleared road surfaces in winter for unmistakable contrast vs bright snow-covered grass */
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*0.56,wayP*uSnow);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.79,0.86),_gSnowCov);
       }
       /* Rain wetness darkening & puddles on horizontal surfaces (Cyberpunk stays perpetually rain-slicked) */
       float _effWet=max(uWet,(uEp>3.5&&uEp<4.5)?0.46:0.0);
@@ -1306,7 +1343,7 @@ function texPatch(sh,mode){
     sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {
         float wh=gHash2(floor(vec2(vG_WP.x*5.2+vG_WP.z*5.2,vG_WP.y*5.6)));
-        vec3 wTint=(uEp>3.5&&uEp<4.5)?(wh<0.38?vec3(0.28,1.15,1.45):wh<0.62?vec3(1.38,0.28,0.98):wh<0.82?vec3(1.35,0.82,0.26):vec3(0.92,0.98,1.25)):(uEp<1.5?(wh<0.55?vec3(1.18,0.68,0.28):vec3(1.12,0.82,0.42)):(wh<0.42?vec3(1.08,0.82,0.52):wh<0.76?vec3(1.0,0.94,0.78):vec3(0.76,0.92,1.15)));
+        vec3 wTint=uEp>4.5?(wh<0.45?vec3(1.22,0.72,0.30):wh<0.78?vec3(0.32,1.12,1.35):vec3(0.42,1.18,0.68)):((uEp>3.5&&uEp<4.5)?(wh<0.38?vec3(0.28,1.15,1.45):wh<0.62?vec3(1.38,0.28,0.98):wh<0.82?vec3(1.35,0.82,0.26):vec3(0.92,0.98,1.25)):(uEp<1.5?(wh<0.55?vec3(1.18,0.68,0.28):vec3(1.12,0.82,0.42)):(wh<0.42?vec3(1.08,0.82,0.52):wh<0.76?vec3(1.0,0.94,0.78):vec3(0.76,0.92,1.15))));
         float bright=0.68+0.55*fract(wh*17.3);
         float curtain=0.78+0.22*smoothstep(0.15,0.85,fract(vG_WP.y*5.6));
         totalEmissiveRadiance*=wTint*bright*curtain;
@@ -1366,23 +1403,38 @@ matGround.onBeforeCompile=sh=>{
           vec3 soilCol=uEp<0.5?vec3(0.28,0.22,0.12):vec3(0.22,0.18,0.11);
           dc=mix(dc,soilCol*(0.85+0.3*n3),soilPatch*(uEp<0.5?0.48:0.26));
         }
-        /* Stratified granite/rock cliffs on steep mountain slopes */
+        /* Ep 5 (Mars-Kolonie): Wind-Sculpted Regolith Ripples, Basalt/Ochre Plains & Stratified Red Canyon Cliffs */
         float slope=smoothstep(0.88,0.56,vG_NY);
-        if(slope>0.01&&vG_WP.y>0.3){
-          float strata=0.70+0.30*sin(vG_WP.y*3.4+n1*4.5);
-          float rGrain=0.78+0.40*n3;
-          vec3 rockCol=vec3(0.24,0.23,0.21)*strata*rGrain;
-          dc=mix(dc,rockCol,slope*0.90);
+        if(uEp>4.5){
+          float dune=0.5+0.5*sin(vG_WP.x*3.4+vG_WP.z*1.7+n1*4.5);
+          float basalt=smoothstep(0.58,0.84,tNoise(vG_WP.xz*0.35+vec2(4.1,8.3)));
+          dc=mix(dc*mix(0.86,1.16,dune),vec3(0.22,0.11,0.07)*(0.85+0.3*n3),basalt*0.42);
+          if(slope>0.01&&vG_WP.y>0.25){
+            float strata=0.65+0.35*sin(vG_WP.y*3.8+n1*5.0);
+            vec3 marsCliff=mix(vec3(0.36,0.14,0.07),vec3(0.56,0.26,0.13),strata)*(0.82+0.36*n3);
+            dc=mix(dc,marsCliff,slope*0.92);
+          }
+          /* Polar frost dust only on highest Martian peaks */
+          float mPeak=smoothstep(10.0,15.5,vG_WP.y)*smoothstep(0.55,0.9,vG_NY);
+          dc=mix(dc,vec3(0.76,0.72,0.74),mPeak*0.55);
+        }else{
+          /* Stratified granite/rock cliffs on steep mountain slopes */
+          if(slope>0.01&&vG_WP.y>0.3){
+            float strata=0.70+0.30*sin(vG_WP.y*3.4+n1*4.5);
+            float rGrain=0.78+0.40*n3;
+            vec3 rockCol=vec3(0.24,0.23,0.21)*strata*rGrain;
+            dc=mix(dc,rockCol,slope*0.90);
+          }
+          /* Wet darkened shoreline sand right near water level */
+          float shoreWet=smoothstep(0.24,-0.06,vG_WP.y)*smoothstep(-0.35,-0.08,vG_WP.y);
+          dc*=mix(1.0,0.66,shoreWet*0.78);
+          /* Autumn meadow tint & crisp bright winter snow blanket (high contrast against cleared dark roads!) */
+          float gr=smoothstep(0.0,0.05,dc.g-max(dc.r,dc.b));
+          dc=mix(dc,vec3(dc.g*1.05,dc.g*0.82,dc.b*0.55),gr*uAut*0.5);
+          float altSnow=smoothstep(8.0,13.5,vG_WP.y)*smoothstep(0.55,0.88,vG_NY);
+          _gSnowG=max(smoothstep(0.68,0.94,vG_NY)*uSnow*(0.88+0.09*n2),altSnow*0.88);
+          dc=mix(dc,vec3(0.78,0.83,0.90)*(0.95+0.08*n3),_gSnowG);
         }
-        /* Wet darkened shoreline sand right near water level */
-        float shoreWet=smoothstep(0.24,-0.06,vG_WP.y)*smoothstep(-0.35,-0.08,vG_WP.y);
-        dc*=mix(1.0,0.66,shoreWet*0.78);
-        /* Autumn meadow tint & snow coverage */
-        float gr=smoothstep(0.0,0.05,dc.g-max(dc.r,dc.b));
-        dc=mix(dc,vec3(dc.g*1.05,dc.g*0.82,dc.b*0.55),gr*uAut*0.5);
-        float altSnow=smoothstep(8.0,13.5,vG_WP.y)*smoothstep(0.55,0.88,vG_NY);
-        _gSnowG=max(smoothstep(0.68,0.94,vG_NY)*uSnow*(0.8+0.12*n2),altSnow*0.85);
-        dc=mix(dc,vec3(0.68,0.72,0.8)*(0.94+0.1*n3),_gSnowG);
         /* Rain wetness & cloud shadows (Cyberpunk urban ground stays rain-slicked & moody) */
         float _effWG=max(uWet,(uEp>3.5&&uEp<4.5)?0.48:0.0);
         if(_effWG>0.01){
@@ -1410,6 +1462,12 @@ matGround.onBeforeCompile=sh=>{
         float h0=tNoise(vG_WP.xz*4.5)*0.52+tNoise(vG_WP.xz*16.0)*0.32;
         float hx=tNoise((vG_WP.xz+vec2(eps,0.0))*4.5)*0.52+tNoise((vG_WP.xz+vec2(eps,0.0))*16.0)*0.32;
         float hz=tNoise((vG_WP.xz+vec2(0.0,eps))*4.5)*0.52+tNoise((vG_WP.xz+vec2(0.0,eps))*16.0)*0.32;
+        if(uEp>4.5){
+          float r0=sin(vG_WP.x*3.4+vG_WP.z*1.7)*0.22;
+          float rx=sin((vG_WP.x+eps)*3.4+vG_WP.z*1.7)*0.22;
+          float rz=sin(vG_WP.x*3.4+(vG_WP.z+eps)*1.7)*0.22;
+          h0+=r0;hx+=rx;hz+=rz;
+        }
         float amp=mix(0.42,0.72,smoothstep(0.88,0.55,vG_NY))*(1.0-_gSnowG*0.7);
         vec3 wD=vec3((h0-hx)*amp,0.0,(h0-hz)*amp);
         normal=normalize(normal+(viewMatrix*vec4(wD,0.0)).xyz);
@@ -1630,8 +1688,8 @@ const CONTM=['#bf3a2c','#2f85c0','#28ad5f','#e57d21','#7e8b8c','#f0c30f'];
 const PATC=new Map();
 {const set=(arr,p)=>arr.forEach(c=>PATC.set(c,p));
   set(BRICK,PT.BRICK);set(STONE,PT.STONE);set(WALLS,PT.SIDING);set(CONTM,PT.METAL);
-  set(['#474c52','#62666b','#5e6268','#55595f','#5a6068','#35393e'],PT.ASPHALT);
-  set(['#cfccc4','#b4b0a6','#bdb9b0','#d9d2c3','#d9d3c5','#cfc8bb','#c9c3b8','#b9b6ae','#d8cbb3','#e2d6b2','#cfc6b4','#c7bfae','#bfb6a6','#c9b79c','#e3dcc9','#d4ccb6','#8d8a83','#bdb8ae','#c9c6be'],PT.PAVING);
+  set(['#474c52','#62666b','#5e6268','#55595f','#5a6068','#35393e','#0f1218','#1c212c'],PT.ASPHALT);
+  set(['#cfccc4','#b4b0a6','#bdb9b0','#b5ad9f','#d9d2c3','#d9d3c5','#cfc8bb','#c9c3b8','#b9b6ae','#d8cbb3','#e2d6b2','#cfc6b4','#c7bfae','#bfb6a6','#c9b79c','#e3dcc9','#d4ccb6','#8d8a83','#bdb8ae','#c9c6be'],PT.PAVING);
   set(['#8a6a48','#a8835c','#a8754a','#8f6038','#7a4b32','#5e4128','#6b4a33','#9c7f5f','#7d6650','#b07a4f'],PT.WOOD);
   set(['#6b4a2f','#5b4030','#4d3322','#3d2e20'],PT.LOG);
   set(TREEC.concat(['#4f8f3e','#4d9b41','#4a8a3a','#3f8a3a','#5aa040','#4e9440','#2f6f3a','#3f7f33','#4d8f3c','#5a9a42','#6ab24a','#4c9236','#7fae55','#7fa860','#6fb04f']),PT.LEAVES);
@@ -1761,6 +1819,11 @@ function decoGeo(b,x,y,T){
     // Zukunft: gepflegte Licht-Pylone & Ziergräser
     if(T.v%27===0){b.cyl(.5,.5,.025,0,.18,'#cfd6de',8);b.cyl(.5,.5,.028,.16,.025,'#38e1ff',8,3);}
     for(let k=0;k<4;k++){const u=.1+r()*.8,v=.1+r()*.8;d.blob(u,.012,v,.022,.018,'#4fb868');}
+  }else if(S.ep===5){
+    // Mars-Kolonie: Basalt-Felsen, rostige Regolith-Steine & gelegentliche Vermessungs-Baken
+    if(T.v%19===0){b.blob(.42,.055,.48,.13,.085,'#6b3824');b.blob(.56,.038,.54,.08,.055,'#87472c');}
+    else if(T.v%37===0){b.cyl(.5,.5,.018,0,.16,'#d6d3cd',6);b.cyl(.5,.5,.022,.15,.025,'#e8742a',6,3);}
+    for(let k=0;k<5;k++){const u=.08+r()*.84,v=.08+r()*.84;d.blob(u,.014,v,.024+r()*.018,.015,rp(r,['#7c3e26','#5e3222','#9c5434','#4a2c22']));}
   }else{
     if(T.v%31===0)b.blob(.3+(T.v%5)*.1,.03,.6,.07,.05,'#9a9890');
     else if(T.v%11===0)b.blob(.6,.05,.3+(T.v%4)*.1,.08,.07,'#4e9440');
@@ -2866,7 +2929,7 @@ const TH=new Float32Array(N*N);
 const THat=(x,z)=>{const i=Math.floor(x),j=Math.floor(z);if(i<0||j<0||i>=N||j>=N)return 0;let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=i+dx,b2=j+dy;if(a>=0&&b2>=0&&a<N&&b2<N&&TH[b2*N+a]>m)m=TH[b2*N+a];}return m;};
 function buildChunk(k){
   const c=chunks[k];disposeChunk(c);const cx=k%NC,cz=(k/NC)|0,b=new GB(),ch={em:[],dyn:[],wires:[]};b.d=NULLB;
-  for(let y=cz*CS;y<cz*CS+CS;y++)for(let x=cx*CS;x<cx*CS+CS;x++){tileGeo(b,x,y,ch);if(S.deco&&S.deco[y*N+x])decoGeo(b,x,y,ch);}
+  for(let y=cz*CS;y<cz*CS+CS;y++)for(let x=cx*CS;x<cx*CS+CS;x++){tileGeo(b,x,y,ch);if(S.deco&&S.deco[y*N+x])userDecoGeo(b,x,y,ch);}
   const g=b.geo();
   {for(let y=cz*CS;y<cz*CS+CS;y++)for(let x=cx*CS;x<cx*CS+CS;x++)TH[y*N+x]=0;const p=g.attributes.position;
    if(p)for(let v=0;v<p.count;v++){const x=Math.floor(p.getX(v)),z=Math.floor(p.getZ(v));if(x<cx*CS||z<cz*CS||x>=cx*CS+CS||z>=cz*CS+CS)continue;const y=Math.min(10,p.getY(v)),t=z*N+x;if(y>TH[t])TH[t]=y;}}
@@ -3042,6 +3105,39 @@ const waterMat=new THREE.ShaderMaterial({
     void main(){
       vec3 V=normalize(cameraPosition-vWP);
       float camDist=length(cameraPosition-vWP);
+      /* Ep 5 (Mars-Kolonie): Frozen Crystalline Glaciated Ice Lakes with Deep Fractures & Red Dust Rims */
+      if(uEp>4.5){
+        vec2 suv=vWP.xz/uN;
+        float inside=step(0.0,suv.x)*step(suv.x,1.0)*step(0.0,suv.y)*step(suv.y,1.0);
+        float inDist=texture2D(uShore,clamp(suv,0.002,0.998)).r;
+        float shoreD=mix(1.0,inDist,inside);
+        vec3 iN1=texture2D(uNorm,vWP.xz*0.24).xyz*2.0-1.0;
+        vec3 iN2=texture2D(uNorm,vWP.xz*0.68+vec2(0.37,0.71)).xyz*2.0-1.0;
+        vec3 Nrm=normalize(vec3((iN1.x+iN2.x*0.5)*0.16,1.0,(iN1.y+iN2.y*0.5)*0.16));
+        /* Subsurface ice fracture veins */
+        float crk=pow(1.0-abs(sin(vWP.x*2.4+iN1.x*3.5)*cos(vWP.z*2.1-iN2.y*3.5)),10.0);
+        vec3 iceDeep=vec3(0.14,0.42,0.62);
+        vec3 iceTop=vec3(0.66,0.82,0.90);
+        vec3 dustRim=vec3(0.46,0.22,0.12);
+        vec3 col=mix(iceTop,iceDeep,smoothstep(0.04,0.42,shoreD)*0.55);
+        col=mix(col,vec3(0.26,0.76,0.98),crk*0.65);
+        /* Rusty Martian dust blown over the frozen shore edge */
+        float rimDust=smoothstep(0.16,0.01,shoreD)*(0.55+0.45*iN1.x);
+        col=mix(col,dustRim,rimDust*0.72);
+        col*=0.22+0.78*uDay;
+        /* Crisp frozen glacier specular glint */
+        vec3 Ldir=normalize(mix(uMoonDir,uSunDir,uDay));
+        vec3 Hvec=normalize(Ldir+V);
+        float ndh=max(0.0,dot(Nrm,Hvec));
+        col+=vec3(0.85,0.94,1.0)*(pow(ndh,48.0)*0.35+pow(ndh,280.0)*1.4)*(0.35+0.65*uDay);
+        /* Subtle blue cryo-glimmer at night */
+        col+=vec3(0.06,0.22,0.34)*(1.0-uDay)*(0.3+0.7*crk);
+        float fogF=clamp((camDist-uFogNear)/max(1.0,uFogFar-uFogNear),0.0,1.0);
+        col=mix(col,uFogCol,fogF);
+        if(uPost<0.5){col=acesW(col*uExp);col=pow(max(col,vec3(0.0)),vec3(1.0/2.2));}
+        gl_FragColor=vec4(col,0.96);
+        return;
+      }
       /* Dual-layer crossing animated normal maps */
       float chop=0.8+uWind*0.7+uWet*0.5;
       vec2 uv1=vWP.xz*0.18+vec2(uTime*0.032,uTime*0.021);
@@ -3166,7 +3262,7 @@ const birdMesh=new THREE.InstancedMesh(birdGeo,new THREE.MeshBasicMaterial({colo
 birdMesh.count=0;birdMesh.frustumCulled=false;scene.add(birdMesh);
 const birds=Array.from({length:20},(_,k)=>({cx:N*(.15+Math.random()*.7),cz:N*(.15+Math.random()*.7),r:4+Math.random()*9,y:4.5+Math.random()*5.5,a:Math.random()*6.28,sp:(.22+Math.random()*.18)*(k%2?1:-1),ph:Math.random()*6.28}));
 function updBirds(dt,now){
-  if(DAYV<.3||S.wx>=2||gfxQ===0){birdMesh.count=0;return;}
+  if(DAYV<.3||S.wx>=2||gfxQ===0||S.ep===5){birdMesh.count=0;return;}
   const s=dt/1000;let n=0;
   for(const B of birds){B.a+=B.sp*s;const x=B.cx+Math.cos(B.a)*B.r,z=B.cz+Math.sin(B.a)*B.r,y=B.y+Math.sin(now*.002+B.ph)*.35;
     const tx=-Math.sin(B.a)*B.sp,tz=Math.cos(B.a)*B.sp;
@@ -3460,7 +3556,7 @@ const EP_ATM={
   2:{top:'#3c4a58',hor:'#b89d82',bot:'#2d343a',sun:'#ffc282',gnd:'#4a4238',watD:'#142c36',watS:'#345860',fog:[92,360],exp:0.99,grade:[1.06,0.98,0.90]},
   3:{top:'#2874dc',hor:'#c4e2fa',bot:'#1e5c88',sun:'#fff5e4',gnd:'#526e40',watD:'#0e446c',watS:'#2aa6ae',fog:[175,630],exp:1.01,grade:[1.00,1.01,1.02]},
   4:{top:'#080c24',hor:'#2c1c48',bot:'#070c1c',sun:'#ffc8a2',gnd:'#181e30',watD:'#061626',watS:'#0e485e',fog:[115,440],exp:1.08,grade:[0.99,0.98,1.08]},
-  5:{top:'#8a6450',hor:'#e0b088',bot:'#6a4030',sun:'#fff2e0',gnd:'#8a4a2c',watD:'#8fb0c0',watS:'#e4f0f4',fog:[120,460],exp:1.0,grade:[1.05,0.99,0.93]}
+  5:{top:'#5e3d36',hor:'#de9b6c',bot:'#4c291f',sun:'#ffe6c4',gnd:'#7c3d22',watD:'#2b6482',watS:'#b4dce8',fog:[108,420],exp:1.04,grade:[1.07,0.97,0.91]}
 };
 function lighting(){
   const epA=EP_ATM[S.ep]||EP_ATM[3];
@@ -3508,6 +3604,12 @@ function lighting(){
     hemi.intensity=.32+.24*day;
     matLit.emissiveIntensity=0.58+(1-day)*2.35;
     matNeon.emissiveIntensity=1.95+(1-day)*1.85;
+  }else if(S.ep===5){
+    sun.intensity=.30+1.52*day;
+    fillLight.color.copy(lerpHex('#1a2c4a',lerpHex('#5ca8e8','#d48054',low).getHexString().padStart(7,'#'),day)).convertSRGBToLinear();
+    fillLight.intensity=.16+.24*day;
+    matLit.emissiveIntensity=.35+(1-day)*2.55;
+    matNeon.emissiveIntensity=1.45+(1-day)*2.15;
   }else{
     matLit.emissiveIntensity=(1-day)*(S.ep<=1?1.85*(.86+.08*Math.sin(performance.now()*.011)+.06*Math.sin(performance.now()*.029)):S.ep===2?2.35:2.75);
     matNeon.emissiveIntensity=1.05+(1-day)*2.2;
@@ -4362,7 +4464,7 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   const o=document.querySelector('#mode option[value="pw"]');if(o)o.textContent=E.food?'Nahrung':E.pw==='Strom'?'Stromnetz':'Energienetz';
   OVL.pw.t=E.food?'Gelb = versorgt, Rot = ohne Nahrung':`Gelb = ${E.pw}, Rot = ohne ${E.pw}`;
   boltMat.map=E.food?foodTex:boltTex;boltMat.needsUpdate=true;setVehicles();boats.forEach(B=>{if(B.fleet)return;B.m.geometry=boatGeos[S.ep]||boatGeos[3];});matLit.emissive.copy(linC(E.id<=1?'#ff8a30':E.id===2?'#ffb35c':E.id===4?'#8fd0ff':'#ffc770'));
-  if(S.ep===4){S.era=1;if(dayMode==='auto')cyc=.62;}if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';if(typeof CY_FX!=='undefined')CY_FX.mark();if(typeof EP_FX!=='undefined')EP_FX.mark();}
+  if(S.ep===4){S.era=1;if(dayMode==='auto')cyc=.62;}if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';if(typeof CY_FX!=='undefined')CY_FX.mark();if(typeof EP_FX!=='undefined')EP_FX.mark();if(typeof MARS_FX!=='undefined')MARS_FX.mark();}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;if(S.scen){msg('Wahrzeichen vollendet! Im Szenario bleibst du in dieser Epoche.');return;}const E=EPD(),nx=EPOCHS[E.next];
   if(!nx){openModal(`<h2>Zeitreise vollendet!</h2><p>Vom ersten Lagerfeuer bis zum Terraforming des Mars – du hast die Menschheit durch alle Epochen geführt. ${esc(S.name)} ist ein Wunder der Menschheit.</p><p class="note">Du kannst einfach weiterspielen oder unter „Neu“ eine neue Zeitreise beginnen.</p><div class="row"><button class="btn pri" data-close>Weiterspielen</button></div>`);addXP(500);return;}
@@ -5573,6 +5675,165 @@ const EP_FX=(()=>{
     }
   };
 })();
+/* ===== MARS COLONY DYNAMIC FX (Ep 5): Dust Motes, Colony Beacons, Recon Drones, Orbital Shuttle & Terraformer Ion Beam ===== */
+const MARS_FX=(()=>{
+  const grp=new THREE.Group();scene.add(grp);
+  let mKey='',dirtyM=true,mT=-1e9;
+
+  /* Soft Glow Sprite */
+  const dTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(240,150,90,.55)');gr.addColorStop(1,'rgba(200,90,40,0)');
+    g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
+
+  /* 1. Swirling Red Martian Dust Motes */
+  const DCNT=180,dPos=new Float32Array(DCNT*3),dCol=new Float32Array(DCNT*3);
+  const dGeo=new THREE.BufferGeometry();
+  dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
+  dGeo.setAttribute('color',new THREE.BufferAttribute(dCol,3));
+  const dMat=new THREE.PointsMaterial({size:.32,map:dTex,vertexColors:true,transparent:true,opacity:0,depthWrite:false,toneMapped:false});
+  const dPts=new THREE.Points(dGeo,dMat);dPts.frustumCulled=false;dPts.renderOrder=6;scene.add(dPts);
+  const dust=Array.from({length:DCNT},()=>({x:N*.5+(Math.random()-.5)*30,y:.2+Math.random()*2.6,z:N*.5+(Math.random()-.5)*30,ph:Math.random()*6.28,sp:.6+Math.random()*1.1}));
+
+  /* 2. Blinking Colony Nav Beacons (Orange & Cyan) */
+  const bcnMatO=new THREE.MeshBasicMaterial({color:0xff7a22,toneMapped:false});
+  const bcnMatC=new THREE.MeshBasicMaterial({color:0x38e1ff,toneMapped:false});
+  const bcnO=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,8,6),bcnMatO,90);
+  const bcnC=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,8,6),bcnMatC,90);
+  bcnO.count=bcnC.count=0;bcnO.frustumCulled=bcnC.frustumCulled=false;scene.add(bcnO,bcnC);
+  const bcnPos=[];
+
+  /* 3. Autonomous Mars Recon Drones with Cyan Laser Scan Cone */
+  const reconGrp=new THREE.Group();scene.add(reconGrp);
+  const reconDrones=[];
+  const scanGeo=new THREE.CylinderGeometry(.03,.42,2.2,10,1,true);scanGeo.translate(0,-1.1,0);
+  const scanMat=new THREE.ShaderMaterial({
+    uniforms:{uTime:G_UNI.uTime},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false,
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform float uTime;varying vec2 vUv;void main(){float s=0.7+0.3*sin(vUv.y*28.0-uTime*6.0);float f=pow(vUv.y,1.5)*smoothstep(1.0,0.8,vUv.y);gl_FragColor=vec4(0.22,0.88,1.0,f*0.24*s);}`
+  });
+  for(let k=0;k<4;k++){
+    const g=new THREE.Group(),b=new GB();
+    b.wbox(-.09,.02,-.09,.09,.07,.09,'#eceae6');b.wbox(-.11,.035,-.04,.11,.055,.04,'#f07a2c');
+    b.wbox(-.04,.035,-.11,.04,.055,.11,'#f07a2c');b.wbox(-.05,.07,-.05,.05,.09,.05,'#38e1ff',3);
+    g.add(new THREE.Mesh(b.geo(),MATS));
+    const sc=new THREE.Mesh(scanGeo,scanMat);sc.position.y=.02;g.add(sc);
+    g.visible=false;reconGrp.add(g);
+    reconDrones.push({m:g,a:k*1.57,r:6+k*3.2,y:2.4+k*.45,sp:(k%2?1:-1)*(.26+k*.04)});
+  }
+
+  /* 4. Orbital Cargo Shuttle with Twin Blue Plasma Engines */
+  const shuttle=new THREE.Group();
+  {const b=new GB();
+    b.wbox(-.55,0,-.16,.58,.18,.16,'#eceae6');b.wbox(.58,.02,-.11,.84,.12,.11,'#eceae6');
+    b.wbox(.42,.12,-.10,.72,.17,.10,'#182638',1);b.wbox(-.45,.04,-.52,.12,.08,.52,'#d6d3cd');
+    b.wbox(-.55,.14,-.025,-.28,.36,.025,'#f07a2c');b.wbox(-.58,.03,-.12,-.52,.13,-.04,'#38e1ff',3);b.wbox(-.58,.03,.04,-.52,.13,.12,'#38e1ff',3);
+    shuttle.add(new THREE.Mesh(b.geo(),MATS));
+    const plG=new THREE.ConeGeometry(.09,.65,8);plG.rotateZ(Math.PI/2);
+    const plM=new THREE.MeshBasicMaterial({color:0x38e1ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,toneMapped:false,depthWrite:false});
+    for(const z of [-.08,.08]){const p=new THREE.Mesh(plG,plM);p.position.set(-.88,.08,z);shuttle.add(p);}
+    shuttle.visible=false;scene.add(shuttle);
+  }
+
+  /* 5. Terraformer Atmospheric Ionizer Beam + Rising Energy Rings */
+  const tBeamGeo=new THREE.CylinderGeometry(.22,1.25,26,18,1,true);tBeamGeo.translate(0,13,0);
+  const tBeamMat=new THREE.ShaderMaterial({
+    uniforms:{uTime:G_UNI.uTime,uDay:G_UNI.uDay},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,toneMapped:false,
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform float uTime,uDay;varying vec2 vUv;
+      void main(){
+        float pulse=0.72+0.28*sin(vUv.y*22.0-uTime*4.5);
+        float core=pow(1.0-vUv.y,1.6)*smoothstep(0.0,0.06,vUv.y);
+        vec3 col=mix(vec3(0.15,0.88,1.0),vec3(0.35,1.0,0.72),vUv.y);
+        gl_FragColor=vec4(col*1.35,core*pulse*(0.16+(1.0-uDay)*0.24));
+      }`
+  });
+  let tRings=[];
+
+  function rebuild(){
+    while(grp.children.length)grp.remove(grp.children[0]);
+    bcnPos.length=0;bcnO.count=bcnC.count=0;tRings=[];
+    if(S.ep!==5||gfxQ===0)return;
+    for(let i=0;i<N*N&&bcnPos.length<160;i++){
+      const T=S.tiles[i];
+      if(((T.t===RES||T.t===COM||T.t===IND)&&T.l>=2)||(T.t===BLD&&T.ox===i%N&&T.oy===((i/N)|0))){
+        const d=T.t===BLD?DEFS[T.b]:{w:1,h:1},h=TH[i];
+        if(h>.55)bcnPos.push([i%N+d.w*.5,h+.08,((i/N)|0)+d.h*.5,(i+T.l)%2]);
+      }
+    }
+    const T=gwTile('terra');
+    if(T&&T.l>=2){
+      const bm=new THREE.Mesh(tBeamGeo,tBeamMat);
+      bm.position.set(T.ox+1.5,T.l>=3?3.8:2.2,T.oy+1.5);bm.scale.setScalar(T.l>=3?1.0:.6);bm.renderOrder=6;grp.add(bm);
+      const rGeo=new THREE.TorusGeometry(.9,.032,8,28);rGeo.rotateX(Math.PI/2);
+      const rMat=new THREE.MeshBasicMaterial({color:0x38e1ff,transparent:true,opacity:.65,blending:THREE.AdditiveBlending,toneMapped:false,depthWrite:false});
+      for(let k=0;k<3;k++){const r=new THREE.Mesh(rGeo,rMat);r.position.set(T.ox+1.5,4.2+k*3.2,T.oy+1.5);grp.add(r);tRings.push({m:r,base:T.l>=3?4.0:2.4,ph:k/3});}
+    }
+  }
+
+  return {
+    mark(){dirtyM=true;},
+    update(dt,now){
+      const on=gfxQ>0&&S.ep===5;
+      grp.visible=on;reconGrp.visible=on;
+      if(!on){dPts.visible=false;bcnO.count=bcnC.count=0;shuttle.visible=false;return;}
+      const k=S.roads+'|'+Object.keys(S.cnt).length+'|'+(gwTile('terra')?.l||0)+'|'+gfxQ;
+      if((k!==mKey||(dirtyM&&now-mT>3000))&&dirty.size===0){dirtyM=false;mKey=k;mT=now;rebuild();}
+      const t=now*.001,bb=S.bbox||[N/2-8,N/2-8,N/2+8,N/2+8],cx=(bb[0]+bb[2])*.5,cz=(bb[1]+bb[3])*.5;
+
+      /* Swirling Red Martian Dust Motes */
+      dPts.visible=DAYV>.12;
+      if(dPts.visible){
+        dMat.opacity=DAYV*(.28+G_UNI.uWind.value*.25);
+        for(let q=0;q<DCNT;q++){
+          const m=dust[q];
+          const px=cam.tx+((m.x+t*m.sp*1.6-cam.tx+360)%30)-15;
+          const pz=cam.tz+((m.z+Math.sin(t*.7+m.ph)*1.2-cam.tz+360)%30)-15;
+          const py=m.y+Math.sin(t*1.1+m.ph)*.35;
+          dPos[q*3]=px;dPos[q*3+1]=py;dPos[q*3+2]=pz;
+          dCol[q*3]=.95;dCol[q*3+1]=.48;dCol[q*3+2]=.24;
+        }
+        dGeo.attributes.position.needsUpdate=true;dGeo.attributes.color.needsUpdate=true;
+      }
+
+      /* Blinking Colony Beacons */
+      const ph=Math.floor(now/520)%2;let no=0,nc=0;
+      for(const p of bcnPos){
+        if(p[3]===ph&&DAYV<.9){
+          dummy.position.set(p[0],p[1],p[2]);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();
+          if(p[3]===0&&no<90)bcnO.setMatrixAt(no++,dummy.matrix);
+          else if(p[3]===1&&nc<90)bcnC.setMatrixAt(nc++,dummy.matrix);
+        }
+      }
+      bcnO.count=no;bcnC.count=nc;
+      if(no)bcnO.instanceMatrix.needsUpdate=true;if(nc)bcnC.instanceMatrix.needsUpdate=true;
+
+      /* Recon Drones */
+      const showD=S.pop>=30||S.roads>=4;
+      reconDrones.forEach(D=>{
+        D.m.visible=showD;if(!showD)return;
+        const a=D.a+t*D.sp,x=cx+Math.cos(a)*D.r,z=cz+Math.sin(a)*D.r;
+        D.m.position.set(x,Math.max(D.y,THat(x,z)+1.1)+Math.sin(t*2+D.a)*.12,z);
+        D.m.rotation.y=a*.7;
+      });
+
+      /* Orbital Cargo Shuttle */
+      const showS=S.pop>=60||S.roads>=6;shuttle.visible=showS;
+      if(showS){
+        const pT=((t*.036)%1),sx=-22+pT*(N+44),sz=cz-14+pT*28;
+        shuttle.position.set(sx,13.5+Math.sin(t*.6)*.4,sz);
+        shuttle.rotation.set(0,Math.atan2(-28,N+44),0);
+      }
+
+      /* Animated Rising Terraformer Ion Rings */
+      for(const R0 of tRings){
+        const p=(t*.22+R0.ph)%1;
+        R0.m.position.y=R0.base+p*14;
+        const sc=.45+p*1.4;R0.m.scale.set(sc,sc,sc);
+      }
+    }
+  };
+})();
+
 
 /* =================== DEKO =================== */
 /* kinds: [id, sidewalk ok, base cost, lv weight, radius] ; names/looks per epoch */
@@ -5615,7 +5876,7 @@ function decoMap(){DECOB.fill(0);if(!S.deco)return;for(const i in S.deco){const 
   for(let y=Math.max(0,y0-R);y<=Math.min(N-1,y0+R);y++)for(let x=Math.max(0,x0-R);x<=Math.min(N-1,x0+R);x++){const dd=Math.hypot(x-x0,y-y0);if(dd<=R)DECOB[y*N+x]+=w*(1-dd/(R+1));}}}
   for(let k=0;k<N*N;k++)DECOB[k]=Math.min(18,DECOB[k]);}
 /* --- geometry --- */
-function decoGeo(b,x,y,ch){const L=S.deco[y*N+x];if(!L||!decoValid(y*N+x))return;b.at(x,y,0,1);const e=S.ep;
+function userDecoGeo(b,x,y,ch){const L=S.deco[y*N+x];if(!L||!decoValid(y*N+x))return;b.at(x,y,0,1);const e=S.ep;
   for(const [k,u,v,r] of L){const al=r%2===1;
     switch(k){
     case 'tree':if(e===4){b.cyl(u,v,.018,0,.2,'#2b303a',6);b.sph(u,.2,v,.09,.11,'#2a6b4a',0,8,6);b.cyl(u,v,.05,.005,.008,'#38e1ff',10,3);}
@@ -5697,11 +5958,24 @@ function showScen(){const b=scenBest();
   openModal(`<h2>Szenarien</h2><p>Besondere Startbedingungen mit Ziel und Zeitlimit. Die aktuelle Stadt geht verloren, wenn du sie nicht gespeichert hast.</p>${SCEN.map(q=>`<div class="mc"><b>${q.n}</b> <em class="muted">${EPOCHS[q.ep].n} · ${q.yrs} Jahre</em>${b[q.id]?` <em class="ok">Rekord: ${b[q.id]} J.</em>`:''}<p>${q.d}</p><button class="btn pri" data-scen="${q.id}">Starten</button></div>`).join('')}<div class="row"><button class="btn" data-close>Abbrechen</button></div>`);
   document.querySelectorAll('[data-scen]').forEach(x=>x.onclick=()=>startScen(x.dataset.scen));}
 /* =================== MARS-KOLONIE (Epoche 5) =================== */
-const MW='#e8e6e2',MW2='#d6d3cd',MO='#e8742a',MG='#bfe0f0',MD='#8a5a3e',MR='#a2603c';
-function mDome(b,u,v,rr,h,y0,inner){b.cyl(u,v,rr+.02,y0,.04,MW2,18);b.sph(u,y0+.04,v,rr,h,MG,1,18,9);if(inner)b.d.sph(u,y0+.04,v,rr*.7,h*.5,'#4fbf5a',0,12,6);}
-function mTank(b,u,v,rr,h,col){b.cyl(u,v,rr,0,h,col||MW,12);b.sph(u,h,v,rr,rr*.5,col||MW,0,12,5);}
-function mMod(b,u0,v0,u1,v1,h,acc){b.box(u0,0,v0,u1,h,v1,MW);b.box(u0-.005,h*.62,v0-.005,u1+.005,h*.72,v1+.005,acc||MO);b.box(u0+.02,h,v0+.02,u1-.02,h+.02,v1-.02,MW2);}
-function mPad(b,w,h,col){b.flat(.03,.03,w-.03,h-.03,.008,col||'#8f6a54');b.d.box(.03,.008,.03,w-.03,.012,.06,MO,3);}
+const MW='#eceae6',MW2='#c9c6c0',MO='#f07a2c',MG='#9ed4ee',MD='#7c4b32',MR='#9a5232',MCY='#38e1ff';
+function mDome(b,u,v,rr,h,y0,inner){const d=b.d;
+  b.cyl(u,v,rr+.035,y0,.05,MW2,20);
+  b.cyl(u,v,rr+.042,y0+.015,.018,inner?MCY:MO,20,3,rr+.042,false);
+  b.sph(u,y0+.05,v,rr,h,MG,1,20,10);
+  /* Geodesic structural rings & zenith airlock cap */
+  b.cyl(u,v,rr*.96,y0+.05+h*.22,.012,MW2,20,0,rr*.95,false);
+  d.cyl(u,v,rr*.72,y0+.05+h*.62,.012,MW2,16,0,rr*.70,false);
+  b.cyl(u,v,rr*.16,y0+.04+h,.025,MW,10);
+  if(inner){
+    d.disc(u,v,rr*.84,y0+.052,'#3f8c42',16);
+    d.sph(u,y0+.05,v,rr*.58,h*.44,'#4fc45a',0,12,6);
+    for(let k=0;k<4;k++){const a=k*1.57+.5;d.blob(u+Math.cos(a)*rr*.42,y0+.09,v+Math.sin(a)*rr*.42,rr*.18,rr*.16,'#349642');}
+  }
+}
+function mTank(b,u,v,rr,h,col){b.cyl(u,v,rr,0,h,col||MW,14);b.sph(u,h,v,rr,rr*.52,col||MW,0,14,6);b.cyl(u,v,rr*1.04,h*.28,.025,MW2,14,0,rr*1.04,false);b.cyl(u,v,rr*1.04,h*.72,.022,MCY,14,3,rr*1.04,false);}
+function mMod(b,u0,v0,u1,v1,h,acc){b.box(u0,0,v0,u1,h,v1,MW);b.box(u0-.006,h*.62,v0-.006,u1+.006,h*.70,v1+.006,acc||MO);b.box(u0-.008,h*.70,v0-.008,u1+.008,h*.725,v1+.008,MCY,3);b.box(u0+.02,h,v0+.02,u1-.02,h+.025,v1-.02,MW2);}
+function mPad(b,w,h,col){b.flat(.03,.03,w-.03,h-.03,.008,col||'#6f4e3d');b.d.box(.03,.008,.03,w-.03,.014,.055,MO,3);b.d.box(.03,.008,h-.055,w-.03,.014,h-.03,MO,3);}
 function marsZone(b,T,r,ch){const l=T.l,d=b.d;mPad(b,1,1,T.t===RES?'#9a7058':T.t===COM?'#a08a78':'#8a6450');
   if(T.t===RES){
     if(l<=1){mDome(b,.45,.45,.3,.26,0,1);b.box(.72,0,.38,.88,.12,.52,MW);b.box(.86,.02,.41,.885,.1,.49,MO,3);mTank(b,.2,.82,.07,.16);d.solar(.55,.75,.9,.92,.06);}
@@ -5720,14 +5994,19 @@ function marsZone(b,T,r,ch){const l=T.l,d=b.d;mPad(b,1,1,T.t===RES?'#9a7058':T.t
   else if(l===2){mMod(b,.08,.1,.7,.6,.36,'#f0b429');for(const v of [.3,.75])mTank(b,.85,v,.1,.42,MW2);b.box(.15,0,.7,.7,.06,.9,'#5a5f66');for(let k=0;k<6;k++)d.blob(.2+k*.09,.07,.8,.04,.03,MR);if(T.pw&&ch.em)smokeAt(b,ch,.85,.55,.3,0);}
   else{b.box(.06,0,.06,.94,.25,.94,MW2);mDome(b,.42,.45,.34,.4,.25,0);for(const [u,v] of [[.85,.2],[.85,.8]]){b.cyl(u,v,.07,.25,1.0,MW,10);b.cyl(u,v,.072,1.1,.04,MO,10,3);if(T.pw&&ch.em)smokeAt(b,ch,u,1.3,v,0);}}
 }
-function marsRoad(b,x,y,water,ch){const d=b.d;b.at(x,y,0,1);const n=[isRoad(x,y-1),isRoad(x+1,y),isRoad(x,y+1),isRoad(x-1,y)],A='#7d5a46',ay=water?.04:.02;
-  if(water){b.box(0,-.07,0,1,.035,1,'#a08a78');}
+function marsRoad(b,x,y,water,ch){const d=b.d;b.at(x,y,0,1);const n=[isRoad(x,y-1),isRoad(x+1,y),isRoad(x,y+1),isRoad(x-1,y)],A='#46342e',S='#664a3e',ay=water?.04:.022;
+  if(water){b.box(0,-.07,0,1,.035,1,'#7d6e68');b.box(0,.035,0,1,.055,.04,MCY,3);b.box(0,.035,.96,1,.055,1,MCY,3);}
   b.flat(.06,.06,.94,.94,ay,A);if(n[0])b.flat(.06,0,.94,.06,ay,A);if(n[2])b.flat(.06,.94,.94,1,ay,A);if(n[3])b.flat(0,.06,.06,.94,ay,A);if(n[1])b.flat(.94,.06,1,.94,ay,A);
-  for(let k=0;k<4;k++){const tr=.3+k*.13;if(n[0]||n[2])d.flat(tr,n[0]?0:.1,tr+.03,n[2]?1:.9,ay+.002,'#6b4a3a');if(n[1]||n[3])d.flat(n[3]?0:.1,tr,n[1]?1:.9,tr+.03,ay+.002,'#6b4a3a');}
+  /* Recessed rover tire tracks + glowing telemetry center strip */
+  for(let k=0;k<4;k++){const tr=.28+k*.14;if(n[0]||n[2])d.flat(tr,n[0]?0:.1,tr+.035,n[2]?1:.9,ay+.002,'#34241e');if(n[1]||n[3])d.flat(n[3]?0:.1,tr,n[1]?1:.9,tr+.035,ay+.002,'#34241e');}
+  if(n[0]||n[2])d.flat(.488,n[0]?0:.25,.512,n[2]?1:.75,ay+.003,MO,3);
+  if(n[1]||n[3])d.flat(n[3]?0:.25,.488,n[1]?1:.75,.512,ay+.003,MO,3);
+  /* Pressurized Glass Transit Tube along straightways with titanium ribs & cyan floor guide */
   const H=n[1]&&n[3]&&!n[0]&&!n[2],V=n[0]&&n[2]&&!n[1]&&!n[3];
-  if(H){b.box(0,0,.0,1,.1,.07,MG,1);for(let k=0;k<4;k++)b.box(k*.25,0,-.004,k*.25+.03,.11,.074,MW2);}
-  if(V){b.box(0,0,0,.07,.1,1,MG,1);for(let k=0;k<4;k++)b.box(-.004,0,k*.25,.074,.11,k*.25+.03,MW2);}
-  for(const [u,v,k1,k2] of [[.04,.04,0,3],[.96,.04,0,1],[.04,.96,2,3],[.96,.96,1,2]])if(!n[k1]||!n[k2]){d.box(u-.012,0,v-.012,u+.012,.1,v+.012,MW2);d.box(u-.015,.1,v-.015,u+.015,.12,v+.015,MO,3);}
+  if(H){b.box(0,0,0,1,.11,.085,MG,1);b.box(0,.01,.078,1,.026,.09,MCY,3);for(let k=0;k<4;k++)b.box(k*.25,0,-.005,k*.25+.032,.122,.092,MW2);}
+  if(V){b.box(0,0,0,.085,.11,1,MG,1);b.box(.078,.01,0,.09,.026,1,MCY,3);for(let k=0;k<4;k++)b.box(-.005,0,k*.25,.092,.122,k*.25+.032,MW2);}
+  /* Illuminated Mars guidance pylons at corners */
+  for(const [u,v,k1,k2] of [[.045,.045,0,3],[.955,.045,0,1],[.045,.955,2,3],[.955,.955,1,2]])if(!n[k1]||!n[k2]){b.box(u-.014,0,v-.014,u+.014,.12,v+.014,MW2);b.box(u-.018,.12,v-.018,u+.018,.15,v+.018,(x+y)%2?MO:MCY,3);}
 }
 /* service & special buildings on Mars */
 const MACC={police:'#2a7dd6',fire:'#d94a2a',school:'#f0b429',hospital:'#ffffff',bus:'#2a9d5c',metro:'#9b5cff',hotel:'#ff9a3a',stadium:MO,tech:'#38e1ff',dist:MO};
@@ -5749,8 +6028,14 @@ function marsBld(id,b,T,r,ch){const d=DEFS[id],w=d.w,h=d.h,d2=b.d,acc=MACC[id]||
   if(id==='metro'){b.box(.3,0,1.3,.8,.1,1.9,'#3a3d42');b.box(.35,.1,1.35,.75,.14,1.85,acc,3);}
 }
 /* rovers instead of cars */
-const roverGeo=(()=>{const b=new GB();b.wbox(-.1,.04,-.05,.1,.09,.05,'#ffffff');b.wbox(-.05,.09,-.045,.07,.13,.045,'#1a2230',1);b.wbox(.08,.09,-.03,.1,.12,.03,'#ffffff');
-  for(const x of [-.07,0,.07])for(const z of [-.055,.055])b.wbox(x-.022,0,z-.012,x+.022,.045,z+.012,'#2b2e33',1);return b.geo();})();
+const roverGeo=(()=>{const b=new GB();
+  b.wbox(-.11,.042,-.054,.11,.095,.054,'#f4f2ee');
+  b.wbox(-.112,.058,-.056,.112,.072,.056,'#f07a2c');
+  b.wbox(-.045,.095,-.046,.082,.138,.046,'#182638',1);
+  b.wbox(-.105,.095,-.048,-.05,.106,.048,'#2a4a7a',1);
+  b.wbox(.108,.062,-.038,.118,.082,.038,'#fff6d0');
+  for(const x of [-.075,0,.075])for(const z of [-.062,.062])b.wbox(x-.024,0,z-.015,x+.024,.048,z+.015,'#26292e',1);
+  return b.geo();})();
 const MARC=['#e8e6e2','#e8742a','#d6d3cd','#f0b429','#c9ced3','#ffffff','#2a7dd6','#b5392d'];
 function marsProd(id,b,T,r,ch){const d2=b.d;mPad(b,2,2);
   if(id==='pr1'){for(const [u,v] of [[.55,.55],[1.45,1.45]])mDome(b,u,v,.4,.34,0,1);for(let k=0;k<3;k++)mTank(b,1.5,.3+k*.0+0,.1,.3,'#4fbf5a');b.box(.2,0,1.3,.9,.2,1.8,MG,1);for(let k=0;k<4;k++)d2.box(.25+k*.16,.02,1.35,.35+k*.16,.15,1.75,'#3f9a4a');return;}
@@ -6339,14 +6624,14 @@ function frame(now){
   if(cam.goal!=null){const d=cam.goal-cam.yaw;cam.yaw+=d*Math.min(1,dt*.008);if(Math.abs(d)<.001)cam.yaw=cam.goal;}
   updCam();shakeCam(dt);
   if(S.speed){acc+=dt*SPD[S.speed];let n=0;while(acc>=DAY&&n<8){acc-=DAY;simDay();n++;}if(n>=8)acc=0;if(dayMode==='auto')cyc=(cyc+dt/1000/240)%1;}
-  if(sigDirty){checkSigs();sigDirty=false;lampDirty=true;CY_FX.mark();EP_FX.mark();}
+  if(sigDirty){checkSigs();sigDirty=false;lampDirty=true;CY_FX.mark();EP_FX.mark();MARS_FX.mark();}
   const tb=performance.now();for(const k of dirty){buildChunk(k);dirty.delete(k);if(performance.now()-tb>8)break;}
   updLOD(tb+13);
   if(groundDirty&&now-slowT>250){buildGround();groundDirty=false;slowT=now;}
   updCars(S.speed?dt*Math.min(SPD[S.speed],2.5):0);
-  updPeds(S.speed?dt:0);updBoats(dt,now);updFliers(dt,now);updTrains(dt);updBirds(dt,now);CY_FX.update(dt,now);EP_FX.update(dt,now);
+  updPeds(S.speed?dt:0);updBoats(dt,now);updFliers(dt,now);updTrains(dt);updBirds(dt,now);CY_FX.update(dt,now);EP_FX.update(dt,now);MARS_FX.update(dt,now);
   for(const c of clouds){c.position.x+=dt*.0014*(.7+G_UNI.uWind.value*.5);if(c.position.x>220)c.position.x=-160;}
-  cloudMat.opacity=clamp((98-camera.position.y)/42,0,1)*(.72+G_UNI.uOvercast.value*.25);
+  cloudMat.opacity=clamp((98-camera.position.y)/42,0,1)*(S.ep===5?.16:(.72+G_UNI.uOvercast.value*.25));
   const bright=lighting();wxLight(dt);updLampPools(now);
   cloudMat.color.copy(lerpHex('#384664',lerpHex('#ffbe98','#ffffff',G_UNI.uLow.value).getHexString().padStart(7,'#'),DAYV)).lerp(cStormCloud,G_UNI.uOvercast.value*.55).convertSRGBToLinear();
   updDisaster(dt);updWeather(dt,now);updParticles(dt,bright);updAmbient(dt);
