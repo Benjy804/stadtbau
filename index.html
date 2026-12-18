@@ -3707,7 +3707,7 @@ const MISSIONS=[
 ];
 function misLvl(m){if(m._ml===undefined){const ids=new Set(m.nd||[]);const src=String(m.v);for(const r of src.matchAll(/S\.cnt\.(\w+)|S\.cnt\[['"](\w+)|gw(?:Tile|Done)\('(\w+)'\)/g))ids.add(r[1]||r[2]||r[3]);if(/S\.dist\b/.test(src))ids.add('dist');if(/S\.riders/.test(src))ids.add('bus');m._ids=[...ids].filter(k=>TOOLS.some(t=>t.id===k));m._ml=m._ep=-1;}
   if(m._ep!==S.ep){m._ep=S.ep;m._ml=Math.max(m.l||1,...m._ids.filter(inEp).map(toolLvl));}return m._ml;}
-function activeMissions(){const out=[];for(const m of curMis()){if(S.mis[m.id])continue;if(misLvl(m)>S.lvl)continue;out.push(m);if(out.length>=3)break;}return out;}
+function activeMissions(){const out=[];for(const m of curMis()){if(S.mis[m.id])continue;if(misLvl(m)>S.lvl)continue;if(m.ok&&!m.ok())continue;out.push(m);if(out.length>=3)break;}return out;}
 const misDone=m=>m.v()>=m.g;
 function claim(id){const m=curMis().find(q=>q.id===id);if(!m||S.mis[id]||!misDone(m))return;S.mis[id]=1;S.money+=m.m;msg(`Auftrag erfüllt: ${m.t} (+${fmt(m.m)} ${CUR()}, +${m.x} XP)`);addXP(m.x);}
 /* --- citizen wishes --- */
@@ -4454,7 +4454,7 @@ function addMis(arr,after,items){const i=arr.findIndex(m=>m.id===after);arr.spli
   addMis(MIS_MED,'m_fleet',W('m','well',2,'dump',0,2,'Sauberes Wasser','Baue 3 Ziehbrunnen – Häuser ohne Wasser wachsen nicht.','Abfallgruben','Lege 2 Abfallgruben am Stadtrand an.',3,2));
   addMis(MIS_IND,'i_fleet',W('i','waterworks',3,'landfill',0,2,'Fließendes Wasser','Baue ein Wasserwerk mit Wasserturm.','Die Müllkippe','Lege eine Müllkippe an – weit weg von den Wohnhäusern.'));
   addMis(MIS_MOD,'o_fleet',W('o','recycle',5,'incin',0,4,'Recycling','Baue einen Recyclinghof.','Müll zu Energie','Baue eine Müllverbrennungsanlage.'));
-  {const P=(p,l,lst)=>[MI(p+'_chain','Erste Produktionskette','Baue einen Rohstoffbetrieb und einen Verarbeitungsbetrieb.',2,()=>Math.min(1,S.cnt.pr1||0)+Math.min(1,S.cnt.pp1||0),800,40,l),Object.assign(MI(p+'_ware','Gut versorgt','Versorge deine Bürger zu 80 % mit Waren (Rathaus → Handel).',80,()=>Math.round((S.wsat||0)*100),1500,70,l+1),{nd:['pp1']})];
+  {const P=(p,l,lst)=>[MI(p+'_chain','Erste Produktionskette','Baue einen Rohstoffbetrieb und einen Verarbeitungsbetrieb.',2,()=>Math.min(1,S.cnt.pr1||0)+Math.min(1,S.cnt.pp1||0),800,40,l),Object.assign(MI(p+'_ware','Gut versorgt','Versorge deine Bürger zu 80 % mit Waren (Rathaus → Handel).',80,()=>Math.round((S.wsat||0)*100),1500,70,l+1),{nd:['pp1'],ok:()=>reachEnd().length>0})];
    addMis(MIS_STONE,'s_gar',P('s',3));addMis(MIS_MED,'m_gar',P('m',3));addMis(MIS_IND,'i_gar',P('i',2));addMis(MIS_MOD,'o_gar',P('o',2));addMis(MIS_FUT,'f_fleet',P('f',2));}
   addMis(MIS_FUT,'f_fleet',W('f','desal',4,'recycle',0,1,'Wasser aus dem Meer','Baue eine Entsalzungsanlage an der Küste.','Kreislaufwirtschaft','Baue 2 Recyclingzentren.',1,2));}
 ACH.push(['fleet10','Admiral','10 Schiffe in der Flotte',()=>S.fleet.length>=10]);
@@ -4574,6 +4574,10 @@ const PRATE=20,WOOD={0:'pr1',1:'pr1',2:'pr2'};
 const PST={};
 const wareZero=()=>({r1:0,r2:0,erz:0,p1:0,p2:0,p3:0});
 function forestNear(ox,oy){let n=0;for(let y=oy-3;y<oy+5;y++)for(let x=ox-3;x<ox+5;x++)if(x>=0&&y>=0&&x<N&&y<N&&S.ter[y*N+x]===FOREST)n++;return n;}
+/* can this good be produced at the current level? (whole chain unlocked, ore needs the mine) */
+function goodOk(g,dep){const C=CHN[S.ep];if(!C||(dep|0)>4)return false;if(g==='erz')return !!C.g.erz&&inEp('mine')&&isUnl('mine');
+  for(const k in C.b){const c=C.b[k];if(c[2]===g&&inEp(k)&&isUnl(k)&&c[1].every(x=>goodOk(x,(dep|0)+1)))return true;}return false;}
+const reachEnd=()=>{const C=CHN[S.ep];return C?C.end.filter(g=>goodOk(g)):[];};
 function prodMonthly(){const C=CHN[S.ep],W=S.ware||(S.ware=wareZero()),made=wareZero(),list={pr1:[],pr2:[],pp1:[],pp2:[],pp3:[]};
   for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&list[T.b]&&T.ox===i%N&&T.oy===((i/N)|0))list[T.b].push(T);}
   const mines=S.cnt.mine||0;if(C.g.erz){const a=mines*PRATE;W.erz+=a;made.erz=a;}
@@ -4583,17 +4587,19 @@ function prodMonthly(){const C=CHN[S.ep],W=S.ware||(S.ware=wareZero()),made=ware
     for(const x of c[1])n=Math.min(n,W[x]);if(n<1&&c[1].length){PST[i]=1;continue;}
     for(const x of c[1])W[x]-=n;W[c[2]]+=n;made[c[2]]+=n;PST[i]=0;}}
   let sat=0;const need=Math.round(S.pop*.008),use={};
-  for(const g of C.end){const u=Math.min(W[g],need);W[g]-=u;use[g]=u;sat+=need>0?u/need:0;}
-  S.wsat=C.end.length&&need>0?sat/C.end.length:0;S.wmade=made;S.wneedG=need;
+  /* citizens only ask for goods whose whole chain is already unlocked */
+  const RE=reachEnd();
+  for(const g of RE){const u=Math.min(W[g],need);W[g]-=u;use[g]=u;sat+=need>0?u/need:0;}
+  S.wsat=RE.length&&need>0?sat/RE.length:0;S.wmade=made;S.wneedG=need;
   let ex=0;for(const g in W){const keep=C.end.includes(g)?60:150;if(W[g]>keep){const x=W[g]-keep;W[g]=keep;ex+=x*(C.end.includes(g)?3:g[0]==='p'?2:1);}W[g]=Math.round(W[g]);}
   S.wexp=Math.round(ex);S.goods=(S.goods||0)+S.wexp;
-  if(S.pop>800&&S.wsat<.25&&Object.keys(C.b).some(k=>isUnl(k)))advise('ware',`Deine Bürger wünschen sich ${C.end.map(g=>C.g[g]).join(' und ')}. Baue Produktionsketten (Rathaus → Handel zeigt sie).`,-1,240);}
+  if(S.pop>800&&S.wsat<.25&&RE.length)advise('ware',`Deine Bürger wünschen sich ${RE.map(g=>C.g[g]).join(' und ')}. Baue Produktionsketten (Rathaus → Handel zeigt sie).`,-1,240);}
 function wareCard(){const C=CHN[S.ep],W=S.ware||wareZero(),m=S.wmade||wareZero(),G=C.g;
   const ch=[];const pp=['pp1','pp2','pp3'].filter(k=>C.b[k]);
   for(const k of pp){const b=C.b[k];ch.push(`<div class="drow"><span>${b[1].map(x=>`${G[x]} <em class="muted">${fmt(W[x])}</em>`).join(' + ')} → <b>${b[0]}</b> → ${G[b[2]]}${C.end.includes(b[2])?' ⭐':''}</span><em class="muted">${fmt(W[b[2]])} · ${S.cnt[k]||0}×</em></div>`);}
   const raws=Object.entries(C.b).filter(([k,b])=>!b[1].length).map(([k,b])=>`${b[0]} ${S.cnt[k]||0}× (+${fmt(m[b[2]])})`);if(G.erz)raws.push(`Bergwerk ${S.cnt.mine||0}× (+${fmt(m.erz)} ${G.erz})`);
   return `<div class="mc"><b>Produktionsketten</b><p>Rohstoffe: ${raws.join(' · ')}</p>${ch.join('')}
-    <p>⭐ Bürgerbedarf: ${fmt(S.wneedG||0)} je Ware pro Monat · versorgt zu <b>${Math.round((S.wsat||0)*100)} %</b></p>${bar(Math.min(1,S.wsat||0)*100,100)}
+    <p>⭐ Bürgerbedarf: ${fmt(S.wneedG||0)} je Ware pro Monat · versorgt zu <b>${Math.round((S.wsat||0)*100)} %</b>${(()=>{const RE=reachEnd(),lk=C.end.filter(g=>!RE.includes(g));return (RE.length?`<br>Gefragt: ${RE.map(g=>G[g]).join(', ')}`:'<br>Noch keine Kette komplett freigeschaltet – deine Bürger verlangen noch keine Waren.')+(lk.length?`<br><span class="muted">Noch nicht gefragt (Kette nicht freigeschaltet): ${lk.map(g=>G[g]).join(', ')}</span>`:'');})()}</p>${bar(Math.min(1,S.wsat||0)*100,100)}
     <p class="note">Versorgte Bürger zahlen bis zu 20 % mehr Steuern, Wohnhäuser wachsen schneller und der Bodenwert steigt. Überschüsse wandern ins Güterlager (Fertigwaren zählen dreifach): +${fmt(S.wexp||0)} Güter im letzten Monat.</p></div>`;}
 function prodInfo(T,i,rows){const c=CHN[S.ep].b[T.b];if(!c)return;const G=CHN[S.ep].g;
   rows.push(['Stellt her',G[c[2]]]);if(c[1].length)rows.push(['Braucht',c[1].map(x=>`${G[x]} (${fmt((S.ware||{})[x]||0)} im Lager)`).join(', ')]);
