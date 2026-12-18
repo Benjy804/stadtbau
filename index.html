@@ -252,6 +252,7 @@ const DEFS={
   spaceport:{n:'Raumhafen',w:4,h:4,cost:8000,up:100,need:1,jc:400,gw:1},
   arco:{n:'Arkologie',w:3,h:3,cost:10000,up:120,need:1,jc:600,pop:3000,gw:1},
   elevator:{n:'Weltraumlift',w:3,h:3,cost:15000,up:150,need:1,ji:300,gw:1},
+  terra:{n:'Terraformer',w:3,h:3,cost:16000,up:160,need:1,ji:300,gw:1},icedrill:{n:'Eisbohrer',w:2,h:2,cost:2600,up:22,r:22,need:1,ji:10,water:1},
   mill:{n:'Windmühle',w:1,h:1,cost:350,up:4,cap:100},
   farm:{n:'Bauernhof',w:3,h:3,cost:900,up:8,cap:420,ji:30},
   fishery:{n:'Fischerhütte',w:2,h:2,cost:600,up:5,cap:220,ji:15,water:1},
@@ -277,13 +278,13 @@ const TOOLS=[
   {id:'police',n:'Polizei',k:'9',lvl:2},{id:'fire',n:'Feuerwehr',k:'0',lvl:3},
   {id:'school',n:'Schule',lvl:4},{id:'hospital',n:'Klinik',lvl:5},{id:'stadium',n:'Stadion',lvl:6},
   {id:'mine',n:'Bergwerk',lvl:3},{id:'hotel',n:'Hotel',lvl:4},{id:'ferris',n:'Riesenrad',lvl:4},{id:'casino',n:'Casino',lvl:6},{id:'tech',n:'Tech',lvl:7},
-  {id:'spaceport',n:'Raumhafen',lvl:9},{id:'arco',n:'Arkologie',lvl:10},{id:'elevator',n:'Raumlift',lvl:11},
+  {id:'spaceport',n:'Raumhafen',lvl:9},{id:'arco',n:'Arkologie',lvl:10},{id:'elevator',n:'Raumlift',lvl:11},{id:'terra',n:'Terraformer',lvl:10},{id:'icedrill',n:'Eisbohrer',lvl:8},
   {id:'mill',n:'Mühle'},{id:'farm',n:'Bauernhof'},{id:'fishery',n:'Fischer'},{id:'cathedral',n:'Kathedrale'},
   {id:'hunter',n:'Jäger'},{id:'field',n:'Feld'},{id:'stonecircle',n:'Steinkreis'},{id:'steam',n:'Dampf'},{id:'hydro',n:'Wasserkraft'},{id:'expo',n:'Eisenturm'},{id:'harbor',n:'Hafen',lvl:3},
   {id:'deco',n:'Deko',lvl:1,c:0},{id:'pr1',n:'Rohstoff 1',lvl:2},{id:'pr2',n:'Rohstoff 2',lvl:3},{id:'pp1',n:'Betrieb 1',lvl:2},{id:'pp2',n:'Betrieb 2',lvl:4},{id:'pp3',n:'Betrieb 3',lvl:5},
   {id:'well',n:'Brunnen',lvl:1},{id:'waterworks',n:'Wasser',lvl:1},{id:'desal',n:'Entsalzung',lvl:4},{id:'dump',n:'Abfall',lvl:2},{id:'landfill',n:'Deponie',lvl:2},{id:'incin',n:'Verbrennung',lvl:4},{id:'recycle',n:'Recycling',lvl:5}
 ];
-const ICON={deco:'<path d="M12 21v-6M12 15c-4 0-6-2.5-6-5.5S8.5 4 12 3c3.5 1 6 3.5 6 6.5S16 15 12 15z"/><path d="M4 21h16"/>',pr1:'<path d="M12 21V11M12 11c-4 0-6-3-6-6 3 0 6 2 6 6zM12 13c4 0 6-3 6-6-3 0-6 2-6 6z"/>',pr2:'<path d="M4 20l5-9 4 5 3-3 4 7z"/><path d="M14 4l4 4M18 4l-4 4"/>',pp1:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',pp2:'<path d="M3 20V10l5 3V10l5 3V6h4v14z"/><path d="M17 6V3h3v17"/>',pp3:'<rect x="4" y="8" width="16" height="12" rx="1"/><path d="M8 8V5h8v3M9 13h6M9 16h6"/>',well:'<path d="M5 10h14v9H5zM7 10V5h10v5M12 5v6"/><path d="M12 14c-1 1.5-1 2.5 0 3 1-.5 1-1.5 0-3z"/>',waterworks:'<path d="M12 3c-3 4-5 6.5-5 9a5 5 0 0010 0c0-2.5-2-5-5-9z"/><path d="M3 21h18"/>',desal:'<path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/>',dump:'<path d="M4 18h16l-2-6H6z"/><path d="M9 12l1-4 3 2 2-3"/>',landfill:'<path d="M3 19c3-8 6-11 9-11s6 3 9 11z"/><path d="M9 14h2M13 12h2"/>',incin:'<path d="M4 20V10h10v10zM16 20V4h3v16"/><path d="M9 17c-2-1-2-3 0-5 0 2 2 2 0 5z"/>',recycle:'<path d="M7 14l-3 5h7M17 14l3 5h-6M12 4l-3 5M12 4l3 5M8 9h8"/>',
+const ICON={terra:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',icedrill:'<path d="M12 3v13M8 7h8M9 16l3 5 3-5"/><path d="M5 21h14"/>',deco:'<path d="M12 21v-6M12 15c-4 0-6-2.5-6-5.5S8.5 4 12 3c3.5 1 6 3.5 6 6.5S16 15 12 15z"/><path d="M4 21h16"/>',pr1:'<path d="M12 21V11M12 11c-4 0-6-3-6-6 3 0 6 2 6 6zM12 13c4 0 6-3 6-6-3 0-6 2-6 6z"/>',pr2:'<path d="M4 20l5-9 4 5 3-3 4 7z"/><path d="M14 4l4 4M18 4l-4 4"/>',pp1:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',pp2:'<path d="M3 20V10l5 3V10l5 3V6h4v14z"/><path d="M17 6V3h3v17"/>',pp3:'<rect x="4" y="8" width="16" height="12" rx="1"/><path d="M8 8V5h8v3M9 13h6M9 16h6"/>',well:'<path d="M5 10h14v9H5zM7 10V5h10v5M12 5v6"/><path d="M12 14c-1 1.5-1 2.5 0 3 1-.5 1-1.5 0-3z"/>',waterworks:'<path d="M12 3c-3 4-5 6.5-5 9a5 5 0 0010 0c0-2.5-2-5-5-9z"/><path d="M3 21h18"/>',desal:'<path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/>',dump:'<path d="M4 18h16l-2-6H6z"/><path d="M9 12l1-4 3 2 2-3"/>',landfill:'<path d="M3 19c3-8 6-11 9-11s6 3 9 11z"/><path d="M9 14h2M13 12h2"/>',incin:'<path d="M4 20V10h10v10zM16 20V4h3v16"/><path d="M9 17c-2-1-2-3 0-5 0 2 2 2 0 5z"/>',recycle:'<path d="M7 14l-3 5h7M17 14l3 5h-6M12 4l-3 5M12 4l3 5M8 9h8"/>',
   query:'<circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/>',
   bull:'<path d="M3 17V11h6l2-4h5v10z"/><path d="M16 12h3l2 7"/><circle cx="7" cy="19" r="2"/><circle cx="13" cy="19" r="2"/>',
   road:'<path d="M8 3L5 21M16 3l3 18M12 4v3M12 10v3M12 16v3"/>',
@@ -348,6 +349,8 @@ function genTerrain(){
   const flip=Math.random()<.5;let r=Math.random()<.5?5+(Math.random()*10|0):N-15+(Math.random()*9|0),w=3;
   for(let k=0;k<N;k++){for(let j=0;j<w;j++){const p=r+j;if(p>=0&&p<N)t[flip?k*N+p:p*N+k]=WATER;}const s=Math.random();if(s<.2)r--;else if(s<.4)r++;r=clamp(r,2,N-6);if(Math.random()<.12)w=2+(Math.random()*3|0);}
   for(let y=N/2-6;y<N/2+6;y++)for(let x=N/2-6;x<N/2+6;x++){const i=y*N+x;if(t[i]!==WATER)t[i]=GRASS;}
+  if(S.ep===5){for(let i=0;i<N*N;i++)t[i]=GRASS;for(let k=0;k<4;k++){const ang=k*1.57+Math.random(),rr=9+Math.random()*(N/2-14),cx=Math.round(N/2+Math.cos(ang)*rr),cy=Math.round(N/2+Math.sin(ang)*rr),R2=2+Math.random()*1.6;
+    for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const xx=cx+x,yy=cy+y;if(xx>1&&yy>1&&xx<N-2&&yy<N-2&&x*x+y*y<=R2*R2)t[yy*N+xx]=WATER;}}}
   calcWN();
 }
 function calcWN(){for(let y=0;y<N;y++)for(let x=0;x<N;x++){let w=0;for(let dy=-3;dy<=3&&!w;dy++)for(let dx=-3;dx<=3;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<N&&yy<N&&S.ter[yy*N+xx]===WATER){w=1;break;}}wn[y*N+x]=w;}}
@@ -710,7 +713,7 @@ const skyMat=new THREE.ShaderMaterial({
         }
       }
       /* Cyberpunk Ep 4: Electric Neon Smog Horizon Glow + Distant Orbital Megaring */
-      if(uEp>3.5){
+      if((uEp>3.5&&uEp<4.5)){
         float hBand=exp(-abs(h-0.02)*11.5);
         float az=atan(d.z,d.x);
         vec3 cyGlow=mix(vec3(0.08,0.42,0.58),vec3(0.58,0.08,0.44),0.5+0.5*sin(az*2.0+0.8));
@@ -720,6 +723,17 @@ const skyMat=new THREE.ShaderMaterial({
         float ring=smoothstep(0.008,0.001,ringD)*smoothstep(0.05,0.22,h);
         float dash=0.6+0.4*sin(az*28.0+uTime*0.4);
         col+=vec3(0.25,0.85,1.2)*ring*dash*(0.35+0.55*(1.0-uDay));
+      }
+      /* Mars: butterscotch dust sky, blue sunset glow, two small moons, Earth as a blue star */
+      if(uEp>4.5){
+        col=mix(col,col*vec3(1.04,0.92,0.82),0.35);
+        float hz=exp(-abs(h-0.02)*7.0);col+=vec3(0.32,0.18,0.10)*hz*0.35*uDay;
+        if(night>0.02){
+          vec3 m1=normalize(vec3(0.55,0.42,-0.35)),m2=normalize(vec3(-0.6,0.28,0.4)),ea=normalize(vec3(0.2,0.18,0.9));
+          col+=vec3(0.85,0.78,0.7)*smoothstep(0.9993,0.9997,dot(d,m1))*night;
+          col+=vec3(0.75,0.7,0.65)*smoothstep(0.99975,0.99988,dot(d,m2))*night;
+          col+=vec3(0.35,0.6,1.3)*smoothstep(0.99985,0.99995,dot(d,ea))*night*1.4;
+        }
       }
       if(uPost<0.5){
         col=acesSky(col*uExp);
@@ -1187,7 +1201,7 @@ function texPatch(sh,mode){
       float _gSide=_gAN.y<0.55?mix(0.86,1.07,_gSunFace):1.02;
       diffuseColor.rgb*=_gAO*_gSide;
       /* Cyberpunk Ep 4: Wet rain-streaked obsidian metal & brutalist facade contrast + neon street uplight bounce */
-      if(uEp>3.5&&_gPat!=9.0&&_gPat!=10.0){
+      if((uEp>3.5&&uEp<4.5)&&_gPat!=9.0&&_gPat!=10.0){
         float rStreak=gNoise2(vec2(vG_WP.x*6.5+vG_WP.z*6.5,vG_WP.y*1.4));
         if(_gAN.y<0.65){
           diffuseColor.rgb*=mix(0.84,1.12,rStreak);
@@ -1247,7 +1261,7 @@ function texPatch(sh,mode){
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.6,0.65,0.73),_gSnowCov);
       }
       /* Rain wetness darkening & puddles on horizontal surfaces (Cyberpunk stays perpetually rain-slicked) */
-      float _effWet=max(uWet,uEp>3.5?0.46:0.0);
+      float _effWet=max(uWet,(uEp>3.5&&uEp<4.5)?0.46:0.0);
       if(_effWet>0.01){
         float pud=smoothstep(0.32,0.68,gNoise2(vG_WP.xz*0.75));
         _gWet=_effWet*(1.0-_gSnowCov)*mix(0.35,0.72+0.28*pud,smoothstep(0.5,0.9,_gWN.y));
@@ -1292,15 +1306,15 @@ function texPatch(sh,mode){
     sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {
         float wh=gHash2(floor(vec2(vG_WP.x*5.2+vG_WP.z*5.2,vG_WP.y*5.6)));
-        vec3 wTint=uEp>3.5?(wh<0.38?vec3(0.28,1.15,1.45):wh<0.62?vec3(1.38,0.28,0.98):wh<0.82?vec3(1.35,0.82,0.26):vec3(0.92,0.98,1.25)):(uEp<1.5?(wh<0.55?vec3(1.18,0.68,0.28):vec3(1.12,0.82,0.42)):(wh<0.42?vec3(1.08,0.82,0.52):wh<0.76?vec3(1.0,0.94,0.78):vec3(0.76,0.92,1.15)));
+        vec3 wTint=(uEp>3.5&&uEp<4.5)?(wh<0.38?vec3(0.28,1.15,1.45):wh<0.62?vec3(1.38,0.28,0.98):wh<0.82?vec3(1.35,0.82,0.26):vec3(0.92,0.98,1.25)):(uEp<1.5?(wh<0.55?vec3(1.18,0.68,0.28):vec3(1.12,0.82,0.42)):(wh<0.42?vec3(1.08,0.82,0.52):wh<0.76?vec3(1.0,0.94,0.78):vec3(0.76,0.92,1.15)));
         float bright=0.68+0.55*fract(wh*17.3);
         float curtain=0.78+0.22*smoothstep(0.15,0.85,fract(vG_WP.y*5.6));
         totalEmissiveRadiance*=wTint*bright*curtain;
       }`);
   }else if(mode===3){
     sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;',`float _nSeed=gHash2(floor(vG_WP.xz*1.7+vec2(vG_WP.y*2.3)));
-      float _nPulse=uEp>3.5?(0.86+0.18*sin(uTime*(1.6+_nSeed*3.2)+_nSeed*19.0)):1.0;
-      float _nFlk=(uEp>3.5&&_nSeed>0.84&&sin(uTime*27.0+_nSeed*71.0)>0.92)?0.55:1.0;
+      float _nPulse=(uEp>3.5&&uEp<4.5)?(0.86+0.18*sin(uTime*(1.6+_nSeed*3.2)+_nSeed*19.0)):1.0;
+      float _nFlk=((uEp>3.5&&uEp<4.5)&&_nSeed>0.84&&sin(uTime*27.0+_nSeed*71.0)>0.92)?0.55:1.0;
       vec3 totalEmissiveRadiance = emissive * vColor * _nPulse * _nFlk;`);
   }
 }
@@ -1370,13 +1384,13 @@ matGround.onBeforeCompile=sh=>{
         _gSnowG=max(smoothstep(0.68,0.94,vG_NY)*uSnow*(0.8+0.12*n2),altSnow*0.85);
         dc=mix(dc,vec3(0.68,0.72,0.8)*(0.94+0.1*n3),_gSnowG);
         /* Rain wetness & cloud shadows (Cyberpunk urban ground stays rain-slicked & moody) */
-        float _effWG=max(uWet,uEp>3.5?0.48:0.0);
+        float _effWG=max(uWet,(uEp>3.5&&uEp<4.5)?0.48:0.0);
         if(_effWG>0.01){
           float pud=smoothstep(0.35,0.72,tNoise(vG_WP.xz*0.65));
           _gWetG=_effWG*(1.0-_gSnowG)*(0.45+0.55*pud);
           dc*=mix(1.0,0.70,_gWetG*0.68);
         }
-        if(uEp>3.5&&vG_NY>0.9){
+        if((uEp>3.5&&uEp<4.5)&&vG_NY>0.9){
           float cyGrid=smoothstep(0.94,0.99,max(abs(fract(vG_WP.x)-0.5)*2.0,abs(fract(vG_WP.z)-0.5)*2.0));
           dc=mix(dc,dc*0.72,cyGrid*0.25);
         }
@@ -1653,6 +1667,7 @@ const zoneAt=(x,y)=>inb(x,y)&&S.tiles[y*N+x].t>=RES&&S.tiles[y*N+x].t<=IND&&S.ti
 
 /* --- roads --- */
 function roadGeo(b,x,y,water,ch){
+  if(S.ep===5){marsRoad(b,x,y,water,ch);return;}
   if(S.ep===4){cyRoad(b,x,y,water,ch);return;}
   if(S.ep<=1||(S.ep===2&&!water)){epRoad(b,x,y,water,ch,S.ep);return;}
   const d=b.d;b.at(x,y,0,1);const n=[isRoad(x,y-1),isRoad(x+1,y),isRoad(x,y+1),isRoad(x-1,y)],a=.17,A='#474c52',SW='#cfccc4',CU='#b4b0a6',cnt=n.filter(Boolean).length,ay=water?.036:.022,str=cnt===2&&((n[0]&&n[2])||(n[1]&&n[3])),h=(x*73856093^y*19349663)>>>0;
@@ -2076,6 +2091,7 @@ function futureCom(b,r){
 function zoneGeo(b,x,y,T,i,ch){
   const r=rng32(T.v*131+i*7+T.l*977),l=T.l;b.at(x,y,orient(x,y),1);
   if(S.ep===0){stZone(b,T,r,ch);return;}if(S.ep===1){medZone(b,T,r,ch);return;}if(S.ep===2){indZone(b,T,r,ch);return;}
+  if(S.ep===5){marsZone(b,T,r,ch);return;}
   if(S.ep===4){cyZone(b,T,r,ch);return;}
   if(T.t===RES){if(l===1)house(b,r);else if(l===2){if(r()<.45)townhouses(b,r);else apartment(b,r);}else tower(b,r);}
   else if(T.t===COM){if(l===1)shop(b,r);else if(l===2)office(b,r);else skyscraper(b,r);}
@@ -2598,7 +2614,8 @@ function bldGeo(b,ox,oy,id,T,ch){
   const D=DEFS[id];b.at(ox,oy,T.rot||0,D.w);const r=rng32(T.v*977+ox*13+oy);
   if(id==='harbor'){harborGeo(b,T,r,ch);return;}
   if(WATB[id]||GARB[id]){utilGeo(id,b,T,r,ch);return;}
-  if(PSL.includes(id)){prodGeo(id,b,T,r,ch);return;}
+  if(PSL.includes(id)){if(S.ep===5){marsProd(id,b,T,r,ch);return;}prodGeo(id,b,T,r,ch);return;}
+  if(S.ep===5&&(MACC[id]||id==='park'||id==='terra'||id==='icedrill')){marsBld(id,b,T,r,ch);return;}
   {const tb=EPB[S.ep];if(tb&&tb[id]){tb[id](b,T,r,ch);return;}const ow=ONLY_EP[id];if(ow!==undefined&&EPB[ow][id]){EPB[ow][id](b,T,r,ch);return;}}
   switch(id){
     case 'park':{
@@ -2891,7 +2908,7 @@ function calcHeights(){
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){let w=0;for(const [dx,dy] of [[-1,-1],[0,-1],[-1,0],[0,0]]){const x=i+dx,y=j+dy;if(!inb(x,y)||S.ter[y*N+x]===WATER)w++;}
     VH[j*(N+1)+i]=w===4?-.7:0;GN[j*(N+1)+i]=fbm(i*.11+s,j*.11+s);}
 }
-const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',harbor:'#9aa0a6',pr1:null,pr2:null,pp1:null,pp2:null,pp3:null,well:null,waterworks:null,desal:null,dump:null,landfill:null,incin:null,recycle:null,mill:null,farm:null,fishery:'#b5a58a',cathedral:'#9d968a',hunter:null,field:null,stonecircle:null,steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
+const GA=lin('#4f9a37'),GB2=lin('#7fbf4e'),SAND=lin('#dcc995'),BGC={park:'#7cc35a',police:'#c4c8cc',fire:'#c9c4bc',school:'#d9d2bc',hospital:'#d6dade',stadium:'#bdbfb8',coal:'#99968d',wind:null,solar:'#a6a497',fusion:'#c9ced3',harbor:'#9aa0a6',terra:null,icedrill:null,pr1:null,pr2:null,pp1:null,pp2:null,pp3:null,well:null,waterworks:null,desal:null,dump:null,landfill:null,incin:null,recycle:null,mill:null,farm:null,fishery:'#b5a58a',cathedral:'#9d968a',hunter:null,field:null,stonecircle:null,steam:'#7a7570',hydro:'#8a8378',expo:'#c9b48a',bus:null,metro:'#d9d3c5',hotel:'#cfc8bb',ferris:'#cfe0a8',casino:'#c9c3b8',tech:'#bcd99a',mine:'#8b7d6b',spaceport:'#b7bcc2',arco:'#c4c8cc',elevator:'#c9ced3'};
 function waterNb(x,y){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(inb(xx,yy)&&S.ter[yy*N+xx]===WATER)return 1;}return 0;}
 /* Shoreline Distance Texture (O(N^2) 2-pass Chamfer transform -> smooth turquoise shallows & animated foam) */
 const shoreData=new Uint8Array(N*N*4);
@@ -2937,7 +2954,8 @@ function buildGround(){
       {ga:'#44782e',gb:'#72a040',res:'#768c48',com:'#9c9078',ind:'#80725b',wat:'#385c58'},
       {ga:'#497a34',gb:'#6e9444',res:'#7d8f58',com:'#a39b8e',ind:'#6e6962',wat:'#3f595a'},
       {ga:'#4f9a37',gb:'#7fbf4e',res:'#8fcb69',com:'#c4c3bd',ind:'#b0ab9f',wat:'#4f6b62'},
-      {ga:'#162c32',gb:'#203e40',res:'#171d27',com:'#121620',ind:'#161920',wat:'#071926'}
+      {ga:'#162c32',gb:'#203e40',res:'#171d27',com:'#121620',ind:'#161920',wat:'#071926'},
+      {ga:'#8a4a2c',gb:'#a85e38',res:'#94664e',com:'#9a7a68',ind:'#84584a',wat:'#c8dce4'}
     ][S.ep]||{ga:'#4f9a37',gb:'#7fbf4e',res:'#8fcb69',com:'#c4c3bd',ind:'#b0ab9f',wat:'#4f6b62'};
     if(T.f)base=lin('#3a332c');
     else if(te===WATER)mode=2;
@@ -2948,9 +2966,10 @@ function buildGround(){
     else if(T.t===IND&&T.l)base=lin(epG.ind);
     const beach=!base&&mode===0&&waterNb(x,y),forest=te===FOREST&&T.t===E,zone=T.t>=RES&&T.t<=IND&&!T.l;
     let cs=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].map(([vx,vy])=>{const j=vy*(N+1)+vx,g=GN[j],h=VH[j],ao=1-Math.min(.22,occ[j]);
-      if(mode===2)return h<0?mixc(lin(epG.wat),lin('#7d8a6c'),g*.6):SAND;
+      const SND=S.ep===5?lin('#c9a088'):SAND;
+      if(mode===2)return h<0?mixc(lin(epG.wat),lin(S.ep===5?'#e8eef0':'#7d8a6c'),g*.6):SND;
       if(base){const f=(.92+g*.16)*ao;return [base[0]*f,base[1]*f,base[2]*f];}
-      let c=mixc(lin(epG.ga),lin(epG.gb),clamp(g*1.35-.2,0,1));if(forest)c=mixc(c,lin('#4b7f34'),.55);if(beach)c=mixc(c,SAND,.7);if(zone)c=mixc(c,lin(ZCOL[T.t]),.18);return [c[0]*ao,c[1]*ao,c[2]*ao];});
+      let c=mixc(lin(epG.ga),lin(epG.gb),clamp(g*1.35-.2,0,1));if(forest)c=mixc(c,lin('#4b7f34'),.55);if(beach)c=mixc(c,SND,.7);if(zone)c=mixc(c,lin(ZCOL[T.t]),.18);return [c[0]*ao,c[1]*ao,c[2]*ao];});
     if(!inLand(x,y))cs=cs.map(c=>{const g2=(c[0]+c[1]+c[2])/3;return [(c[0]*.55+g2*.45)*.62,(c[1]*.55+g2*.45)*.62,(c[2]*.55+g2*.45)*.66];});
     const ps=[[x,VH[y*(N+1)+x],y],[x+1,VH[y*(N+1)+x+1],y],[x+1,VH[(y+1)*(N+1)+x+1],y+1],[x,VH[(y+1)*(N+1)+x],y+1]];
     for(const [a,b,c] of [[0,2,1],[0,3,2]]){const A=ps[a],B=ps[b],Cc=ps[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=Cc[0]-A[0],vy=Cc[1]-A[1],vz=Cc[2]-A[2];
@@ -2967,13 +2986,13 @@ let outMesh=null;
 function buildOutside(){
   if(outMesh){scene.remove(outMesh);outMesh.geometry.dispose();}
   const st=MOBILE?2:1.5,a=-90,n=Math.round((N+180)/st)+1,P=new Float32Array(n*n*3),C=new Float32Array(n*n*3),idx=[],s=Math.random()*900;
-  const col=(h)=>h<-.12?lin('#9d9268'):h<.35?lin('#dcc995'):h<3.2?lin('#5f9440'):h<7.5?lin('#466e35'):h<13?lin('#7c7b72'):lin('#eef2f7');
+  const col=S.ep===5?(h=>h<.35?lin('#b0683e'):h<3.2?lin('#a05a34'):h<7.5?lin('#8a4a2c'):h<13?lin('#74402a'):lin('#d8c8bc')):(h)=>h<-.12?lin('#9d9268'):h<.35?lin('#dcc995'):h<3.2?lin('#5f9440'):h<7.5?lin('#466e35'):h<13?lin('#7c7b72'):lin('#eef2f7');
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=a+i*st,z=a+j*st,k=(j*n+i)*3;let h;
     if(x>.5&&x<N-.5&&z>.5&&z<N-.5)h=-3;
     else{const dx=Math.max(0,-x,x-N),dz=Math.max(0,-z,z-N),d=Math.hypot(dx,dz),m=fbm(x*.024+s,z*.024+s),m2=fbm(x*.058+s*2,z*.058);
       /* Ridged multifractal Alpine peaks */
       const ridge=1.0-Math.abs(fbm(x*.032+s*1.4,z*.032-s*.7)*2.0-1.0);
-      h=Math.max(.02-d*.1,-2.4);if(d<3){const tx=clamp(Math.floor(x),0,N-1),tz=clamp(Math.floor(z),0,N-1);if(S.ter[tz*N+tx]===WATER)h=Math.min(h,-.45);}
+      h=Math.max(.02-d*.1,-2.4);if(S.ep===5)h=Math.max(h,.06+fbm(x*.09,z*.09)*.5);if(d<3&&S.ep!==5){const tx=clamp(Math.floor(x),0,N-1),tz=clamp(Math.floor(z),0,N-1);if(S.ter[tz*N+tx]===WATER)h=Math.min(h,-.45);}
       const mt=sm(15,46,d)*Math.max(0,m-.34)*(44+ridge*ridge*32);if(mt>0)h=Math.max(h,mt-1.2);if(d>7&&m2>.66)h=Math.max(h,(m2-.66)*17-.6);}
     P[k]=x;P[k+1]=h;P[k+2]=z;const c=col(h),f=.9+vn(x*.3,z*.3)*.2;C[k]=c[0]*f;C[k+1]=c[1]*f;C[k+2]=c[2]*f;}
   for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const A=j*n+i,B=A+1,Cc=A+n+1,D=A+n;idx.push(A,Cc,B,A,D,Cc);}
@@ -3093,7 +3112,7 @@ const waterMat=new THREE.ShaderMaterial({
         col+=cRefl*wRip*(0.12+0.34*cityNear)*(1.0-uDay);
       }
       /* Cyberpunk Ep 4: Shimmering Neon Cyan & Magenta City Reflections on Ripples */
-      if(uEp>3.5){
+      if((uEp>3.5&&uEp<4.5)){
         float cityNear=1.0-smoothstep(0.05,0.85,shoreD);
         float wRip=sin(vWP.x*1.9+n1.x*5.5+uTime*1.3)*cos(vWP.z*1.7+n2.y*5.5-uTime*1.1);
         float sh1=pow(max(0.0,wRip),3.0);
@@ -3186,7 +3205,7 @@ const wakeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
 const wakeMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.5,.55).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.65,depthWrite:false,toneMapped:false}),32);
 wakeMesh.count=0;wakeMesh.renderOrder=2;wakeMesh.frustumCulled=false;scene.add(wakeMesh);
-function updBoats(dt,now){let wn2=0;for(let k=0;k<boats.length;k++){const B=boats[k];B.t+=B.dir*B.sp*dt/1000;if(B.t>N+12||B.t<-12){B.dir*=-1;B.t=clamp(B.t,-12,N+12);}
+function updBoats(dt,now){let wn2=0;for(let k=0;k<boats.length;k++){const B=boats[k];B.m.visible=S.ep!==5;if(S.ep===5)continue;B.t+=B.dir*B.sp*dt/1000;if(B.t>N+12||B.t<-12){B.dir*=-1;B.t=clamp(B.t,-12,N+12);}
   let x,z,dx=0,dz=0;switch(B.side){case 0:x=B.t;z=-B.off;dx=B.dir;break;case 1:x=N+B.off;z=B.t;dz=B.dir;break;case 2:x=B.t;z=N+B.off;dx=B.dir;break;default:x=-B.off;z=B.t;dz=B.dir;}
   const ang=Math.atan2(-dz,dx);
   B.m.position.set(x,-.07+Math.sin(now*.002+k)*.02,z);B.m.rotation.set(Math.sin(now*.0013+k)*.04,ang,0);
@@ -3440,7 +3459,8 @@ const EP_ATM={
   1:{top:'#2c64b8',hor:'#dfc9a4',bot:'#224a6c',sun:'#ffe4ba',gnd:'#58663a',watD:'#104062',watS:'#2c8e9a',fog:[142,500],exp:1.01,grade:[1.04,1.01,0.94]},
   2:{top:'#3c4a58',hor:'#b89d82',bot:'#2d343a',sun:'#ffc282',gnd:'#4a4238',watD:'#142c36',watS:'#345860',fog:[92,360],exp:0.99,grade:[1.06,0.98,0.90]},
   3:{top:'#2874dc',hor:'#c4e2fa',bot:'#1e5c88',sun:'#fff5e4',gnd:'#526e40',watD:'#0e446c',watS:'#2aa6ae',fog:[175,630],exp:1.01,grade:[1.00,1.01,1.02]},
-  4:{top:'#080c24',hor:'#2c1c48',bot:'#070c1c',sun:'#ffc8a2',gnd:'#181e30',watD:'#061626',watS:'#0e485e',fog:[115,440],exp:1.08,grade:[0.99,0.98,1.08]}
+  4:{top:'#080c24',hor:'#2c1c48',bot:'#070c1c',sun:'#ffc8a2',gnd:'#181e30',watD:'#061626',watS:'#0e485e',fog:[115,440],exp:1.08,grade:[0.99,0.98,1.08]},
+  5:{top:'#8a6450',hor:'#e0b088',bot:'#6a4030',sun:'#fff2e0',gnd:'#8a4a2c',watD:'#8fb0c0',watS:'#e4f0f4',fog:[120,460],exp:1.0,grade:[1.05,0.99,0.93]}
 };
 function lighting(){
   const epA=EP_ATM[S.ep]||EP_ATM[3];
@@ -3521,7 +3541,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gPlane=new THREE.Plane(n
 function groundAt(px,py){ndc.set(px/W*2-1,-(py/H)*2+1);ray.setFromCamera(ndc,camera);return ray.ray.intersectPlane(gPlane,new THREE.Vector3());}
 function drawMini(){
   const d=img.data;
-  for(let i=0;i<N*N;i++){const T=S.tiles[i],te=S.ter[i];let c=te===WATER?[59,136,201]:te===FOREST?[52,118,52]:[124,188,87];
+  for(let i=0;i<N*N;i++){const T=S.tiles[i],te=S.ter[i];let c=S.ep===5?(te===WATER?[220,235,240]:[176,98,60]):te===WATER?[59,136,201]:te===FOREST?[52,118,52]:[124,188,87];
     if(T.t===ROAD)c=[80,84,88];else if(T.t===WIRE)c=[150,130,90];else if(T.t===RES)c=T.l?[40,150,72]:[150,210,150];else if(T.t===COM)c=T.l?[45,105,210]:[150,180,235];else if(T.t===IND)c=T.l?[215,155,20]:[235,210,140];else if(T.t===BLD)c=[205,90,70];else if(T.t===RUB)c=[120,110,100];if(T.f)c=[255,100,20];
     d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255;}
   octx.putImageData(img,0,0);
@@ -3744,9 +3764,9 @@ function polCost(){let c=0;for(const p of POLS){if(p.flat){if(S.pol[p.id])c+=p.f
 function anyPol(k){if(S.pol[k])return true;return S.dist.some(d=>d&&d.pol[k]);}
 function activePolCount(){let n=Object.values(S.pol).filter(Boolean).length;for(const d of S.dist)if(d)n+=Object.values(d.pol).filter(Boolean).length;return n;}
 /* --- great works --- */
-const GW={stonecircle:{st:[2000,3000,5000],up:20,ep:0},expo:{st:[5000,8000,12000],up:60,ep:2},spaceport:{st:[8000,12000,16000],up:100,ep:3},arco:{st:[10000,15000,20000],up:120,ep:4},elevator:{st:[15000,22000,30000],up:150,ep:4},cathedral:{st:[3000,5000,8000],up:40,ep:1}};
+const GW={terra:{st:[18000,26000,36000],up:160,ep:5},stonecircle:{st:[2000,3000,5000],up:20,ep:0},expo:{st:[5000,8000,12000],up:60,ep:2},spaceport:{st:[8000,12000,16000],up:100,ep:3},arco:{st:[10000,15000,20000],up:120,ep:4},elevator:{st:[15000,22000,30000],up:150,ep:4},cathedral:{st:[3000,5000,8000],up:40,ep:1}};
 /* the epoch's final great work needs a real city behind it: population per stage */
-const GWPOP={0:[300,600,1000],1:[1200,2500,4000],2:[4000,7000,10000],3:[10000,16000,24000],4:[20000,32000,45000]};
+const GWPOP={0:[300,600,1000],1:[1200,2500,4000],2:[4000,7000,10000],3:[10000,16000,24000],4:[20000,32000,45000],5:[8000,14000,20000]};
 const gwNeed=(id,l)=>EPD().final===id?(GWPOP[S.ep]||[0,0,0])[l]||0:0;const GWM=id=>EPD().final===id?10:6;
 const gwDone=id=>{for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T.l>=3&&T.pw;}return false;};
 function gwTile(id){for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T;}return null;}
@@ -3775,6 +3795,7 @@ function xIncome(){const c=S.cnt,o={};const pw=id=>{let n=0;for(let i=0;i<N*N;i+
   if(S.riders&&!S.pol.free)o['Fahrkarten']=Math.round(S.riders*.1);
   if(gwDone('spaceport'))o['Raumfahrt']=1500;
   if(gwDone('elevator'))o['Weltraumlift']=3000;
+  if(gwDone('terra'))o['Terraforming']=4000;
   if(S.nb.sell)o['Stromverkauf']=Math.round(S.nb.sell*.35);
   if(S.nbGoodsInc)o['Güter an Nachbarn']=S.nbGoodsInc;if(S.shipInc)o['Seehandel']=S.shipInc;
   return o;}
@@ -3831,7 +3852,7 @@ function nbMonthly(){S.nbGoodsInc=0;if(S.nb.gd){const g=Math.min(S.goods||0,S.nb
   if(S.nb.sell&&S.pneed>S.pcap){S.nb.sell=0;calcPower();msg('Stromverkauf an Waldheim gestoppt: Deine eigene Stadt braucht den Strom.');}}
 /* --- weather & seasons --- */
 const WXN=['Sonnig','Bewölkt','Regen','Schnee','Gewitter'];
-function wxDaily(){if(--S.wxT>0)return;const s=Math.floor(((S.mon+1)%12)/3),r=Math.random();
+function wxDaily(){if(--S.wxT>0)return;if(S.ep===5){S.wx=Math.random()<.7?0:1;S.wxT=3+(Math.random()*6|0);return;}const s=Math.floor(((S.mon+1)%12)/3),r=Math.random();
   const P=[[.3,.3,0,.4,0],[.45,.25,.25,0,.05],[.6,.15,.1,0,.15],[.3,.3,.35,0,.05]][s];let a=0,w=0;for(let k=0;k<5;k++){a+=P[k];if(r<a){w=k;break;}}
   S.wx=w;S.wxT=3+(Math.random()*6|0);}
 /* --- daily / monthly hooks --- */
@@ -3856,7 +3877,8 @@ const EP_DIS={
   1:['plague','greatfire','flood','quake'],
   2:['greatfire','strike','quake','flood'],
   3:['quake','tornado','flood','meteor'],
-  4:['solarstorm','meteor','tornado','quake']
+  4:['solarstorm','meteor','tornado','quake'],
+  5:['solarstorm','meteor','tornado']
 };
 function devTiles(){const o=[];for(let i=0;i<N*N;i++)if(dev(S.tiles[i]))o.push(i);return o;}
 function dmg(i,hard){const T=S.tiles[i];if(T.t===BLD&&DEFS[T.b]&&DEFS[T.b].gw)return 0;
@@ -3949,7 +3971,7 @@ ${skipLog.length?`<ul>${skipLog.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join('')
 /* --- weather particles & season look --- */
 let lightT=0;
 function updWeather(dt,now){
-  const m=S.mon+S.day/30,snowT=[1,.85,.25,0,0,0,0,0,0,0,.1,.6][S.mon]*(S.wx===3?1:.85),autT=[0,0,0,0,0,0,0,0,.3,.85,.6,0][S.mon];
+  const m=S.mon+S.day/30,snowT=[1,.85,.25,0,0,0,0,0,0,0,.1,.6][S.mon]*(S.wx===3?1:.85)*(S.ep===5?0:1),autT=[0,0,0,0,0,0,0,0,.3,.85,.6,0][S.mon]*(S.ep===5?0:1);
   const k=Math.min(1,dt*.0015);SEAS.snow.value+=(snowT-SEAS.snow.value)*k;SEAS.aut.value+=(autT*(1-SEAS.snow.value)-SEAS.aut.value)*k;
   const wet=S.wx===2||S.wx===4,sn=S.wx===3;wxOv+=(((S.wx>=1)?(S.wx===1?.45:1):0)-wxOv)*Math.min(1,dt*.001);
   if((wet||sn)&&cam.dist<120){const n=Math.round((MOBILE?.45:1)*(sn?2.2:3.5)*dt/16),R0=Math.min(30,cam.dist*.7);
@@ -3971,11 +3993,11 @@ function shakeCam(dt){if(shakeT<=0)return;shakeT-=dt;const a=shakeA*Math.min(1,s
 /* --- neighbour skylines --- */
 let nbGroup=null;
 function buildNeighbors(){if(nbGroup){scene.remove(nbGroup);nbGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
-  nbGroup=new THREE.Group();const ray=new THREE.Raycaster(),bx=new THREE.BoxGeometry(1,1,1),mt=new THREE.MeshStandardMaterial({color:linC(['#a08a68','#b59a7a','#a8705a','#c9cfd6','#1b2236'][S.ep]||'#c9cfd6'),roughness:.8});
+  nbGroup=new THREE.Group();const ray=new THREE.Raycaster(),bx=new THREE.BoxGeometry(1,1,1),mt=new THREE.MeshStandardMaterial({color:linC(['#a08a68','#b59a7a','#a8705a','#c9cfd6','#1b2236','#cdbfb2'][S.ep]||'#c9cfd6'),roughness:.8});
   const spots=[[N/2,-34],[N+34,N/2],[N/2,N+34]];
   spots.forEach(([cx,cz],k)=>{const im=new THREE.InstancedMesh(bx,mt,40),o=new THREE.Object3D();let n=0;
     for(let q=0;q<40;q++){const x=cx+(Math.random()-.5)*22,z=cz+(Math.random()-.5)*22;ray.set(new THREE.Vector3(x,80,z),new THREE.Vector3(0,-1,0));const h=outMesh?ray.intersectObject(outMesh)[0]:null;const y=h?h.point.y:0;if(y<.2)continue;
-      const d=Math.hypot(x-cx,z-cz),hh=(1.5+Math.random()*5)*(1.4-d/16)*([.15,.35,.6,1,1.4][S.ep]||1);o.position.set(x,y+hh/2-.3,z);o.scale.set(1+Math.random()*1.4,hh,1+Math.random()*1.4);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
+      const d=Math.hypot(x-cx,z-cz),hh=(1.5+Math.random()*5)*(1.4-d/16)*([.15,.35,.6,1,1.4,.5][S.ep]||1);o.position.set(x,y+hh/2-.3,z);o.scale.set(1+Math.random()*1.4,hh,1+Math.random()*1.4);o.updateMatrix();im.setMatrixAt(n++,o.matrix);}
     im.count=n;im.castShadow=false;nbGroup.add(im);
     const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='rgba(20,24,30,.72)';g.beginPath();g.roundRect?g.roundRect(8,24,496,80,40):g.rect(8,24,496,80);g.fill();g.fillStyle='#fff';g.font='900 52px Nunito,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(NB[k].n,256,66);
     const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(14,3.5,1);ray.set(new THREE.Vector3(cx,80,cz),new THREE.Vector3(0,-1,0));const h=outMesh?ray.intersectObject(outMesh)[0]:null;sp.position.set(cx,(h?h.point.y:0)+11,cz);nbGroup.add(sp);});
@@ -4114,7 +4136,7 @@ $('#mis').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if
   renderMis();ui();});
 
 /* =================== EPOCHS =================== */
-const ONLY_EP={hunter:0,field:0,stonecircle:0,mill:1,farm:1,fishery:1,cathedral:1,steam:2,hydro:2,expo:2};
+const ONLY_EP={terra:5,icedrill:5,hunter:0,field:0,stonecircle:0,mill:1,farm:1,fishery:1,cathedral:1,steam:2,hydro:2,expo:2};
 const EPOCHS={
   0:{id:0,n:'Frühzeit',cur:'Muscheln',curS:'🐚',year:-3000,food:1,pw:'Nahrung',pu:'Körbe',next:1,final:'stonecircle',hint:'Baue eine Jägerhütte an einen Pfad.',
     welcome:'Willkommen in der Frühzeit! Lege Pfade an, baue Hütten und eine Jägerhütte für Nahrung.',
@@ -4149,13 +4171,23 @@ const EPOCHS={
   3:{id:3,n:'Moderne',cur:'Euro',curS:'€',year:2000,pw:'Strom',pu:'MW',next:4,final:'spaceport',hint:'Baue ein Windrad oder ein Kohlekraftwerk an eine Straße.',
     welcome:'Willkommen in der Moderne! Starte mit einer Straße, Zonen und einem Kraftwerk.',
     gwNote:'Baue den Raumhafen in 3 Bauetappen – damit beginnt die Zukunft.'},
-  4:{id:4,n:'Zukunft',cur:'Credits',curS:'₡',year:2100,pw:'Energie',pu:'MW',next:null,final:'elevator',hint:'Baue ein Windrad oder einen Solarpark an eine Straße.',
+  4:{id:4,n:'Zukunft',cur:'Credits',curS:'₡',year:2100,pw:'Energie',pu:'MW',next:5,final:'elevator',hint:'Baue ein Windrad oder einen Solarpark an eine Straße.',
     welcome:'Willkommen in der Zukunft! Saubere Energie, Schwebebahnen und Wolkenkratzer warten auf dich.',
     tools:{query:1,bull:1,road:1,wire:1,res:1,com:1,ind:1,wind:1,solar:1,dist:2,park:2,police:2,bus:2,fire:3,school:3,fusion:4,hospital:4,metro:4,hotel:5,stadium:5,ferris:5,tech:6,casino:6,arco:7,elevator:9},
     names:{bus:'Schwebebus-Halt',metro:'Hyperloop-Station',wind:'Windturbine',police:'Sicherheitszentrale',hospital:'Medizentrum'},
     tn:{bus:'Schwebebus',metro:'Hyperloop'},nb:['Neo-Hafen','Orbitalstadt Helios','Arcadia'],
     ships:['Frachtdrohne „Orbit“','Hyperloop-Fracht','Mondfrachter „Selene“','Magnetzug Nord'],
-    gwNote:'Baue die Arkologie und als Krönung den Weltraumlift – damit ist deine Zeitreise vollendet.'}
+    gwNote:'Baue den Weltraumlift in 3 Bauetappen – über ihn bricht die Menschheit zum Mars auf.'},
+  5:{id:5,n:'Weltraumkolonie',cur:'Credits',curS:'₡',year:2250,pw:'Energie',pu:'MW',next:null,final:'terra',hint:'Baue einen Solarpark an eine Rover-Piste.',
+    welcome:'Willkommen auf dem Mars! Lege Rover-Pisten an, baue Habitate, Solarparks und ein Sauerstoffwerk – ohne Luft und Wasser überlebt hier niemand.',
+    tools:{query:1,bull:1,road:1,res:1,com:1,ind:1,solar:1},
+    names:{park:'Gewächshaus-Kuppel',police:'Sicherheitsposten',fire:'Druckleck-Team',school:'Akademie',hospital:'Medizinmodul',stadium:'Low-G-Arena',hotel:'Besucherzentrum',bus:'Rover-Station',metro:'Magnetbahn-Tunnel',solar:'Solarfeld',fusion:'Fusionsreaktor',tech:'Forschungsstation',dist:'Sektor'},
+    tn:{road:'Piste',res:'Habitate',com:'Kuppelmarkt',ind:'Bergbau',park:'Gewächshaus',police:'Sicherheit',fire:'Notfall',school:'Akademie',hospital:'Medizin',stadium:'Arena',hotel:'Besucher',bus:'Rover',metro:'Tunnelbahn',solar:'Solar',fusion:'Fusion',tech:'Forschung',dist:'Sektor',terra:'Terraformer',icedrill:'Eisbohrer'},
+    zn:{3:'Habitatzone',4:'Kuppelmarkt',5:'Bergbauzone'},fac:{arb:'Techniker',wir:'Konzerne',umw:'Biologen',sic:'Sicherheit',fam:'Familien'},
+    nb:['Kolonie Ares','Station Phobos','Erde (Mission Control)'],
+    wishT:{park:'eine Gewächshaus-Kuppel',police:'einen Sicherheitsposten',fire:'ein Druckleck-Team',school:'eine Akademie',hospital:'ein Medizinmodul'},
+    ships:['Frachter „Ares I“','Erdtransport „Hope“','Asteroidenschlepper'],
+    gwNote:'Baue den Terraformer in 3 Bauetappen – damit ist deine Zeitreise von der Steinzeit bis zum Mars vollendet.'}
 };
 EPOCHS[3].tools=Object.fromEntries(TOOLS.filter(t=>ONLY_EP[t.id]===undefined&&!['fusion','arco','elevator'].includes(t.id)).map(t=>[t.id,t.lvl||1]));
 const EPD=()=>EPOCHS[S.ep]||EPOCHS[3];
@@ -4274,7 +4306,27 @@ const MIS_MED=[
   {id:'m_pop5000',t:'Reichsstadt',d:'Erreiche 5.000 Einwohner.',g:5000,v:()=>S.pop,m:6000,x:180},
   {id:'m_cath',t:'Zum Himmel empor',d:'Vollende die Kathedrale (3 Bauetappen). Danach beginnt eine neue Epoche!',g:3,v:()=>{const T=gwTile('cathedral');return T?T.l:0;},m:10000,x:300,l:7}
 ];
-const curMis=()=>[MIS_STONE,MIS_MED,MIS_IND,MIS_MOD,MIS_FUT][S.ep]||MIS_MOD;
+const MIS_MARS=[
+  MI('x_road','Landezone','Lege 12 Felder Rover-Pisten an.',12,()=>S.roads,600,30),
+  MI('x_pw','Sonnenstrom','Baue ein Solarfeld an eine Piste.',1,()=>S.cnt.solar||0,800,30),
+  MI('x_res','Erste Habitate','Weise 10 Habitatfelder aus.',10,()=>S.zr,600,30),
+  MI('x_air','Luft zum Atmen','Baue ein Sauerstoffwerk – ohne Lebenserhaltung wachsen die Habitate nicht.',1,()=>S.cnt.waterworks||0,1000,40),
+  MI('x_pop100','Hundert Pioniere','Erreiche 100 Marsianer.',100,()=>S.pop,1200,50),
+  MI('x_ind','Bergbau','Weise 8 Bergbaufelder aus.',8,()=>S.zi,800,30),
+  MI('x_com','Kuppelmarkt','Schaffe 30 Arbeitsplätze im Kuppelmarkt.',30,()=>S.jc,800,40),
+  MI('x_park','Grün unter Glas','Baue 2 Gewächshaus-Kuppeln.',2,()=>S.cnt.park||0,800,40),
+  MI('x_rec','Nichts geht verloren','Baue einen Recycler.',1,()=>S.cnt.recycle||0,1200,50),
+  MI('x_police','Sicherheit','Baue einen Sicherheitsposten.',1,()=>S.cnt.police||0,1200,50),
+  MI('x_pop1k','Tausend Marsianer','Erreiche 1.000 Einwohner.',1000,()=>S.pop,3000,90),
+  MI('x_fire','Druckleck!','Baue ein Druckleck-Team.',1,()=>S.cnt.fire||0,1500,60),
+  MI('x_school','Marsgeborene','Baue eine Akademie.',1,()=>S.cnt.school||0,1500,60),
+  MI('x_hosp','Medizin','Baue ein Medizinmodul.',1,()=>S.cnt.hospital||0,2000,70),
+  MI('x_ice','Eis aus der Tiefe','Baue einen Eisbohrer an einem Eissee.',1,()=>S.cnt.icedrill||0,3000,90),
+  MI('x_fus','Fusionsenergie','Baue einen Fusionsreaktor.',1,()=>S.cnt.fusion||0,4000,100),
+  MI('x_pop5k','Marsstadt','Erreiche 5.000 Einwohner.',5000,()=>S.pop,8000,200),
+  MI('x_pop12k','Hauptstadt des Mars','Erreiche 12.000 Einwohner.',12000,()=>S.pop,15000,300),
+  MI('x_terra','Ein neuer Himmel','Stelle den Terraformer fertig – die Krönung deiner Zeitreise!',3,()=>{const T=gwTile('terra');return T?T.l:0;},60000,1000,10)];
+const curMis=()=>[MIS_STONE,MIS_MED,MIS_IND,MIS_MOD,MIS_FUT,MIS_MARS][S.ep]||MIS_MOD;
 /* --- carts for the medieval epoch --- */
 function cartParts(type){const o=[],w=.04;
   const pr=(prof,z0,z1,o2)=>{const c=[0,0,(z0+z1)/2];for(const p of prof){c[0]+=p[0]/prof.length;c[1]+=p[1]/prof.length;}for(const f of prismF(prof,z0,z1))o.push(Object.assign({f,c},o2));};
@@ -4296,7 +4348,7 @@ function cartGeoOf(type){const b=new GB();for(const p of cartParts(type))b.poly(
 const cartGeos=[cartGeoOf('wagon'),cartGeoOf('cart')],MEDC=['#efe6d2','#c9b28a','#a8452f','#e8dcc0','#7a8a5a','#d9cba8','#b5392d','#5a6b8a'];
 CARDEF.old={w:.04,wr:.026,wx:.064,body:[[-.1,.03],[.1,.03],[.104,.058],[.06,.064],[-.1,.066]],cab:[[-.085,.064],[.025,.064],[.025,.13],[-.085,.13]],roof:[[-.09,.125],[.03,.125],[.03,.137],[-.09,.137]]};
 carGeos.old=carGeoOf('old');const OLDC=['#1f2a33','#3a2a20','#5a1f1f','#1f3a2a','#2b2e33','#4a3a2a','#2a2f4a','#6b6259'];
-function setVehicles(){const e=S.ep;carMeshes.forEach((m,k)=>{m.geometry=e===1?cartGeos[k%2]:e===2?(k%2?cartGeos[0]:carGeos.old):e===4?podGeo:carGeos[CARTYPE[k]];m.material[0].color.copy(linC(e===1?MEDC[k]:e===2?(k%2?MEDC[k]:OLDC[k]):e===4?CYC[k%CYC.length]:CARC[k]));});}
+function setVehicles(){const e=S.ep;carMeshes.forEach((m,k)=>{m.geometry=e===1?cartGeos[k%2]:e===2?(k%2?cartGeos[0]:carGeos.old):e===5?roverGeo:e===4?podGeo:carGeos[CARTYPE[k]];m.material[0].color.copy(linC(e===1?MEDC[k]:e===2?(k%2?MEDC[k]:OLDC[k]):e===5?MARC[k%MARC.length]:e===4?CYC[k%CYC.length]:CARC[k]));});}
 const foodTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(25,25,25,.85)';g.beginPath();g.arc(32,32,29,0,6.2832);g.fill();g.strokeStyle='#ffd400';g.lineWidth=3;g.stroke();
   g.fillStyle='#e8b04a';g.beginPath();g.ellipse(32,36,17,11,0,0,6.2832);g.fill();g.fillStyle='#b97a2a';for(let k=0;k<3;k++){g.save();g.translate(22+k*10,31);g.rotate(-.5);g.fillRect(-1.5,-5,3,10);g.restore();}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;})();
@@ -4313,21 +4365,21 @@ function applyEpoch(){const E=EPD();document.documentElement.dataset.ep=String(S
   if(S.ep===4){S.era=1;if(dayMode==='auto')cyc=.62;}if(S.ep<3)S.era=0;if(!inEp(tool))tool='road';if(typeof CY_FX!=='undefined')CY_FX.mark();if(typeof EP_FX!=='undefined')EP_FX.mark();}
 /* --- epoch completion & campaign --- */
 function epochDone(){S.epDone=1;if(S.scen){msg('Wahrzeichen vollendet! Im Szenario bleibst du in dieser Epoche.');return;}const E=EPD(),nx=EPOCHS[E.next];
-  if(!nx){openModal(`<h2>Zeitreise vollendet!</h2><p>Vom ersten Lagerfeuer bis zum Weltraumlift – du hast eine Stadt durch alle Epochen geführt. ${esc(S.name)} ist ein Wunder der Menschheit.</p><p class="note">Du kannst einfach weiterspielen oder unter „Neu“ eine neue Zeitreise beginnen.</p><div class="row"><button class="btn pri" data-close>Weiterspielen</button></div>`);addXP(500);return;}
+  if(!nx){openModal(`<h2>Zeitreise vollendet!</h2><p>Vom ersten Lagerfeuer bis zum Terraforming des Mars – du hast die Menschheit durch alle Epochen geführt. ${esc(S.name)} ist ein Wunder der Menschheit.</p><p class="note">Du kannst einfach weiterspielen oder unter „Neu“ eine neue Zeitreise beginnen.</p><div class="row"><button class="btn pri" data-close>Weiterspielen</button></div>`);addXP(500);return;}
   openModal(`<h2>${E.n} gemeistert!</h2><p>${esc(S.name)} ist prächtig gewachsen. Die Zeit schreitet voran – es beginnt die <b>${nx.n}</b>.</p>
 <p class="note">Du entscheidest: Gründest du eine neue Stadt, oder wächst ${esc(S.name)} mit in die neue Zeit? Deine Erfolge nimmst du so oder so mit. Du kannst auch erst noch weiterspielen – der Übergang wartet im Rathaus (Stadt).</p>
 <div class="row"><button class="btn pri" id="goEp">Weiter in die ${nx.n}</button><button class="btn" data-close>Noch bleiben</button></div>`);$('#goEp').onclick=askNextEpoch;}
 function askNextEpoch(){const nx=EPOCHS[EPD().next];if(!nx)return;
   openModal(`<h2>Auf in die ${nx.n}</h2><p>Wie soll es weitergehen?</p>
-<div class="mc"><b>Neue Stadt gründen</b><p>Du beginnst auf frischem Land. ${esc(S.name)} kommt in deine Chronik, du bekommst Startgeld als Erbe.</p><label for="enm"><b>Name der neuen Stadt</b></label><input type="text" id="enm" maxlength="24" value="${nx.id===3?'Neustadt':nx.id===4?'Nova':nx.id===2?'Eisenstadt':'Neuburg'}"><button class="btn pri" id="eok">Neue Stadt gründen</button></div>
-<div class="mc"><b>${esc(S.name)} behalten</b><p>Deine Stadt wächst in die neue Zeit: Häuser, Straßen und Dienste bekommen nach und nach das Aussehen der ${nx.n}. Besondere Bauwerke bleiben als Denkmäler stehen. Stufen und Aufträge beginnen von vorn.</p><button class="btn" id="ekeep">Stadt behalten</button></div>
+<div class="mc"><b>Neue Stadt gründen</b><p>Du beginnst auf frischem Land. ${esc(S.name)} kommt in deine Chronik, du bekommst Startgeld als Erbe.</p><label for="enm"><b>Name der neuen Stadt</b></label><input type="text" id="enm" maxlength="24" value="${nx.id===3?'Neustadt':nx.id===5?'Neu-Ares':nx.id===4?'Nova':nx.id===2?'Eisenstadt':'Neuburg'}"><button class="btn pri" id="eok">Neue Stadt gründen</button></div>
+${nx.id===5?`<p class="note">Auf dem Mars beginnst du neu – deine Erde-Stadt bleibt zurück und kommt in die Chronik.</p>`:`<div class="mc"><b>${esc(S.name)} behalten</b><p>Deine Stadt wächst in die neue Zeit: Häuser, Straßen und Dienste bekommen nach und nach das Aussehen der ${nx.n}. Besondere Bauwerke bleiben als Denkmäler stehen. Stufen und Aufträge beginnen von vorn.</p><button class="btn" id="ekeep">Stadt behalten</button></div>`}
 <div class="row"><button class="btn" data-close>Abbrechen</button></div>`);
-  const go=()=>{nextEpoch($('#enm').value.trim().slice(0,24)||'Neustadt');};$('#eok').onclick=go;$('#enm').addEventListener('keydown',e=>{if(e.key==='Enter')go();});$('#ekeep').onclick=keepEpoch;}
+  const go=()=>{nextEpoch($('#enm').value.trim().slice(0,24)||'Neustadt');};$('#eok').onclick=go;$('#enm').addEventListener('keydown',e=>{if(e.key==='Enter')go();});if($('#ekeep'))$('#ekeep').onclick=keepEpoch;}
 function chronikAdd(){try{const ch=JSON.parse(localStorage.getItem('stadtbau.chronik')||'[]');ch.push({name:S.name,ep:S.ep,pop:S.pop,year:S.year,lvl:S.lvl});localStorage.setItem('stadtbau.chronik',JSON.stringify(ch.slice(-30)));localStorage.setItem('stadtbau.arch.'+S.ep,ser());}catch(e){}}
 function welcomeEp(kept){const E=EPD();openModal(`<h2>Willkommen in der ${E.n}!</h2><p>${kept?`${esc(S.name)} geht mit dir in die neue Zeit – das Jahr ist jetzt ${YR(S.year)}.`:`${esc(S.name)} beginnt im Jahr ${YR(S.year)}. Als Erbe deiner früheren Städte startest du mit ${fmt(S.money)} ${CUR()}.`}</p><p class="note">${E.welcome}</p><div class="row"><button class="btn pri" data-close>Los geht's</button></div>`);}
 function nextEpoch(name){const nx=EPD().next;if(nx==null)return;chronikAdd();
   const ach=S.ach,done=[...((S.camp&&S.camp.done)||[]),S.ep];newState(name,nx);S.ach=ach;S.camp={done};S.money+=3000*done.length;afterLoad();autosave();welcomeEp(false);}
-function keepEpoch(){const nx=EPD().next;if(nx==null)return;chronikAdd();
+function keepEpoch(){const nx=EPD().next;if(nx==null||nx===5)return;chronikAdd();
   S.camp={done:[...((S.camp&&S.camp.done)||[]),S.ep]};S.ep=nx;S.epDone=0;S.year=Math.max(S.year+1,EPOCHS[nx].year);S.nextEl=S.year+4;S.lost=0;
   S.lvl=1;S.xp=0;S.xpSpent=0;S.maxPop=S.pop;S.wish=null;S.order=null;S.era=nx===4?1:0;S.money+=3000;
   for(const P of [S.pol,...S.dist.filter(Boolean).map(d=>d.pol)])for(const k in P)if(EPD().pols&&!EPD().pols.includes(k))delete P[k];
@@ -4414,15 +4466,15 @@ Object.assign(EPOCHS[2].names,{harbor:'Dampfschiffwerft'});Object.assign(EPOCHS[
 EPOCHS[4].names=Object.assign(EPOCHS[4].names||{},{harbor:'Hover-Werft'});EPOCHS[4].tn=Object.assign(EPOCHS[4].tn||{},{harbor:'Werft'});
 
 /* =================== WATER & WASTE =================== */
-const WATB={well:1,waterworks:1,desal:1},GARB={dump:1,landfill:1,incin:1,recycle:1};
+const WATB={well:1,waterworks:1,desal:1,icedrill:1},GARB={dump:1,landfill:1,incin:1,recycle:1};
 const NATW=new Uint8Array(N*N);
-const UTN={0:{well:'Wasserloch',dump:'Abfallgrube'},1:{well:'Ziehbrunnen',dump:'Abfallgrube'},2:{well:'Schwengelpumpe',waterworks:'Wasserwerk',landfill:'Müllkippe'},
+const UTN={5:{waterworks:'Sauerstoffwerk',recycle:'Recycler'},0:{well:'Wasserloch',dump:'Abfallgrube'},1:{well:'Ziehbrunnen',dump:'Abfallgrube'},2:{well:'Schwengelpumpe',waterworks:'Wasserwerk',landfill:'Müllkippe'},
   3:{waterworks:'Wasserwerk',landfill:'Mülldeponie',incin:'Müllverbrennung',recycle:'Recyclinghof'},4:{waterworks:'Wasseraufbereitung',desal:'Entsalzungsanlage',incin:'Plasma-Verwerter',recycle:'Recyclingzentrum'}};
-const UTL={0:{well:2,dump:2},1:{well:1,dump:2},2:{well:1,waterworks:3,landfill:2},3:{waterworks:1,landfill:2,incin:4,recycle:5},4:{waterworks:1,recycle:1,incin:3,desal:4}};
+const UTL={5:{waterworks:1,recycle:2},0:{well:2,dump:2},1:{well:1,dump:2},2:{well:1,waterworks:3,landfill:2},3:{waterworks:1,landfill:2,incin:4,recycle:5},4:{waterworks:1,recycle:1,incin:3,desal:4}};
 const UTT={well:'Brunnen',waterworks:'Wasser',desal:'Entsalzung',dump:'Abfall',landfill:'Deponie',incin:'Verbrennung',recycle:'Recycling'};
 for(const e in UTL){if(e==3)for(const k of ['well','dump','desal'])delete EPOCHS[3].tools[k];const E=EPOCHS[e];Object.assign(E.tools,UTL[e]);E.names=Object.assign(E.names||{},UTN[e]);E.tn=E.tn||{};for(const k in UTL[e])E.tn[k]=E.tn[k]||(e==0&&k==='well'?'Wasserloch':UTT[k]);}
 if(EPOCHS[0].names.fire==='Wasserstelle')EPOCHS[0].names.fire='Brandwache';if(EPOCHS[0].tn.fire==='Wasser')EPOCHS[0].tn.fire='Brand';
-const wcapOf=id=>({well:[350,400,450][S.ep]||450,waterworks:S.ep>=4?9000:S.ep===3?6000:3500,desal:20000})[id]||0;
+const wcapOf=id=>({icedrill:15000,well:[350,400,450][S.ep]||450,waterworks:S.ep>=4?9000:S.ep===3?6000:3500,desal:20000})[id]||0;
 function utilCover(){M.watC.fill(0);M.garC.fill(0);NATW.fill(0);const tl=S.tiles;
   for(let i=0;i<N*N;i++){const T=tl[i];if(T.t!==BLD||T.ox!==i%N||T.oy!==((i/N)|0))continue;const d=DEFS[T.b];if(!WATB[T.b]&&!GARB[T.b])continue;if(d.need&&!T.pw)continue;
     const m=WATB[T.b]?M.watC:M.garC,r=d.r,cx=T.ox+d.w/2,cy=T.oy+d.h/2;
@@ -4507,12 +4559,15 @@ const CHN={
     b:{pr1:['Agrarbetrieb',[],'r1','Moderne Landwirtschaft mit Silos.'],pr2:['Ölförderung',[],'r2','Pumpt Rohöl aus der Tiefe.'],
        pp1:['Lebensmittelfabrik',['r1'],'p1','Verarbeitet Getreide zu Lebensmitteln für die Supermärkte.'],pp2:['Raffinerie',['r2'],'p2','Macht aus Rohöl Kunststoff. Verschmutzt die Umgebung.'],
        pp3:['Elektronikwerk',['p2','erz'],'p3','Fertigt aus Kunststoff und Rohstoffen (Bergwerk) Elektronik.']}},
+ 5:{g:{r1:'Algen',r2:'Regolith',p1:'Nahrungsriegel',p2:'Bauteile',p3:'Habitat-Module'},end:['p1','p3'],
+    b:{pr1:['Hydrokultur',[],'r1','Algen wachsen in Glastanks unter der Kuppel.'],pr2:['Regolith-Mine',[],'r2','Baut Marsgestein ab – Rohstoff für alles.'],
+       pp1:['Nahrungssynthese',['r1'],'p1','Macht aus Algen haltbare Nahrung.'],pp2:['3D-Druckwerk',['r2'],'p2','Druckt aus Regolith Bauteile.'],pp3:['Modulwerft',['p2'],'p3','Baut aus Bauteilen neue Habitat-Module – heiß begehrt.']}},
  4:{g:{r1:'Biomasse',r2:'Seltene Erden',p1:'Bio-Nahrung',p2:'Nanomaterial',p3:'Roboter'},end:['p1','p3'],
     b:{pr1:['Vertikalfarm',[],'r1','Gewächshaus-Turm: Pflanzen wachsen übereinander unter LED-Licht.'],pr2:['Tiefenbohrung',[],'r2','Fördert seltene Erden aus großer Tiefe.'],
        pp1:['Biolabor',['r1'],'p1','Erzeugt aus Biomasse gesunde Nahrung.'],pp2:['Nanofabrik',['r2'],'p2','Baut Materialien Atom für Atom.'],
        pp3:['Robotikwerk',['p2','r1'],'p3','Montiert Roboter aus Nanomaterial und Bio-Kunststoff.']}}};
-const PLV={0:{pr1:2,pr2:3,pp1:3,pp2:3},1:{pr1:2,pr2:2,pp1:3,pp2:3},2:{pr1:2,pp1:2,pr2:3,pp2:3,pp3:5},3:{pr1:2,pp1:2,pr2:3,pp2:4,pp3:5},4:{pr1:1,pp1:2,pr2:3,pp2:3,pp3:5}};
-const PSHORT={0:{pr1:'Holz',pr2:'Lehm',pp1:'Werkzeug',pp2:'Töpfer'},1:{pr1:'Holz',pr2:'Schafe',pp1:'Schmiede',pp2:'Weberei'},2:{pr1:'Schafe',pr2:'Sägewerk',pp1:'Textil',pp2:'Stahl',pp3:'Maschinen'},3:{pr1:'Agrar',pr2:'Öl',pp1:'Nahrung',pp2:'Raffinerie',pp3:'Elektronik'},4:{pr1:'Vert. Farm',pr2:'Bohrung',pp1:'Biolabor',pp2:'Nano',pp3:'Robotik'}};
+const PLV={5:{pr1:3,pp1:4,pr2:6,pp2:6,pp3:7},0:{pr1:2,pr2:3,pp1:3,pp2:3},1:{pr1:2,pr2:2,pp1:3,pp2:3},2:{pr1:2,pp1:2,pr2:3,pp2:3,pp3:5},3:{pr1:2,pp1:2,pr2:3,pp2:4,pp3:5},4:{pr1:1,pp1:2,pr2:3,pp2:3,pp3:5}};
+const PSHORT={5:{pr1:'Algen',pr2:'Regolith',pp1:'Nahrung',pp2:'3D-Druck',pp3:'Module'},0:{pr1:'Holz',pr2:'Lehm',pp1:'Werkzeug',pp2:'Töpfer'},1:{pr1:'Holz',pr2:'Schafe',pp1:'Schmiede',pp2:'Weberei'},2:{pr1:'Schafe',pr2:'Sägewerk',pp1:'Textil',pp2:'Stahl',pp3:'Maschinen'},3:{pr1:'Agrar',pr2:'Öl',pp1:'Nahrung',pp2:'Raffinerie',pp3:'Elektronik'},4:{pr1:'Vert. Farm',pr2:'Bohrung',pp1:'Biolabor',pp2:'Nano',pp3:'Robotik'}};
 const PTN={pr1:'Rohstoff 1',pr2:'Rohstoff 2',pp1:'Betrieb 1',pp2:'Betrieb 2',pp3:'Betrieb 3'};
 for(const e in CHN){const E=EPOCHS[e],C=CHN[e];for(const k in C.b){E.tools[k]=PLV[e][k];E.names[k]=C.b[k][0];E.tn[k]=PSHORT[e][k]||C.b[k][0];}}
 const PRATE=20,WOOD={0:'pr1',1:'pr1',2:'pr2'};
@@ -4616,6 +4671,7 @@ const UNLOCK={
  1:[['mill','well'],['farm','park'],['pr1','police'],['dump','pr2'],['fire','pp2'],['mine','fishery'],['pp1','school'],['dist','harbor'],['hotel','hospital'],['stadium','cathedral']],
  2:[['mill','steam','well'],['park','landfill'],['police','pr1'],['pp1','waterworks'],['fire','mine'],['pp2','pr2'],['pp3','school'],['bus','hydro'],['hospital','dist'],['harbor','expo'],['hotel','metro'],['ferris','stadium']],
  3:[['wind','waterworks','park'],['police','landfill'],['pr1','pp1'],['fire','bus'],['school','coal'],['mine','pr2'],['pp2','pp3'],['hospital','recycle'],['dist','solar','incin'],['harbor','spaceport','metro'],['hotel','ferris','casino'],['stadium','tech']],
+ 5:[['solar','waterworks'],['park','recycle'],['police','pr1'],['pp1','bus'],['fire','school'],['pr2','pp2'],['pp3','hospital'],['fusion','icedrill'],['metro','dist'],['terra','hotel'],['stadium'],['tech']],
  4:[['wind','solar','waterworks'],['park','recycle'],['police','pr1'],['pp1','bus'],['fire','school'],['pr2','pp2'],['pp3','hospital'],['fusion','desal'],['metro','dist','arco'],['elevator','incin','harbor'],['hotel','ferris','stadium'],['casino','tech']]};
 for(const e in UNLOCK){const t=EPOCHS[e].tools,nt={};for(const k of ['query','bull','road','wire','res','com','ind'])if(k in t)nt[k]=1;
   UNLOCK[e].forEach((ids,i)=>ids.forEach(id=>{if(id in t||DEFS[id])nt[id]=i+1;}));
@@ -4649,7 +4705,7 @@ function drawStat(){const c=$('#chart');if(!c)return;const w=c.clientWidth,h=c.c
   if(d.length<2){g.fillStyle='#888';g.font='600 13px Nunito';g.fillText('Daten nach dem ersten Monat',8,32);}
   document.querySelectorAll('[data-stat]').forEach(b=>b.classList.toggle('on',b.dataset.stat===statK));}
 /* Bürgerstimmen */
-const VNAMES={0:['Ura','Tok','Mira','Bran','Kesh','Aiko','Oru'],1:['Hans','Grete','Konrad','Elsbeth','Ulrich','Agnes','Bertold'],2:['Wilhelm','Anna','Friedrich','Emma','Karl','Luise','August'],3:['Jonas','Lea','Mehmet','Sophie','Lukas','Mia','Finn'],4:['Nova','Kai','Zara','Orion','Lumi','Rey','Ivy']};
+const VNAMES={5:['Ares','Juno','Vega','Kiran','Sol','Nadia','Tarek'],0:['Ura','Tok','Mira','Bran','Kesh','Aiko','Oru'],1:['Hans','Grete','Konrad','Elsbeth','Ulrich','Agnes','Bertold'],2:['Wilhelm','Anna','Friedrich','Emma','Karl','Luise','August'],3:['Jonas','Lea','Mehmet','Sophie','Lukas','Mia','Finn'],4:['Nova','Kai','Zara','Orion','Lumi','Rey','Ivy']};
 function voiceLine(){const E=EPD(),a=(S.fac||{}),pool=[],W=[];
   const add=(c,t,w=1)=>{if(c){pool.push(t);W.push(w);}};
   add(S.tax>12,'Die Steuern fressen mein ganzes Erspartes auf!',3);add(S.tax<7,'So niedrige Abgaben – hier lässt es sich leben.',2);
@@ -5515,7 +5571,7 @@ const EP_FX=(()=>{
 /* =================== DEKO =================== */
 /* kinds: [id, sidewalk ok, base cost, lv weight, radius] ; names/looks per epoch */
 const DECOK=[['tree',1,10,2,2],['bush',0,6,1,2],['flowers',1,8,2,2],['lamp',1,15,2,2],['bench',1,12,2,2],['bin',1,6,1,1],['statue',0,120,6,3],['fountain',0,150,6,3]];
-const DECON={0:{tree:'Baum',bush:'Gebüsch',flowers:'Wildblumen',lamp:'Fackel',bench:'Baumstamm-Sitz',statue:'Totempfahl',fountain:'Feuerstelle'},
+const DECON={5:{tree:'Pflanzkapsel',bush:'Moos-Kuppel',flowers:'Blumenkapsel',lamp:'Leuchtmast',bench:'Ruhemodul',bin:'Recycler-Säule',statue:'Pionier-Denkmal',fountain:'Eisbrunnen'},0:{tree:'Baum',bush:'Gebüsch',flowers:'Wildblumen',lamp:'Fackel',bench:'Baumstamm-Sitz',statue:'Totempfahl',fountain:'Feuerstelle'},
   1:{tree:'Baum',bush:'Hecke',flowers:'Kräuterbeet',lamp:'Laterne',bench:'Holzbank',bin:'Fass',statue:'Steinfigur',fountain:'Brunnen'},
   2:{tree:'Linde',bush:'Hecke',flowers:'Blumenbeet',lamp:'Gaslaterne',bench:'Parkbank',bin:'Abfallkorb',statue:'Bronzestatue',fountain:'Zierbrunnen'},
   3:{tree:'Straßenbaum',bush:'Hecke',flowers:'Blumenkübel',lamp:'Straßenlaterne',bench:'Bank',bin:'Mülleimer',statue:'Skulptur',fountain:'Springbrunnen'},
@@ -5634,6 +5690,71 @@ function scenCard(){const q=scenDef();if(!q)return '';const left=Math.max(0,q.yr
 function showScen(){const b=scenBest();
   openModal(`<h2>Szenarien</h2><p>Besondere Startbedingungen mit Ziel und Zeitlimit. Die aktuelle Stadt geht verloren, wenn du sie nicht gespeichert hast.</p>${SCEN.map(q=>`<div class="mc"><b>${q.n}</b> <em class="muted">${EPOCHS[q.ep].n} · ${q.yrs} Jahre</em>${b[q.id]?` <em class="ok">Rekord: ${b[q.id]} J.</em>`:''}<p>${q.d}</p><button class="btn pri" data-scen="${q.id}">Starten</button></div>`).join('')}<div class="row"><button class="btn" data-close>Abbrechen</button></div>`);
   document.querySelectorAll('[data-scen]').forEach(x=>x.onclick=()=>startScen(x.dataset.scen));}
+/* =================== MARS-KOLONIE (Epoche 5) =================== */
+const MW='#e8e6e2',MW2='#d6d3cd',MO='#e8742a',MG='#bfe0f0',MD='#8a5a3e',MR='#a2603c';
+function mDome(b,u,v,rr,h,y0,inner){b.cyl(u,v,rr+.02,y0,.04,MW2,18);b.sph(u,y0+.04,v,rr,h,MG,1,18,9);if(inner)b.d.sph(u,y0+.04,v,rr*.7,h*.5,'#4fbf5a',0,12,6);}
+function mTank(b,u,v,rr,h,col){b.cyl(u,v,rr,0,h,col||MW,12);b.sph(u,h,v,rr,rr*.5,col||MW,0,12,5);}
+function mMod(b,u0,v0,u1,v1,h,acc){b.box(u0,0,v0,u1,h,v1,MW);b.box(u0-.005,h*.62,v0-.005,u1+.005,h*.72,v1+.005,acc||MO);b.box(u0+.02,h,v0+.02,u1-.02,h+.02,v1-.02,MW2);}
+function mPad(b,w,h,col){b.flat(.03,.03,w-.03,h-.03,.008,col||'#8f6a54');b.d.box(.03,.008,.03,w-.03,.012,.06,MO,3);}
+function marsZone(b,T,r,ch){const l=T.l,d=b.d;mPad(b,1,1,T.t===RES?'#9a7058':T.t===COM?'#a08a78':'#8a6450');
+  if(T.t===RES){
+    if(l<=1){mDome(b,.45,.45,.3,.26,0,1);b.box(.72,0,.38,.88,.12,.52,MW);b.box(.86,.02,.41,.885,.1,.49,MO,3);mTank(b,.2,.82,.07,.16);d.solar(.55,.75,.9,.92,.06);}
+    else if(l===2){mDome(b,.3,.32,.22,.22,0,1);mDome(b,.68,.66,.24,.24,0,1);b.box(.4,0,.42,.6,.08,.56,MG,1);b.box(.39,.08,.41,.61,.09,.57,MW2);mTank(b,.82,.2,.08,.2);d.antenna(.18,.75,.0,.35);}
+    else{const H=1.1+r()*.9,n=Math.max(4,Math.round(H/.22));b.cyl(.5,.5,.36,0,.1,MW2,20);
+      for(let k=0;k<n;k++){const y=.1+k*(H-.1)/n,h=(H-.1)/n;b.cyl(.5,.5,.3-(k%2)*.02,y,h*.8,MW,18);b.cyl(.5,.5,.305,y+h*.25,h*.3,'#2a3442',18,2);b.cyl(.5,.5,.33,y+h*.8,h*.2,k%3===2?MO:MW2,18);}
+      mDome(b,.5,.5,.28,.24,H,1);d.antenna(.5,.5,H+.25,.4);b.box(.12,0,.45,.2,.3,.55,MW2);}
+    return;}
+  if(T.t===COM){
+    if(l<=1){mDome(b,.5,.5,.34,.28,0,0);b.cyl(.5,.5,.36,.02,.05,MO,18,3,.36,false);d.box(.2,0,.2,.3,.08,.3,'#f0b429');d.box(.7,0,.25,.8,.07,.33,'#2a7dd6');b.box(.38,.3,.48,.62,.4,.52,'#1a2230');b.box(.4,.32,.485,.6,.38,.49,'#ffd23f',3);}
+    else if(l===2){mMod(b,.1,.15,.9,.85,.45,'#2a7dd6');b.win(.1,.05,.15,.9,.4,.85,2,5,'#2a3442',.5,r,.55,.6);mDome(b,.5,.5,.3,.18,.47,1);d.antenna(.18,.25,.47,.4);}
+    else{const H=1.6+r()*1.2;b.box(.12,0,.12,.88,.35,.88,MW);b.win(.12,.04,.12,.88,.3,.88,1,6,'#2a3442',.5,r,.6,.6);b.cyl(.5,.5,.24,.35,H-.35,MW,16);
+      for(let k=0;k<5;k++)b.cyl(.5,.5,.25,.45+k*(H-.6)/5,.06,'#2a3442',16,2);b.cyl(.5,.5,.34,H,.05,MO,18,3);mDome(b,.5,.5,.32,.3,H+.05,1);d.antenna(.5,.5,H+.35,.5);}
+    return;}
+  if(l<=1){mMod(b,.1,.2,.6,.75,.28,'#f0b429');mTank(b,.78,.3,.1,.3);mTank(b,.78,.68,.1,.24);d.box(.6,.1,.45,.68,.14,.5,'#7a7570');}
+  else if(l===2){mMod(b,.08,.1,.7,.6,.36,'#f0b429');for(const v of [.3,.75])mTank(b,.85,v,.1,.42,MW2);b.box(.15,0,.7,.7,.06,.9,'#5a5f66');for(let k=0;k<6;k++)d.blob(.2+k*.09,.07,.8,.04,.03,MR);if(T.pw&&ch.em)smokeAt(b,ch,.85,.55,.3,0);}
+  else{b.box(.06,0,.06,.94,.25,.94,MW2);mDome(b,.42,.45,.34,.4,.25,0);for(const [u,v] of [[.85,.2],[.85,.8]]){b.cyl(u,v,.07,.25,1.0,MW,10);b.cyl(u,v,.072,1.1,.04,MO,10,3);if(T.pw&&ch.em)smokeAt(b,ch,u,1.3,v,0);}}
+}
+function marsRoad(b,x,y,water,ch){const d=b.d;b.at(x,y,0,1);const n=[isRoad(x,y-1),isRoad(x+1,y),isRoad(x,y+1),isRoad(x-1,y)],A='#7d5a46',ay=water?.04:.02;
+  if(water){b.box(0,-.07,0,1,.035,1,'#a08a78');}
+  b.flat(.06,.06,.94,.94,ay,A);if(n[0])b.flat(.06,0,.94,.06,ay,A);if(n[2])b.flat(.06,.94,.94,1,ay,A);if(n[3])b.flat(0,.06,.06,.94,ay,A);if(n[1])b.flat(.94,.06,1,.94,ay,A);
+  for(let k=0;k<4;k++){const tr=.3+k*.13;if(n[0]||n[2])d.flat(tr,n[0]?0:.1,tr+.03,n[2]?1:.9,ay+.002,'#6b4a3a');if(n[1]||n[3])d.flat(n[3]?0:.1,tr,n[1]?1:.9,tr+.03,ay+.002,'#6b4a3a');}
+  const H=n[1]&&n[3]&&!n[0]&&!n[2],V=n[0]&&n[2]&&!n[1]&&!n[3];
+  if(H){b.box(0,0,.0,1,.1,.07,MG,1);for(let k=0;k<4;k++)b.box(k*.25,0,-.004,k*.25+.03,.11,.074,MW2);}
+  if(V){b.box(0,0,0,.07,.1,1,MG,1);for(let k=0;k<4;k++)b.box(-.004,0,k*.25,.074,.11,k*.25+.03,MW2);}
+  for(const [u,v,k1,k2] of [[.04,.04,0,3],[.96,.04,0,1],[.04,.96,2,3],[.96,.96,1,2]])if(!n[k1]||!n[k2]){d.box(u-.012,0,v-.012,u+.012,.1,v+.012,MW2);d.box(u-.015,.1,v-.015,u+.015,.12,v+.015,MO,3);}
+}
+/* service & special buildings on Mars */
+const MACC={police:'#2a7dd6',fire:'#d94a2a',school:'#f0b429',hospital:'#ffffff',bus:'#2a9d5c',metro:'#9b5cff',hotel:'#ff9a3a',stadium:MO,tech:'#38e1ff',dist:MO};
+function marsBld(id,b,T,r,ch){const d=DEFS[id],w=d.w,h=d.h,d2=b.d,acc=MACC[id]||MO;mPad(b,w,h);
+  if(id==='park'){mDome(b,.5,.5,.4,.32,0,1);for(let k=0;k<4;k++)d2.blob(.35+(k%2)*.3,.08,.35+(k>>1)*.3,.08,.08,'#3f8a3a');return;}
+  if(id==='bus'){b.box(.2,0,.35,.8,.16,.65,MW);b.box(.2,.1,.34,.8,.13,.66,acc,3);b.box(.25,.16,.4,.75,.18,.6,MW2);d2.box(.45,.18,.45,.55,.32,.55,acc);return;}
+  if(id==='terra'){b.box(.2,0,.2,2.8,.5,2.8,MW2);b.cyl(1.5,1.5,1.0,.5,.3,MW,24);for(let k=0;k<3;k++){b.cyl(1.5,1.5,.6-k*.15,.8+k*.9,.9,k%2?MW:MW2,20);b.cyl(1.5,1.5,.62-k*.15,1.6+k*.9,.05,'#38e1ff',20,3);}
+    b.sph(1.5,3.5,1.5,.3,.4,MG,1,16,8);b.cyl(1.5,1.5,.05,3.9,1.4,'#38e1ff',8,3,.02);for(const [u,v] of [[.5,.5],[2.5,.5],[.5,2.5],[2.5,2.5]]){mTank(b,u,v,.22,.9);b.cyl(u,v,.225,.6,.04,MO,12,3);}if(ch.em){smokeAt(b,ch,1.5,5.2,1.5,0);smokeAt(b,ch,1.5,5.0,1.5,6);}return;}
+  if(id==='icedrill'){b.box(.15,0,.15,1.3,.4,1.0,MW);b.box(.14,.26,.14,1.31,.32,1.01,'#38a8e0',3);for(const [u,v] of [[1.6,.5],[1.6,1.5]])mTank(b,u,v,.18,.5,MG);
+    b.box(.55,.4,.45,.75,1.5,.65,'#5a5f66');b.box(.45,1.5,.35,.85,1.6,.75,MO);for(let k=0;k<4;k++)b.box(.5,.45+k*.27,.4,.8,.48+k*.27,.7,'#3a3d42');d2.cyl(.65,1.4,.03,0,.4,'#bfe3f2',8);return;}
+  if(id==='stadium'||id==='tech'){mDome(b,w/2,h/2,w*.42,id==='stadium'?.7:.9,0,id==='stadium');if(id==='stadium')b.cyl(w/2,h/2,w*.43,.02,.08,acc,24,3,w*.43,false);
+    else{b.cyl(w/2,h/2,.25,0,1.6,MW,12);b.cyl(w/2,h/2,.27,1.5,.06,acc,12,3);}for(const [u,v] of [[.35,.35],[w-.35,h-.35]])mTank(b,u,v,.15,.35);return;}
+  /* 2x2 service module: central hab + side modules + emblem */
+  mDome(b,1,1,.55,.45,0,false);b.cyl(1,1,.57,.02,.06,acc,20,3,.57,false);mMod(b,.1,.15,.55,.6,.3,acc);mMod(b,1.45,1.4,1.9,1.85,.3,acc);
+  b.box(.98,.42,.4,1.02,.5,.44,acc,3);
+  if(id==='hospital'){b.box(.9,.5,.43,1.1,.54,.47,'#d94a2a',3);b.box(.97,.43,.43,1.03,.61,.47,'#d94a2a',3);}
+  if(id==='police'||id==='fire'){d2.antenna(1.7,.3,.0,.7);b.box(1.6,0,.2,1.85,.12,.5,acc);}
+  if(id==='school'||id==='hotel'){b.box(1.45,0,.2,1.9,.5,.7,MW);b.win(1.45,.05,.2,1.9,.45,.7,2,3,'#2a3442',.5,r,.6,.6);}
+  if(id==='metro'){b.box(.3,0,1.3,.8,.1,1.9,'#3a3d42');b.box(.35,.1,1.35,.75,.14,1.85,acc,3);}
+}
+/* rovers instead of cars */
+const roverGeo=(()=>{const b=new GB();b.wbox(-.1,.04,-.05,.1,.09,.05,'#ffffff');b.wbox(-.05,.09,-.045,.07,.13,.045,'#1a2230',1);b.wbox(.08,.09,-.03,.1,.12,.03,'#ffffff');
+  for(const x of [-.07,0,.07])for(const z of [-.055,.055])b.wbox(x-.022,0,z-.012,x+.022,.045,z+.012,'#2b2e33',1);return b.geo();})();
+const MARC=['#e8e6e2','#e8742a','#d6d3cd','#f0b429','#c9ced3','#ffffff','#2a7dd6','#b5392d'];
+function marsProd(id,b,T,r,ch){const d2=b.d;mPad(b,2,2);
+  if(id==='pr1'){for(const [u,v] of [[.55,.55],[1.45,1.45]])mDome(b,u,v,.4,.34,0,1);for(let k=0;k<3;k++)mTank(b,1.5,.3+k*.0+0,.1,.3,'#4fbf5a');b.box(.2,0,1.3,.9,.2,1.8,MG,1);for(let k=0;k<4;k++)d2.box(.25+k*.16,.02,1.35,.35+k*.16,.15,1.75,'#3f9a4a');return;}
+  if(id==='pr2'){for(let k=0;k<5;k++)b.sph(.4+(k%3)*.45,0,.5+(k>>1)*.5,.25,.2+k*.03,MR,0,10,5);b.box(1.2,0,1.1,1.8,.3,1.7,MW);b.box(1.19,.2,1.09,1.81,.24,1.71,'#f0b429',3);
+    b.box(1.35,.3,1.25,1.45,1.0,1.35,'#5a5f66');b.box(.7,.9,1.25,1.45,.98,1.35,'#f0b429');d2.box(.65,.5,1.22,.75,.9,1.38,'#3a3d42');return;}
+  if(id==='pp1'){mMod(b,.15,.2,1.3,1.1,.45,'#2a9d5c');for(const v of [.4,1.0,1.6])mTank(b,1.65,v,.17,.55,MW2);mDome(b,.7,1.5,.35,.3,0,1);return;}
+  if(id==='pp2'){b.box(.1,0,.2,1.9,.6,1.4,MW);b.box(.09,.45,.19,1.91,.5,1.41,'#f0b429',3);b.win(.1,.05,.2,1.9,.4,1.4,1,6,'#2a3442',.5,r,.6,.6);
+    for(const u of [.3,1.7])b.box(u-.04,.6,.3,u+.04,1.0,1.3,'#5a5f66');b.box(.26,1.0,.75,1.74,1.06,.85,'#5a5f66');d2.box(.95,.6,.7,1.05,.95,.9,MO);for(let k=0;k<3;k++)d2.box(.3+k*.5,0,1.55,.7+k*.5,.25,1.85,MW2);return;}
+  if(id==='pp3'){b.box(.08,0,.1,1.92,.75,1.5,MW2);b.cyl(1,1.5,.5,0,.75,MW2,20);b.box(.07,.6,.09,1.93,.66,1.51,MO,3);mDome(b,1,.8,.6,.35,.75,0);for(let k=0;k<3;k++)mTank(b,.4+k*.6,1.8,.12,.28);return;}
+}
 /* =================== UI =================== */
 function buildTools(){
   $('#tools').innerHTML=TOOLS.filter(t=>inEp(t.id)).map(t=>{const d=DEFS[t.id],c=dispCost(t.id),lock=!isUnl(t.id);
@@ -5642,7 +5763,7 @@ function buildTools(){
 }
 $('#tools').addEventListener('click',e=>{const b=e.target.closest('.tool');if(!b)return;if(!isUnl(b.dataset.t)){msg(`${b.getAttribute('aria-label').split(' –')[0]} wird ab Stufe ${toolLvl(b.dataset.t)} freigeschaltet – erfülle Aufträge, um aufzusteigen.`);return;}setTool(b.dataset.t);});
 /* --- tool tooltips with explanations --- */
-const TDESC={deco:'Bäume, Blumen, Laternen, Bänke, Statuen und Brunnen – passend zur Epoche. Kleine Deko darf auch an den Straßenrand. Deko hebt den Bodenwert in der Umgebung.',well:'Versorgt Häuser im kleinen Umkreis mit Wasser. Häuser direkt an Flüssen und Seen holen ihr Wasser selbst. Ohne Wasser wachsen Häuser nicht über die erste Stufe.',waterworks:'Pumpt Wasser durch Leitungen in einen großen Umkreis – auch für Läden und Betriebe. Braucht Strom bzw. Energie.',desal:'Gewinnt riesige Mengen Trinkwasser aus dem Meer. Muss an der offenen Küste stehen und braucht Energie.',dump:'Grube am Stadtrand für Abfälle. Fasst nur wenig, riecht und sollte weit weg von Häusern liegen.',landfill:'Große Deponie mit Müllabfuhr im Umkreis. Füllt sich mit der Zeit – irgendwann brauchst du eine neue. Verschmutzt die Umgebung.',incin:'Verbrennt Müll und erzeugt dabei etwas Energie. In der Moderne mit Abgasen, in der Zukunft als sauberer Plasma-Verwerter.',recycle:'Sortiert und verwertet Abfälle – die ganze Stadt produziert weniger Müll, der auf Deponien landet. Braucht Energie.',
+const TDESC={terra:'Krönung der Kolonie in 3 Etappen: Der Terraformer macht den Mars langsam bewohnbar – das Ende deiner Zeitreise.',icedrill:'Bohrt im Eis eines gefrorenen Sees nach Wasser – liefert viel Wasser für die Lebenserhaltung. Muss direkt an einem Eissee stehen und braucht Energie.',deco:'Bäume, Blumen, Laternen, Bänke, Statuen und Brunnen – passend zur Epoche. Kleine Deko darf auch an den Straßenrand. Deko hebt den Bodenwert in der Umgebung.',well:'Versorgt Häuser im kleinen Umkreis mit Wasser. Häuser direkt an Flüssen und Seen holen ihr Wasser selbst. Ohne Wasser wachsen Häuser nicht über die erste Stufe.',waterworks:'Pumpt Wasser durch Leitungen in einen großen Umkreis – auch für Läden und Betriebe. Braucht Strom bzw. Energie.',desal:'Gewinnt riesige Mengen Trinkwasser aus dem Meer. Muss an der offenen Küste stehen und braucht Energie.',dump:'Grube am Stadtrand für Abfälle. Fasst nur wenig, riecht und sollte weit weg von Häusern liegen.',landfill:'Große Deponie mit Müllabfuhr im Umkreis. Füllt sich mit der Zeit – irgendwann brauchst du eine neue. Verschmutzt die Umgebung.',incin:'Verbrennt Müll und erzeugt dabei etwas Energie. In der Moderne mit Abgasen, in der Zukunft als sauberer Plasma-Verwerter.',recycle:'Sortiert und verwertet Abfälle – die ganze Stadt produziert weniger Müll, der auf Deponien landet. Braucht Energie.',
   query:'Zeigt Infos zu einem Feld: Bodenwert, Versorgung, Verschmutzung, Kriminalität und mehr.',
   bull:'Reißt Gebäude, Zonen, Straßen und Trümmer ab. Wald kostet 5 beim Roden.',
   road:'Verbindet alles miteinander. Zonen wachsen nur bis 2 Felder neben einer Straße. Über Wasser entstehen Brücken.',
@@ -5784,7 +5905,7 @@ function showSave(){
 function showNew(){
   openModal(`<h2>Neue Stadt gründen</h2><p>Eine neue Landschaft wird erzeugt. Die aktuelle Stadt geht verloren, wenn du sie nicht gespeichert hast.</p>
 <label for="nm"><b>Name der Stadt</b></label><input type="text" id="nm" maxlength="24" value="Neustadt">
-<label for="mep" style="display:block;margin-top:10px"><b>Epoche</b></label><select id="mep" style="width:100%"><option value="0">Frühzeit – Beginn der Zeitreise (empfohlen)</option><option value="1">Mittelalter</option><option value="2">Industriezeit</option><option value="3">Moderne</option><option value="4">Zukunft</option></select>
+<label for="mep" style="display:block;margin-top:10px"><b>Epoche</b></label><select id="mep" style="width:100%"><option value="0">Frühzeit – Beginn der Zeitreise (empfohlen)</option><option value="1">Mittelalter</option><option value="2">Industriezeit</option><option value="3">Moderne</option><option value="4">Zukunft</option><option value="5">Weltraumkolonie (Mars)</option></select>
 <label for="msz" style="display:block;margin-top:10px"><b>Kartengröße</b></label><select id="msz" style="width:100%"><option value="64"${N===64?' selected':''}>Normal (64 × 64 Felder)</option><option value="96"${N===96?' selected':''}>Groß (96 × 96 Felder) – für schnelle Geräte</option></select>
 <div class="row"><button class="btn pri" id="go">Stadt gründen</button><button class="btn" id="goScen">Szenario spielen</button><button class="btn" data-close>Abbrechen</button></div>`);
   $('#goScen').onclick=showScen;
@@ -5879,7 +6000,7 @@ function sfx(type){
 function updAmbient(dt){
   if(!sndOn||!actx||!ambNode)return;
   // Adjust background filter frequency by epoch (wind -> bells/chatter -> steam -> city -> synth hum)
-  const freqs=[240,340,210,380,520];
+  const freqs=[240,340,210,380,520,180];
   ambNode.frequency.setTargetAtTime(freqs[S.ep]||320,actx.currentTime,0.5);
   ambTimer-=dt;
   if(ambTimer<=0){
