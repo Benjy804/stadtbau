@@ -555,7 +555,7 @@ function applyTool0(a,b){
     if(c===-5){msg(`${d.n} braucht eine Verbindung zum offenen Meer – ein See reicht nicht.`);return;}
     if(c<0){msg('Hier ist kein Platz – nur auf freiem Land, nicht auf Wasser.');return;}
     if(S.money<c){msg('Nicht genug Geld!');return;}
-    placeB(tool,o.x,o.y,bRot,ghostV);ghostV=Math.random()*256|0;S.money-=c;sfx('build');burst(o.x+d.w/2,o.y+d.h/2,6,10+d.w*d.h*3,.5);if(d.gw){S.gw[tool]={m:4};msg(`Baustelle eröffnet: ${d.n}. Etappe 1 von 3 dauert 4 Monate.`);}recalc();addXP(d.cost>=3000?15:d.cost>=600?8:2);
+    if(d.gw&&S.pop<gwNeed(tool,0)){msg(`${d.n}: Dafür brauchst du mindestens ${fmt(gwNeed(tool,0))} Einwohner.`);return;}placeB(tool,o.x,o.y,bRot,ghostV);ghostV=Math.random()*256|0;S.money-=c;sfx('build');burst(o.x+d.w/2,o.y+d.h/2,6,10+d.w*d.h*3,.5);if(d.gw){S.gw[tool]={m:GWM(tool)};msg(`Baustelle eröffnet: ${d.n}. Etappe 1 von 3 dauert ${GWM(tool)} Monate.`);}recalc();addXP(d.cost>=3000?15:d.cost>=600?8:2);
     if(DEFS[tool].cap&&Object.keys(S.cnt).reduce((a,k)=>a+(DEFS[k]&&DEFS[k].cap?S.cnt[k]:0),0)===1)msg(EPD().food?'Die erste Nahrungsquelle steht! Wege und Häuser verteilen die Nahrung weiter.':'Kraftwerk gebaut! Straßen und Zonen leiten den Strom weiter – entfernte Gebiete verbindest du mit Stromleitungen.');
     return;
   }
@@ -3606,7 +3606,7 @@ $('#dayB').classList.toggle('on',dayMode==='auto');
 $('#dayB').onclick=()=>{const n={auto:'day',day:'night',night:'auto'}[dayMode];setDayMode(n);msg({auto:'Tag-Nacht-Wechsel ist an.',day:'Es bleibt jetzt immer Tag.',night:'Es bleibt jetzt immer Nacht.'}[n]);};
 
 /* =================== PROGRESSION: levels, missions, wishes, trade, land =================== */
-const LEVELS=[0,0,50,120,220,350,500,700,950,1250,1650,2200,3000];   // xp needed to reach level i
+const LEVELS=[0,0,120,300,560,900,1350,1950,2700,3650,4850,6400,8400];   // xp needed to reach level i
 const LVL_NAMES=['','Neuling','Ortsvorsteher','Bürgermeister','Stadtplaner','Stadtentwickler','Oberbürgermeister','Visionär','Zukunftsgestalter','Metropol-Chef','Stadtlegende','Mega-Mayor','Weltstadt-Ikone'];
 const LAND=[12,18,25,32,40,48].filter(e=>e<=N/2),LAND_COST=[0,6000,20000,50000,90000,150000],LAND_LVL=[0,3,5,7,9,11],LMAX=LAND.length-1;
 const toolLvl=id=>{const t=EPD().tools;if(t&&t[id]!==undefined)return t[id];return (TOOLS.find(t=>t.id===id)||{}).lvl||1;};
@@ -3703,7 +3703,7 @@ function deliver(){const o=S.order;if(!o||S.goods<o.amt)return;S.goods-=o.amt;S.
 function buyLand(){const n=(S.land||0)+1;if(n>LMAX)return;if(S.lvl<LAND_LVL[n]){msg(`Neues Bauland gibt es ab Stufe ${LAND_LVL[n]}.`);return;}if(S.money<LAND_COST[n]){msg('Nicht genug Geld für das Bauland.');return;}
   S.money-=LAND_COST[n];S.land=n;groundDirty=true;updLandLine();msg(`Neues Bauland gekauft! Deine Stadt kann jetzt auf ${LAND[n]*2}×${LAND[n]*2} Feldern wachsen.`);addXP(30);}
 function progMonthly(){
-  if(S.pop>S.maxPop){addXP(Math.floor(S.pop/20)-Math.floor(S.maxPop/20));S.maxPop=S.pop;}
+  if(S.pop>S.maxPop){addXP(Math.floor(S.pop/50)-Math.floor(S.maxPop/50));S.maxPop=S.pop;}
   S.goods=Math.min(99999,(S.goods||0)+Math.round((S.ji*.12+(S.cnt.mine||0)*40)*(hasTech('steam_eng')?1.35:1)*(hasTech('nano_fab')?1.4:1)));
   if(S.wish&&!wishDone()&&S.t>S.wish.until){msg('Ein Bürgerwunsch ist abgelaufen – die Bürger sind enttäuscht.');S.wishFail=8;S.wish=null;S.wishT=S.t+60;}
   if(!S.wish&&S.lvl>=2&&S.t>=(S.wishT||0)&&S.pop>50){genWish();if(S.wish)msg('Neuer Bürgerwunsch! Tippe auf das Ausrufezeichen über dem Viertel.',S.wish.loc);}
@@ -3740,10 +3740,13 @@ function anyPol(k){if(S.pol[k])return true;return S.dist.some(d=>d&&d.pol[k]);}
 function activePolCount(){let n=Object.values(S.pol).filter(Boolean).length;for(const d of S.dist)if(d)n+=Object.values(d.pol).filter(Boolean).length;return n;}
 /* --- great works --- */
 const GW={stonecircle:{st:[2000,3000,5000],up:20,ep:0},expo:{st:[5000,8000,12000],up:60,ep:2},spaceport:{st:[8000,12000,16000],up:100,ep:3},arco:{st:[10000,15000,20000],up:120,ep:4},elevator:{st:[15000,22000,30000],up:150,ep:4},cathedral:{st:[3000,5000,8000],up:40,ep:1}};
+/* the epoch's final great work needs a real city behind it: population per stage */
+const GWPOP={0:[300,600,1000],1:[1200,2500,4000],2:[4000,7000,10000],3:[10000,16000,24000],4:[20000,32000,45000]};
+const gwNeed=(id,l)=>EPD().final===id?(GWPOP[S.ep]||[0,0,0])[l]||0:0;const GWM=id=>EPD().final===id?10:6;
 const gwDone=id=>{for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T.l>=3&&T.pw;}return false;};
 function gwTile(id){for(let i=0;i<N*N;i++){const T=S.tiles[i];if(T.t===BLD&&T.b===id&&T.ox===i%N&&T.oy===((i/N)|0))return T;}return null;}
 function gwSet(id,l){const T0=gwTile(id);if(!T0)return;const d=DEFS[id];for(let y=T0.oy;y<T0.oy+d.h;y++)for(let x=T0.ox;x<T0.ox+d.w;x++)S.tiles[y*N+x].l=l;}
-function gwStart(id){const T=gwTile(id),g=S.gw[id];if(!T||!g||g.m>0||T.l>=3)return;const c=gwStage(id,T.l);if(S.money<c){msg('Nicht genug Geld für die nächste Bauetappe.');return;}S.money-=c;g.m=4;msg(`${DEFS[id].n}: Etappe ${T.l+1} von 3 hat begonnen (4 Monate).`,S.tiles.indexOf(T));}
+function gwStart(id){const T=gwTile(id),g=S.gw[id];if(!T||!g||g.m>0||T.l>=3)return;const c=gwStage(id,T.l);const np=gwNeed(id,T.l);if(S.pop<np){msg(`Für Etappe ${T.l+1} brauchst du mindestens ${fmt(np)} Einwohner.`);return;}if(S.money<c){msg('Nicht genug Geld für die nächste Bauetappe.');return;}S.money-=c;g.m=GWM(id);msg(`${DEFS[id].n}: Etappe ${T.l+1} von 3 hat begonnen (${g.m} Monate).`,S.tiles.indexOf(T));}
 function gwMonthly(){for(const id in S.gw){const T=gwTile(id),g=S.gw[id];if(!T){delete S.gw[id];continue;}if(g.m>0){g.m--;if(!g.m){gwSet(id,T.l+1);sigDirty=true;
   if(T.l>=3){msg(`Großprojekt fertig: ${DEFS[id].n}! Die ganze Region staunt.`,S.tiles.indexOf(T));addXP(150);S.gwDone=(S.gwDone||0)+1;if(EPD().final===id&&!SKIP)epochDone();else if(EPD().final===id){S.epDone=1;skipLog.push('Epoche gemeistert! Weiter geht es im Rathaus.');}}
   else msg(`${DEFS[id].n}: Etappe ${T.l} fertig. Starte die nächste unter Rathaus → Stadt.`,S.tiles.indexOf(T));}}}}
@@ -4028,6 +4031,7 @@ function tabStadt(){
     else if(!T)h+=`<em class="muted">noch nicht gebaut</em>`;
     else if(T.l>=3)h+=`<em class="ok">fertig</em>`;
     else if(g&&g.m>0)h+=`<em class="muted">Etappe ${T.l+1}/3 im Bau · ${g.m} Mon.</em>`;
+    else if(S.pop<gwNeed(id,T.l))h+=`<em class="muted">Etappe ${T.l+1} ab ${fmt(gwNeed(id,T.l))} Einwohnern</em>`;
     else h+=`<button class="mini pri" data-act="gw" data-id="${id}">Etappe ${T.l+1} starten · ${fmt(gwStage(id,T.l))} ${CUR()}</button>`;
     h+=`</div>`;}
   const wh=heritageCount();if(wh)h+=`<p class="ok" style="margin-top:8px">🏛️ <b>${wh} Weltkulturerbe-Bauwerk${wh>1?'e':''}</b> aus früheren Epochen (+${wh*18} % Tourismus & höherer Bodenwert im Umkreis).</p>`;
